@@ -1,0 +1,8 @@
+/build/
+/dist/*.apk
+/dist/*.idsig
+/dist/*.zip
+/tools/android-sdk/
+/tools/ecj-*.jar
+/.signing/
+*.log

@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>برنامه‌ریز</title>
+<meta name="theme-color" content="#0E7C66">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="برنامه‌ریز">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAFAF7; --ink:#1E2A24; --muted:#8A938C;
+    --line:#E4E7E2; --line-strong:#C4CBC3; --vline:#97A195; --qline:#BCC3B9; --teal:#0E7C66;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{font-family:'Vazirmatn',Tahoma,"Segoe UI",system-ui,sans-serif;background:var(--paper);color:var(--ink);
+       display:flex;flex-direction:column;height:100dvh;}
+
+  /* ---- tablet / large-screen: keep the app as a centered phone-width column ---- */
+  @media (min-width:600px){
+    html{background:#EAEEE9;}
+    body{max-width:600px;margin-inline:auto;background:var(--paper);
+         box-shadow:0 0 46px rgba(20,30,26,.10);}
+    .ovl{align-items:center;justify-content:center;padding:24px;}
+    .sheet{max-width:520px;margin-inline:auto;border-radius:18px;max-height:82vh;
+           box-shadow:0 18px 50px rgba(0,0,0,.22);}
+  }
+  header{padding:11px 14px 0;border-bottom:1px solid var(--line-strong);background:var(--paper);}
+  h1{font-size:17px;font-weight:700;margin:0;}
+  .sub{font-size:11px;color:var(--muted);margin-top:3px;}
+  .tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center;}
+  .tbtn{font-family:inherit;font-size:11px;color:var(--teal);background:#fff;
+        border:1px solid #9FCFC3;border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap;}
+  .tbtn:active{background:#DEEFE9;}
+  .tbtn.solid{background:var(--teal);color:#fff;border-color:var(--teal);}
+
+  .tabs{display:flex;gap:0;margin-top:9px;}
+  .tab{position:relative;flex:1;font-family:inherit;font-size:12px;font-weight:700;color:var(--muted);
+       background:transparent;border:none;padding:9px 2px;cursor:pointer;border-bottom:2.5px solid transparent;}
+  .tab.active{color:var(--teal);border-bottom-color:var(--teal);}
+  .tabBadge{display:none;position:absolute;top:2px;left:calc(50% - 26px);min-width:15px;height:15px;
+            border-radius:50%;background:#D8402F;color:#fff;font-size:9px;font-weight:700;
+            align-items:center;justify-content:center;padding:0 3px;line-height:1;box-shadow:0 0 0 2px var(--paper);}
+
+  .view{display:none;flex:1;min-height:0;flex-direction:column;}
+  .view.active{display:flex;}
+
+  .scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+  table{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:0;}
+  col.rail{width:34px;}
+  th,td{margin:0;padding:0;overflow:hidden;}
+
+  thead th{position:sticky;top:0;z-index:3;background:var(--paper);
+           border-bottom:1px solid var(--line-strong);border-inline-start:1px solid var(--vline);
+           font-size:10.5px;font-weight:700;height:54px;text-align:center;line-height:1.2;padding:3px 2px 19px;}
+  thead th.today{background:#FBF4E6;color:var(--teal);}
+  thead th.corner{right:0;z-index:4;border-inline-start:none;}
+  .daynum{display:block;font-size:9px;font-weight:400;color:#8a8f86;margin-top:1px;}
+  thead th.today .daynum{color:var(--teal);}
+  .dayBadges{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);display:flex;gap:3px;align-items:center;direction:ltr;}
+  .dayBadge{display:flex;align-items:center;justify-content:center;width:19px;height:19px;padding:0;
+            border-radius:50%;color:#fff;font-size:10px;font-weight:800;line-height:1;
+            box-shadow:0 0 0 1.5px var(--paper);cursor:pointer;user-select:none;}
+  .dayBadge:active{transform:scale(.9);}
+  .agFilterBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px;}
+  .agFilterText{font-size:11px;color:var(--muted);}
+  .agFilterText strong{color:var(--ink);}
+  .dayBadge.done{background:#4C9F70;}
+  .dayBadge.pending{background:#D8A93B;color:#382A08;}
+  .dayBadge.overdue{background:#D8402F;}
+
+  th.rail{position:sticky;right:0;z-index:2;border-inline-start:none;
+          border-top:1px solid var(--qline);font-weight:700;color:#5d655e;text-align:center;
+          font-size:11px;vertical-align:top;padding-top:1px;}
+  th.rail.q{font-size:8px;font-weight:400;color:#8a8f86;}
+  tr.h0 th.rail{border-top:1px solid var(--vline);color:var(--ink);}
+
+  td.cell{border-top:1px solid var(--qline);border-inline-start:1px solid var(--vline);
+          height:24px;vertical-align:top;cursor:pointer;padding:2px;}
+  tr.h0 td.cell{border-top:1px solid var(--vline);}
+  td.cell.today{border-inline-start:2px solid var(--teal);}
+  td.cell.now{box-shadow:inset 0 0 0 2px var(--teal);}
+  td.cell:active{filter:brightness(.94);}
+  td.cell .chip{display:flex;align-items:center;justify-content:center;text-align:center;
+                height:100%;width:100%;padding:3px 5px;font-size:11.5px;line-height:1.2;
+                font-weight:700;color:#20302A;border-radius:8px;overflow:hidden;word-break:break-word;
+                box-shadow:0 1px 3px rgba(20,50,35,.15), inset 0 1px 0 rgba(255,255,255,.4);}
+  td.cell .chip.done{text-decoration:line-through;opacity:.55;}
+
+  .weekbar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;
+           border-bottom:1px solid var(--line-strong);gap:8px;}
+  .wlabel{font-size:12px;font-weight:700;color:var(--ink);}
+
+  /* monthly view */
+  .monthbar{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;
+            border-bottom:1px solid var(--line-strong);flex-wrap:wrap;}
+  .marrow{font-family:inherit;font-size:20px;font-weight:700;color:var(--teal);background:#fff;
+          border:1px solid #B7D8CE;border-radius:12px;width:38px;height:38px;cursor:pointer;line-height:1;
+          flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:0;
+          direction:ltr;unicode-bidi:isolate;
+          box-shadow:0 1px 2px rgba(20,40,34,.06);transition:background .12s,transform .05s;}
+  .marrow:active{background:#DEEFE9;transform:scale(.93);}
+  .msel{font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);background:#fff;
+        border:1px solid #9FCFC3;border-radius:10px;padding:6px 8px;}
+  .monthgrid{padding:10px 10px 20px;}
+  .mrow{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+  .mhead{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:2px 10px 6px;}
+  .mhead div{text-align:center;font-size:10.5px;font-weight:700;color:var(--muted);}
+  .mday{position:relative;aspect-ratio:1/1;border:1px solid var(--line-strong);border-radius:10px;
+        background:#fff;padding:4px 5px;cursor:pointer;margin-bottom:5px;overflow:hidden;}
+  .mday.empty{border-color:transparent;background:transparent;cursor:default;}
+  .mday.today{border-color:var(--teal);border-width:1.5px;}
+  .mnum{font-size:11px;font-weight:700;}
+  .mday.today .mnum{color:var(--teal);}
+  .mcount{font-size:8px;line-height:1.15;margin-top:2px;color:#3c4a43;overflow:hidden;
+         display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;word-break:break-word;}
+  .mdot{position:absolute;top:4px;left:5px;width:5px;height:5px;border-radius:50%;background:var(--teal);}
+
+  /* yearly view */
+  .yearbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:9px 14px;
+           border-bottom:1px solid var(--line-strong);}
+  .yearwrap{padding:10px 14px 20px;}
+  .yrow{display:flex;align-items:center;justify-content:space-between;padding:12px 12px;
+        background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;}
+  .yrow:active{background:#F3F6F2;}
+  .yname{font-size:14px;font-weight:700;}
+  .ystats{font-size:11px;color:var(--muted);text-align:left;}
+  .ystats b{color:var(--teal);}
+
+  /* report view */
+  .repwrap{padding:12px 14px 20px;}
+  .repsec{font-size:12px;font-weight:700;color:var(--teal);margin:14px 0 8px;}
+  .repsec:first-child{margin-top:2px;}
+  .repitem{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;background:#fff;
+           border:1px solid var(--line);border-radius:10px;margin-bottom:6px;}
+  .repitem .rmark{color:var(--teal);font-size:13px;line-height:1.3;}
+  .repitem .rbody{flex:1;min-width:0;}
+  .repitem .rwhen{font-size:10.5px;color:var(--muted);margin-bottom:1px;}
+  .repitem .rtxt{font-size:13px;text-decoration:line-through;opacity:.75;word-break:break-word;}
+  .repempty{font-size:12.5px;color:var(--muted);padding:16px 4px;text-align:center;}
+  .repsec.overdue{color:#D8402F;display:flex;align-items:center;gap:6px;}
+  .repsec .ovdCountPill{background:#D8402F;color:#fff;font-size:10px;font-weight:700;border-radius:999px;
+                         padding:1px 7px;}
+  .ovdItem{background:#fff;border:1px solid #F0CFC9;border-inline-start:3px solid #D8402F;
+           border-radius:10px;padding:9px 10px;margin-bottom:6px;}
+  .ovdWhen{font-size:10.5px;color:#B23B3B;margin-bottom:2px;font-weight:700;}
+  .ovdTxt{font-size:13px;margin-bottom:7px;word-break:break-word;cursor:pointer;}
+  .ovdActions{display:flex;gap:6px;flex-wrap:wrap;}
+
+  /* agenda (day) sheet */
+  .agitem{display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line);}
+  .agitem:last-child{border-bottom:none;}
+  .agtime{font-size:11.5px;color:var(--teal);font-weight:700;white-space:nowrap;min-width:70px;}
+  .agtxt{flex:1;font-size:13.5px;word-break:break-word;}
+  .agtxt.done{text-decoration:line-through;opacity:.6;}
+  .agempty{font-size:12.5px;color:var(--muted);padding:14px 4px;text-align:center;}
+  .addRow{display:block;width:100%;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--teal);
+          background:#fff;border:1.5px dashed #9FCFC3;border-radius:12px;padding:11px;margin-top:10px;cursor:pointer;}
+  .addRow.alt{color:var(--muted);border-color:var(--line-strong);}
+
+  /* untimed (no fixed hour) task rows */
+  .utitem{display:flex;align-items:center;gap:6px;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer;}
+  .utitem:last-child{border-bottom:none;}
+  .uttxt{flex:1;font-size:13px;word-break:break-word;}
+  .uttxt.done{text-decoration:line-through;opacity:.6;}
+  .utbtn{font-family:inherit;font-size:10.5px;color:var(--teal);background:#fff;border:1px solid #9FCFC3;
+         border-radius:999px;padding:4px 8px;cursor:pointer;white-space:nowrap;flex:0 0 auto;}
+  .utbtn.del{color:#B23B3B;border-color:#E6C2C2;}
+
+  .ovl{position:fixed;inset:0;background:rgba(20,30,26,.45);display:none;align-items:flex-end;z-index:20;}
+  .ovl.open{display:flex;}
+  .sheet{width:100%;background:var(--paper);border-top-left-radius:18px;border-top-right-radius:18px;
+         padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18);
+         max-height:88vh;overflow-y:auto;}
+  .sheet h2{font-size:14px;margin:0 0 2px;font-weight:700;}
+  .sheet .when{font-size:12px;color:var(--teal);font-weight:700;margin-bottom:10px;}
+  .sheet p{font-size:14px;margin:2px 0 4px;line-height:1.5;}
+  textarea{width:100%;font-family:inherit;font-size:15px;color:var(--ink);border:1.5px solid #9FCFC3;
+           border-radius:12px;padding:11px 12px;min-height:78px;resize:none;background:#fff;}
+  textarea:focus{outline:none;border-color:var(--teal);}
+  .suggest{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .schip{font-family:inherit;font-size:12px;color:var(--teal);background:#fff;border:1px solid #9FCFC3;
+         border-radius:999px;padding:6px 11px;cursor:pointer;}
+  .schip:active{background:#DEEFE9;}
+  .schip.on{background:var(--teal);color:#fff;border-color:var(--teal);}
+  .fieldLabel{font-size:11px;color:var(--muted);margin:10px 0 6px;font-weight:700;}
+  .timeRow{display:flex;gap:8px;}
+  .timeRow select{flex:1;font-family:inherit;font-size:14px;border:1.5px solid #9FCFC3;border-radius:10px;
+                  padding:9px;background:#fff;color:var(--ink);}
+  .toggle{display:block;width:100%;font-family:inherit;font-size:13px;font-weight:700;border-radius:12px;
+          padding:11px;margin-top:10px;cursor:pointer;border:1.5px solid #9FCFC3;color:var(--teal);background:#fff;}
+  .toggle.on{background:var(--teal);color:#fff;border-color:var(--teal);}
+  .row{display:flex;gap:10px;margin-top:10px;}
+  .btn{flex:1;font-family:inherit;font-size:14px;font-weight:700;border-radius:12px;padding:12px;cursor:pointer;border:none;}
+  .save{background:var(--teal);color:#fff;}
+  .save:active{background:#0a5e4d;}
+  .ghost{background:transparent;color:var(--muted);border:1.5px solid var(--line-strong);}
+  .clear{background:transparent;color:#B23B3B;border:1.5px solid #E6C2C2;flex:0 0 auto;padding:12px 14px;}
+
+  /* date-field (button that opens the jalali date-picker) */
+  .dateField{width:100%;font-family:inherit;font-size:14px;font-weight:700;text-align:right;
+             border:1.5px solid #9FCFC3;border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink);
+             cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .dateField .dfico{color:var(--teal);font-size:13px;}
+  .mWhenBtn{cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+  .mWhenBtn .dfico{color:var(--teal);font-size:12px;}
+
+  /* shared jalali date-picker popup */
+  #dpGrid .mday{cursor:pointer;}
+  #dpGrid .mday.sel{background:var(--teal);border-color:var(--teal);}
+  #dpGrid .mday.sel .mnum{color:#fff;}
+
+  /* lock screen */
+  .lockWrap{position:fixed;inset:0;z-index:100;background:var(--paper);display:flex;
+            align-items:center;justify-content:center;padding:20px;}
+  .lockWrap.hidden{display:none;}
+  .lockBox{width:100%;max-width:300px;text-align:center;}
+  .lockBox h2{font-size:16px;margin:0 0 4px;}
+  .lockBox .lockSub{font-size:12px;color:var(--muted);margin-bottom:16px;}
+  .lockBox input{width:100%;font-family:inherit;font-size:16px;text-align:center;letter-spacing:2px;
+                 border:1.5px solid #9FCFC3;border-radius:12px;padding:12px;background:#fff;color:var(--ink);
+                 margin-bottom:10px;}
+  .lockBox input:focus{outline:none;border-color:var(--teal);}
+  .lockErr{font-size:12px;color:#B23B3B;min-height:16px;margin-bottom:6px;}
+  .lockBtn{width:100%;font-family:inherit;font-size:14px;font-weight:700;color:#fff;background:var(--teal);
+           border:none;border-radius:12px;padding:12px;cursor:pointer;}
+  .lockBtn:active{background:#0a5e4d;}
+
+  .lockicon{font-family:inherit;font-size:11px;color:var(--muted);background:transparent;border:none;
+            cursor:pointer;position:absolute;left:12px;top:11px;padding:4px;}
+
+  /* priority */
+  .prioRow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .prioChip{font-family:inherit;font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line-strong);
+            border-radius:999px;padding:6px 11px;cursor:pointer;display:flex;align-items:center;gap:5px;}
+  .prioChip .dot{width:8px;height:8px;border-radius:50%;background:var(--line-strong);}
+  .prioChip[data-p="1"] .dot{background:#4C9F70;} .prioChip[data-p="2"] .dot{background:#D8A93B;} .prioChip[data-p="3"] .dot{background:#D8402F;}
+  .prioChip.on{border-color:currentColor;font-weight:700;color:var(--ink);background:#F3F6F2;}
+  .prioDot{display:inline-block;width:7px;height:7px;border-radius:50%;flex:0 0 auto;margin-inline-end:5px;}
+  .p1{background:#4C9F70;} .p2{background:#D8A93B;} .p3{background:#D8402F;}
+  .chip.p1{box-shadow:inset 3px 0 0 #4C9F70,0 1px 3px rgba(20,50,35,.15);}
+  .chip.p2{box-shadow:inset 3px 0 0 #D8A93B,0 1px 3px rgba(20,50,35,.15);}
+  .chip.p3{box-shadow:inset 3px 0 0 #D8402F,0 1px 3px rgba(20,50,35,.15);}
+
+  /* recurring */
+  .recFreqRow{display:flex;gap:6px;margin-bottom:8px;}
+  .recFreqBtn{flex:1;font-family:inherit;font-size:12px;font-weight:700;color:var(--teal);background:#fff;
+              border:1.5px solid #9FCFC3;border-radius:10px;padding:8px;cursor:pointer;}
+  .recFreqBtn.on{background:var(--teal);color:#fff;}
+  .recDowRow{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+  .recDowBtn{font-family:inherit;font-size:11px;color:var(--muted);background:#fff;border:1px solid var(--line-strong);
+             border-radius:8px;padding:6px 8px;cursor:pointer;}
+  .recDowBtn.on{background:var(--teal);color:#fff;border-color:var(--teal);}
+  .recRow{display:flex;align-items:center;gap:6px;padding:9px 4px;border-bottom:1px solid var(--line);}
+  .recRow:last-child{border-bottom:none;}
+  .recTxt{flex:1;font-size:13px;word-break:break-word;}
+  .recSub{font-size:10.5px;color:var(--muted);margin-top:2px;}
+
+  /* daily note */
+  .noteBox{min-height:56px;}
+
+  /* search */
+  .srchInput{width:100%;font-family:inherit;font-size:15px;color:var(--ink);border:1.5px solid #9FCFC3;
+             border-radius:12px;padding:11px 12px;background:#fff;margin-bottom:10px;}
+  .srchInput:focus{outline:none;border-color:var(--teal);}
+  .srchRow{padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer;}
+  .srchRow:last-child{border-bottom:none;}
+  .srchWhen{font-size:10.5px;color:var(--teal);margin-bottom:1px;}
+  .srchTxt{font-size:13px;word-break:break-word;}
+  .srchTxt.done{text-decoration:line-through;color:var(--muted);}
+  .srchSecHead{font-size:12px;font-weight:800;color:var(--teal);margin:14px 0 6px;padding-bottom:5px;border-bottom:1px solid var(--line);}
+  .srchSecHead.first{margin-top:4px;}
+
+  /* stats */
+  .statBlock{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;}
+  .statTop{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:6px;}
+  .statTop span.num{color:var(--teal);font-weight:400;font-size:11px;}
+  .statTrack{height:8px;border-radius:99px;background:var(--line);overflow:hidden;}
+  .statFill{height:100%;background:var(--teal);border-radius:99px;}
+</style>
+</head>
+<body>
+
+<div class="lockWrap" id="lockWrap">
+  <div class="lockBox">
+    <h2 id="lockTitle">رمز عبور</h2>
+    <div class="lockSub" id="lockSub">برای ورود، رمز رو وارد کن</div>
+    <input type="password" id="lockInput" inputmode="numeric" placeholder="رمز">
+    <input type="password" id="lockInput2" placeholder="تکرار رمز" style="display:none;">
+    <div class="lockErr" id="lockErr"></div>
+    <button class="lockBtn" id="lockBtn">ورود</button>
+    <button class="lockForgot" id="lockForgot" type="button" style="display:none;background:none;border:none;color:var(--teal);font-family:inherit;font-size:12px;margin-top:12px;cursor:pointer;text-decoration:underline;">رمز رو فراموش کردم</button>
+  </div>
+</div>
+
+<header style="position:relative;">
+  <button class="lockicon" id="lockChangeBtn" type="button" title="قفل و رمز">🔒 رمز</button>
+  <h1>برنامه‌ریز</h1>
+  <div class="sub">روی هر خونه بزن، کارت رو بنویس و انجامش رو تیک بزن.</div>
+  <div class="sub" id="saveStatus">اطلاعات روی همین دستگاه ذخیره می‌شود.</div>
+  <div class="tools" style="margin-top:8px;">
+    <button class="tbtn solid" id="openBacklogBtn" type="button">🗂 بک‌لاگ<span id="backlogCount"></span></button>
+    <button class="tbtn" id="openSearchBtn" type="button">🔎 جستجو</button>
+    <button class="tbtn" id="openRecurBtn" type="button">🔁 تکرارشونده</button>
+    <button class="tbtn" id="openBackupBtn" type="button">💾 پشتیبان</button>
+    <button class="tbtn" id="openNotifBtn" type="button">🔔 یادآوری</button>
+    <button class="tbtn" id="installAppBtn" type="button" style="display:none;">📲 نصب روی گوشی</button>
+  </div>
+  <div class="tabs">
+    <button class="tab" data-view="day">روزانه</button>
+    <button class="tab active" data-view="week">هفتگی</button>
+    <button class="tab" data-view="month">ماهانه</button>
+    <button class="tab" data-view="year">سالانه</button>
+    <button class="tab" data-view="report">گزارش<span class="tabBadge" id="reportTabBadge"></span></button>
+  </div>
+</header>
+
+<!-- DAILY -->
+<div class="view" id="viewDay">
+  <div class="weekbar">
+    <button class="marrow" id="dPrev">›</button>
+    <button class="tbtn solid" id="dTodayBtn">امروز</button>
+    <div class="wlabel mWhenBtn" id="dLabel"></div>
+    <button class="marrow" id="dNext">‹</button>
+  </div>
+  <div class="scroll">
+    <div style="padding:10px 14px 4px;" id="dayList"></div>
+    <div style="padding:0 14px 4px;" id="dayUntimedWrap"></div>
+    <div style="padding:0 14px 4px;" id="dayNoteWrap"></div>
+    <div style="padding:0 14px 20px;">
+      <button class="addRow" id="dAdd" type="button">+ افزودن کار</button>
+      <button class="addRow alt" id="dAddUntimed" type="button">+ کار بدون زمان مشخص</button>
+    </div>
+  </div>
+</div>
+
+<!-- WEEKLY -->
+<div class="view active" id="viewWeek">
+  <div class="weekbar">
+    <button class="marrow" id="wPrev">›</button>
+    <button class="tbtn solid" id="nowBtn">این هفته</button>
+    <div class="wlabel mWhenBtn" id="wLabel"></div>
+    <button class="marrow" id="wNext">‹</button>
+  </div>
+  <div class="scroll"><table id="grid"></table></div>
+</div>
+
+<!-- MONTHLY -->
+<div class="view" id="viewMonth">
+  <div class="monthbar">
+    <button class="marrow" id="mPrev">›</button>
+    <select class="msel" id="monthSel"></select>
+    <select class="msel" id="yearSel"></select>
+    <button class="marrow" id="mNext">‹</button>
+  </div>
+  <div class="scroll">
+    <div class="mhead" id="mHead"></div>
+    <div class="monthgrid" id="monthGrid"></div>
+  </div>
+</div>
+
+<!-- YEARLY -->
+<div class="view" id="viewYear">
+  <div class="yearbar">
+    <button class="marrow" id="yPrev">›</button>
+    <div class="wlabel" id="yLabel"></div>
+    <button class="marrow" id="yNext">‹</button>
+  </div>
+  <div class="scroll"><div class="yearwrap" id="yearWrap"></div></div>
+</div>
+
+<!-- REPORT -->
+<div class="view" id="viewReport">
+  <div class="scroll"><div class="repwrap" id="repWrap"></div></div>
+</div>
+
+<!-- day agenda sheet (monthly / yearly entry point) -->
+<div class="ovl" id="agOvl">
+  <div class="sheet">
+    <h2 id="agTitle">کارهای روز</h2>
+    <div class="when" id="agWhen"></div>
+    <div class="agFilterBar" id="agFilterBar" style="display:none;">
+      <div class="agFilterText" id="agFilterText"></div>
+      <button class="tbtn" id="agShowAll" type="button">نمایش همه</button>
+    </div>
+    <div id="agList"></div>
+    <button class="addRow" id="agAdd" type="button">+ افزودن کار</button>
+    <div id="agUntimedWrap"></div>
+    <button class="addRow alt" id="agAddUntimed" type="button">+ کار بدون زمان مشخص</button>
+    <div id="agNoteWrap"></div>
+    <div class="row"><button class="btn ghost" id="agClose">بستن</button></div>
+  </div>
+</div>
+
+<!-- add/edit task sheet -->
+<div class="ovl" id="ovl">
+  <div class="sheet">
+    <h2>برنامه</h2>
+    <div class="when mWhenBtn" id="mWhen"></div>
+    <div class="suggest" id="suggest"></div>
+    <textarea id="mInput" placeholder="کارِت رو اینجا بنویس"></textarea>
+
+    <button class="toggle" id="mSetTimeToggle" type="button" style="display:none;">تعیین ساعت برای این کار</button>
+
+    <div class="fieldLabel" id="timeLabel">ساعت شروع</div>
+    <div class="timeRow" id="timeRow">
+      <select id="hourSel"></select>
+      <select id="minSel"></select>
+    </div>
+
+    <div class="fieldLabel" id="durLabel">مدت زمان</div>
+    <div class="suggest" id="durBox"></div>
+    <div id="durCustomRow" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <input id="durHours" type="number" min="0" max="14" inputmode="numeric" placeholder="۰"
+             style="width:58px;font-family:inherit;font-size:14px;border:1.5px solid #9FCFC3;border-radius:10px;padding:8px;text-align:center;background:#fff;color:var(--ink);">
+      <span style="font-size:12px;color:var(--muted);">ساعت</span>
+      <select id="durMinsSel" style="font-family:inherit;font-size:14px;border:1.5px solid #9FCFC3;border-radius:10px;padding:8px;background:#fff;color:var(--ink);"></select>
+      <span style="font-size:12px;color:var(--muted);">دقیقه</span>
+      <button id="durApply" type="button" class="schip" style="font-weight:700;">اعمال</button>
+    </div>
+
+    <div class="fieldLabel">اولویت</div>
+    <div class="prioRow" id="prioBox"></div>
+
+    <button class="toggle" id="mDone" type="button">علامتِ انجام‌شده</button>
+    <div class="row">
+      <button class="btn save" id="mSave">ذخیره</button>
+      <button class="btn ghost" id="mCancel">انصراف</button>
+      <button class="btn clear" id="mClear">پاک‌کردن</button>
+    </div>
+  </div>
+</div>
+
+<div class="ovl" id="confirmOvl">
+  <div class="sheet">
+    <p id="confirmMsg"></p>
+    <div class="row">
+      <button class="btn save" id="confirmYes">بله</button>
+      <button class="btn ghost" id="confirmNo">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<!-- notification / reminder settings sheet -->
+<div class="ovl" id="notifOvl">
+  <div class="sheet">
+    <h2>🔔 یادآوری‌ها</h2>
+    <div class="when">برای کارهای زمان‌دار روی گوشیت اعلان می‌فرسته</div>
+
+    <div id="notifWebNote" style="display:none;background:#FBF4E6;border:1px solid #E6D6A8;border-radius:12px;padding:11px 12px;font-size:12.5px;color:#6b5a1e;line-height:1.6;margin-bottom:10px;">
+      در این خروجی APK، اعلانِ واقعیِ پس‌زمینه فعال نیست؛ سایر بخش‌های برنامه به‌صورت عادی قابل استفاده‌اند.
+    </div>
+
+    <button class="toggle" id="ntfEnabled" type="button">فعال‌سازی یادآوری‌ها</button>
+
+    <div class="fieldLabel">یادآوری کارهای زمان‌دار</div>
+    <div class="suggest" id="ntfLeadBox"></div>
+
+    <div class="fieldLabel">صدای اعلان</div>
+    <div class="suggest" id="ntfSoundBox"></div>
+    <button class="addRow" id="ntfSystemSound" type="button" style="margin-top:8px;">⚙️ انتخاب صدای دلخواه از تنظیمات گوشی</button>
+
+    <button class="toggle" id="ntfMorning" type="button">خلاصه‌ی صبحگاهی</button>
+    <div class="fieldLabel" id="ntfMorningLabel">ساعت خلاصه‌ی صبحگاهی</div>
+    <div class="timeRow" id="ntfMorningRow">
+      <select id="ntfMh"></select>
+      <select id="ntfMm"></select>
+    </div>
+
+    <button class="addRow" id="ntfTest" type="button" style="margin-top:14px;">🔔 ارسال نوتیفیکیشن آزمایشی</button>
+    <div id="ntfTestMsg" style="font-size:12px;color:var(--muted);text-align:center;margin-top:6px;min-height:16px;"></div>
+
+    <div class="row"><button class="btn ghost" id="ntfClose">بستن</button></div>
+  </div>
+</div>
+
+<!-- backlog sheet: tasks with no day/time yet -->
+<div class="ovl" id="backlogOvl">
+  <div class="sheet">
+    <h2>بک‌لاگ</h2>
+    <div class="when">کارهایی که هنوز روز و ساعت ندارن</div>
+    <textarea id="backlogInput" placeholder="کارِ جدید رو بنویس..." style="min-height:56px;"></textarea>
+    <div class="row" style="margin-top:8px;">
+      <button class="btn save" id="backlogAddBtn" type="button">افزودن به بک‌لاگ</button>
+    </div>
+    <div id="backlogList" style="margin-top:14px;"></div>
+    <div class="row"><button class="btn ghost" id="backlogClose">بستن</button></div>
+  </div>
+</div>
+
+<!-- scheduling sheet: give a backlog item a day (and optionally an hour) -->
+<div class="ovl" id="schedOvl">
+  <div class="sheet">
+    <h2>زمان‌بندی کار</h2>
+    <p id="schedTaskText" style="font-weight:700;"></p>
+    <div class="fieldLabel">روز</div>
+    <button type="button" class="dateField" id="schedDateField">
+      <span id="schedDateLabel"></span><span class="dfico">📅 تغییر</span>
+    </button>
+    <button class="toggle" id="schedUntimedToggle" type="button">بدون ساعت مشخص (کل روز)</button>
+    <div id="schedTimeWrap">
+      <div class="fieldLabel">ساعت شروع</div>
+      <div class="timeRow">
+        <select id="schedHour"></select>
+        <select id="schedMin"></select>
+      </div>
+      <div class="fieldLabel">مدت زمان</div>
+      <div class="suggest" id="schedDur"></div>
+    </div>
+    <div class="row">
+      <button class="btn save" id="schedSave">ذخیره</button>
+      <button class="btn ghost" id="schedCancel">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<!-- shared jalali date-picker: navigate month-by-month (each row of the grid is one week), tap a day to pick it -->
+<div class="ovl" id="dpOvl">
+  <div class="sheet">
+    <h2>انتخاب روز</h2>
+    <div class="monthbar">
+      <button class="marrow" id="dpPrev">›</button>
+      <select class="msel" id="dpMonthSel"></select>
+      <select class="msel" id="dpYearSel"></select>
+      <button class="marrow" id="dpNext">‹</button>
+    </div>
+    <div class="mhead" id="dpHead"></div>
+    <div class="monthgrid" id="dpGrid"></div>
+    <div class="row">
+      <button class="btn save" id="dpToday">امروز</button>
+      <button class="btn ghost" id="dpCancel">بستن</button>
+    </div>
+  </div>
+</div>
+
+<!-- recurring tasks sheet -->
+<div class="ovl" id="recurOvl">
+  <div class="sheet">
+    <h2>کارهای تکرارشونده</h2>
+    <div class="when">این‌ها خودکار هر روز/هفته توی بک‌لاگِ بدون‌زمان همون روز ظاهر می‌شن</div>
+    <textarea id="recurInput" placeholder="متن کار تکرارشونده..." style="min-height:56px;"></textarea>
+    <div class="fieldLabel">تکرار</div>
+    <div class="recFreqRow">
+      <button class="recFreqBtn on" id="recFreqDaily" type="button">هر روز</button>
+      <button class="recFreqBtn" id="recFreqWeekly" type="button">روزهای هفته</button>
+    </div>
+    <div class="fieldLabel" id="recDowLabel" style="display:none;">روزهای هفته (چند تا هم می‌تونی انتخاب کنی)</div>
+    <div class="recDowRow" id="recDowRow" style="display:none;"></div>
+
+    <button class="toggle" id="recTimeToggle" type="button">تعیین ساعت مشخص</button>
+    <div class="fieldLabel" id="recTimeLabel" style="display:none;">ساعت</div>
+    <div class="timeRow" id="recTimeRow" style="display:none;">
+      <select id="recHourSel"></select>
+      <select id="recMinSel"></select>
+    </div>
+
+    <button class="toggle" id="recEndToggle" type="button">تا تاریخ مشخص تکرار شود</button>
+    <div class="fieldLabel" id="recEndLabel" style="display:none;">آخرین روزِ تکرار</div>
+    <button class="dateField" id="recEndField" type="button" style="display:none;"><span id="recEndText">انتخاب تاریخ</span><span class="dfico">📅</span></button>
+
+    <div class="fieldLabel">اولویت</div>
+    <div class="prioRow" id="recPrioBox"></div>
+    <div class="row" style="margin-top:2px;">
+      <button class="btn save" id="recurAddBtn" type="button">افزودن</button>
+    </div>
+    <div id="recurList" style="margin-top:14px;"></div>
+    <div class="row"><button class="btn ghost" id="recurClose">بستن</button></div>
+  </div>
+</div>
+
+<!-- lock / password settings sheet -->
+<div class="ovl" id="lockOvl">
+  <div class="sheet">
+    <h2>🔒 قفل و رمز</h2>
+    <div class="when" id="lockStateLine">وضعیت رمز</div>
+    <div class="fieldLabel" id="lockNewLabel">رمز</div>
+    <input type="password" id="lockNew1" inputmode="numeric" placeholder="رمز جدید" style="width:100%;font-family:inherit;font-size:15px;border:1.5px solid #9FCFC3;border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink);margin-bottom:8px;box-sizing:border-box;">
+    <input type="password" id="lockNew2" inputmode="numeric" placeholder="تکرار رمز" style="width:100%;font-family:inherit;font-size:15px;border:1.5px solid #9FCFC3;border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink);box-sizing:border-box;">
+    <div class="fieldLabel">سؤال امنیتی (برای وقتی رمز رو فراموش کردی)</div>
+    <select id="lockSecQ" style="width:100%;font-family:inherit;font-size:14px;border:1.5px solid #9FCFC3;border-radius:10px;padding:9px;background:#fff;color:var(--ink);margin-bottom:8px;box-sizing:border-box;"></select>
+    <input type="text" id="lockSecA" placeholder="پاسخِ سؤال امنیتی" style="width:100%;font-family:inherit;font-size:15px;border:1.5px solid #9FCFC3;border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink);box-sizing:border-box;">
+    <div id="lockSetMsg" style="font-size:12px;color:#B23B3B;min-height:16px;margin-top:8px;line-height:1.6;"></div>
+    <div class="row"><button class="btn save" id="lockSetBtn" type="button">ذخیره‌ی رمز</button></div>
+    <div class="row" id="lockRemoveRow" style="display:none;"><button class="btn clear" id="lockRemoveBtn" type="button" style="flex:1;">برداشتنِ رمز</button></div>
+    <div class="row"><button class="btn ghost" id="lockOvlClose">بستن</button></div>
+  </div>
+</div>
+
+<!-- search sheet -->
+<div class="ovl" id="searchOvl">
+  <div class="sheet">
+    <h2>جستجو</h2>
+    <div class="when">بین همه‌ی کارها، بک‌لاگ و تکرارشونده‌ها</div>
+    <input class="srchInput" id="searchInput" type="text" placeholder="چی رو دنبالشی؟">
+    <div id="searchResults"></div>
+    <div class="row"><button class="btn ghost" id="searchClose">بستن</button></div>
+  </div>
+</div>
+
+<!-- backup / restore sheet -->
+<div class="ovl" id="backupOvl">
+  <div class="sheet">
+    <h2>پشتیبان‌گیری</h2>
+    <div class="when">کل اطلاعاتِ برنامه‌ریز رو به فایل ذخیره کن یا از یه فایل قبلی برگردون</div>
+    <div class="row" style="margin-top:2px;">
+      <button class="btn save" id="backupExportBtn" type="button">⬇️ خروجی گرفتن</button>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="backupImportBtn" type="button">⬆️ بازیابی از فایل</button>
+    </div>
+    <input type="file" id="backupFileInput" accept="application/json" style="display:none;">
+    <div class="row"><button class="btn ghost" id="backupClose">بستن</button></div>
+  </div>
+</div>
+
+<script src="./capacitor-bridge.js"></script>
+<script>
+  /* ===================== shared helpers ===================== */
+  const DAYS_SHORT = ['شنبه','۱شنبه','۲شنبه','۳شنبه','۴شنبه','۵شنبه','جمعه'];
+  const DAYS_FULL  = ['شنبه','یک‌شنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه'];
+  const JALALI_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  const fa = s => String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pad2 = n => String(n).padStart(2,'0');
+  const isoDate = (y,m,d) => y+'-'+pad2(m)+'-'+pad2(d);
+  const addDays = (date, n) => { const d = new Date(date); d.setDate(d.getDate()+n); return d; };
+  const startOfWeek = date => { const dow = (date.getDay()+1)%7; return addDays(date, -dow); };
+  const dtKey = (y,mo,d,h,mn) => y+'-'+pad2(mo)+'-'+pad2(d)+'-'+h+'-'+mn;
+
+  /* ---- verified Jalali (Shamsi) calendar conversion ---- */
+  function jdiv(a, b) { return Math.trunc(a / b) }
+  function jmod(a, b) { return a - Math.trunc(a / b) * b }
+  function jalCal(jy) {
+    var breaks = [ -61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210,
+        1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178 ],
+      bl = breaks.length, gy = jy + 621, leapJ = -14, jp = breaks[0],
+      jm, jump = 0, leapG, march, n, i;
+    for (i = 1; i < bl; i += 1) {
+      jm = breaks[i]; jump = jm - jp;
+      if (jy < jm) break;
+      leapJ = leapJ + jdiv(jump, 33) * 8 + jdiv(jmod(jump, 33), 4);
+      jp = jm;
+    }
+    n = jy - jp;
+    leapJ = leapJ + jdiv(n, 33) * 8 + jdiv(jmod(n, 33) + 3, 4);
+    if (jmod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+    leapG = jdiv(gy, 4) - jdiv((jdiv(gy, 100) + 1) * 3, 4) - 150;
+    march = 20 + leapJ - leapG;
+    if (jump - n < 6) n = n - jump + jdiv(jump, 33) * 33;
+    var leap = jmod(jmod(n + 1, 33) - 1, 4);
+    if (leap === -1) leap = 4;
+    return { leap: leap, gy: gy, march: march };
+  }
+  function g2d(gy, gm, gd) {
+    var d = jdiv((gy + jdiv(gm - 8, 6) + 100100) * 1461, 4)
+        + jdiv(153 * jmod(gm + 9, 12) + 2, 5)
+        + gd - 34840408;
+    d = d - jdiv(jdiv(gy + 100100 + jdiv(gm - 8, 6), 100) * 3, 4) + 752;
+    return d;
+  }
+  function d2g(jdn) {
+    var j = 4 * jdn + 139361631;
+    j = j + jdiv(jdiv(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+    var i = jdiv(jmod(j, 1461), 4) * 5 + 308;
+    var gd = jdiv(jmod(i, 153), 5) + 1;
+    var gm = jmod(jdiv(i, 153), 12) + 1;
+    var gy = jdiv(j, 1461) - 100100 + jdiv(8 - gm, 6);
+    return [gy, gm, gd];
+  }
+  function toJalaali(gy, gm, gd) {
+    var jdn = g2d(gy, gm, gd);
+    var gy2 = d2g(jdn)[0], jy = gy2 - 621, r = jalCal(jy), jdn1f = g2d(r.gy, 3, r.march), k;
+    k = jdn - jdn1f;
+    if (k >= 0) {
+      if (k <= 185) return [jy, 1 + jdiv(k, 31), jmod(k, 31) + 1];
+      k -= 186;
+    } else {
+      jy -= 1; k += 179;
+      if (r.leap === 1) k += 1;
+    }
+    return [jy, 7 + jdiv(k, 30), jmod(k, 30) + 1];
+  }
+  function toGregorian(jy, jm, jd) {
+    var r = jalCal(jy);
+    var jdn = g2d(r.gy, 3, r.march) + (jm - 1) * 31 - jdiv(jm, 7) * (jm - 7) + jd - 1;
+    return d2g(jdn);
+  }
+  function jalMonthLength(jy, jm) {
+    if (jm <= 6) return 31;
+    if (jm <= 11) return 30;
+    return jalCal(jy).leap === 1 ? 30 : 29;
+  }
+
+  /* ===================== shared jalali date-picker popup =====================
+     Used by both the add/edit sheet (to change a task's day) and the backlog
+     scheduling sheet. Navigate month-by-month (each grid row is naturally one
+     week) using the arrows or the month/year selects, then tap a day to pick it. */
+  const openDatePicker = (function(){
+    const dpOvl = document.getElementById('dpOvl'), dpGrid = document.getElementById('dpGrid'),
+          dpHead = document.getElementById('dpHead'), dpMonthSel = document.getElementById('dpMonthSel'),
+          dpYearSel = document.getElementById('dpYearSel');
+    let dpJY, dpJM, dpSelY, dpSelMo, dpSelDa, dpCallback = null;
+    const dpToday0 = new Date();
+    const [dpBaseJY] = toJalaali(dpToday0.getFullYear(), dpToday0.getMonth()+1, dpToday0.getDate());
+    const dpTodayISO = isoDate(dpToday0.getFullYear(), dpToday0.getMonth()+1, dpToday0.getDate());
+
+    DAYS_SHORT.forEach(d=>{ const el=document.createElement('div'); el.textContent=d; dpHead.appendChild(el); });
+    JALALI_MONTHS.forEach((name,i)=>{ const o=document.createElement('option'); o.value=i+1; o.textContent=name; dpMonthSel.appendChild(o); });
+    for(let y=dpBaseJY-5; y<=dpBaseJY+5; y++){ const o=document.createElement('option'); o.value=y; o.textContent=fa(y); dpYearSel.appendChild(o); }
+
+    function renderDp(){
+      dpMonthSel.value = dpJM; dpYearSel.value = dpJY;
+      const len = jalMonthLength(dpJY, dpJM);
+      const [gy1,gm1,gd1] = toGregorian(dpJY, dpJM, 1);
+      const dow = (new Date(gy1, gm1-1, gd1).getDay() + 1) % 7;
+      const selISO = isoDate(dpSelY, dpSelMo, dpSelDa);
+      let html = '';
+      for(let i=0;i<dow;i++) html += '<div class="mday empty"></div>';
+      for(let d=1; d<=len; d++){
+        const [gy,gm,gd] = toGregorian(dpJY, dpJM, d);
+        const iso = isoDate(gy,gm,gd);
+        let cls = 'mday';
+        if(iso===dpTodayISO) cls += ' today';
+        if(iso===selISO) cls += ' sel';
+        html += '<div class="'+cls+'" data-y="'+gy+'" data-mo="'+gm+'" data-da="'+gd+'"><div class="mnum">'+fa(d)+'</div></div>';
+      }
+      dpGrid.innerHTML = '<div class="mrow">'+html+'</div>';
+      [...dpGrid.querySelectorAll('.mday:not(.empty)')].forEach(el=>{
+        el.onclick = ()=>{
+          const y = +el.dataset.y, mo = +el.dataset.mo, da = +el.dataset.da;
+          dpOvl.classList.remove('open');
+          if(dpCallback) dpCallback(y, mo, da);
+        };
+      });
+    }
+    dpMonthSel.onchange = ()=>{ dpJM = +dpMonthSel.value; renderDp(); };
+    dpYearSel.onchange = ()=>{ dpJY = +dpYearSel.value; renderDp(); };
+    document.getElementById('dpPrev').onclick = ()=>{ dpJM++; if(dpJM>12){dpJM=1; dpJY++;} renderDp(); };
+    document.getElementById('dpNext').onclick = ()=>{ dpJM--; if(dpJM<1){dpJM=12; dpJY--;} renderDp(); };
+    document.getElementById('dpCancel').onclick = ()=> dpOvl.classList.remove('open');
+    dpOvl.addEventListener('click', e=>{ if(e.target===dpOvl) dpOvl.classList.remove('open'); });
+    document.getElementById('dpToday').onclick = ()=>{
+      const t = new Date();
+      dpOvl.classList.remove('open');
+      if(dpCallback) dpCallback(t.getFullYear(), t.getMonth()+1, t.getDate());
+    };
+
+    return function openDatePicker(y, mo, da, cb){
+      dpSelY=y; dpSelMo=mo; dpSelDa=da; dpCallback=cb;
+      const [jy,jm] = toJalaali(y,mo,da);
+      dpJY=jy; dpJM=jm;
+      renderDp();
+      dpOvl.classList.add('open');
+    };
+  })();
+
+  /* ===================== unified entry store ===================== */
+  // entries: { "Y-MM-DD-H-Min": { text, done, priority } }  (one 15-minute slot each)
+  let entries = {};
+  // untimed: { "Y-MM-DD": [ {id, text, done, priority}, ... ] }  -- tasks tied to a day but with no fixed hour
+  let untimed = {};
+  // backlog: [ {id, text}, ... ]  -- tasks with no day and no hour yet
+  let backlog = [];
+  // recurring: [ {id, text, freq:'daily'|'weekly', dow, priority, startISO}, ... ] -- rules, not instances
+  let recurring = [];
+  // recurEx: { "ruleId|Y-MM-DD": {done?:true, deleted?:true} } -- per-occurrence overrides
+  let recurEx = {};
+  // notes: { "Y-MM-DD": "text" } -- one short note per day
+  let notes = {};
+
+  function genId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+
+  function lsGet(key){ try{ return localStorage.getItem(key); }catch(e){ return null; } }
+  function lsSet(key, val){ try{ localStorage.setItem(key, val); return true; }catch(e){ return false; } }
+
+  function untimedKey(y,mo,da){ return isoDate(y,mo,da); }
+  function getUntimed(y,mo,da){ return untimed[untimedKey(y,mo,da)] || []; }
+  function toggleUntimedDone(y,mo,da,id){
+    const k = untimedKey(y,mo,da), arr = untimed[k]||[];
+    const it = arr.find(x=>x.id===id); if(it) it.done = !it.done;
+  }
+  function deleteUntimed(y,mo,da,id){
+    const k = untimedKey(y,mo,da);
+    if(!untimed[k]) return;
+    untimed[k] = untimed[k].filter(x=>x.id!==id);
+    if(untimed[k].length===0) delete untimed[k];
+  }
+  // recurring rules that land on this day, with the per-day done/deleted override applied
+  function getRecurringForDay(y,mo,da){
+    const iso = isoDate(y,mo,da);
+    const dow = (new Date(y,mo-1,da).getDay()+1)%7; // 0..6 matching DAYS_SHORT (Sat..Fri)
+    const out = [];
+    recurring.forEach(r=>{
+      if(iso < r.startISO) return;
+      if(r.endISO && iso > r.endISO) return;
+      if(r.freq==='weekly'){
+        const days = (r.dows && r.dows.length) ? r.dows : [r.dow];
+        if(days.indexOf(dow)===-1) return;
+      } else if(r.freq!=='daily') return;
+      const exK = r.id+'|'+iso, ex = recurEx[exK] || {};
+      if(ex.deleted) return;
+      out.push({ id:r.id, text:r.text, priority:r.priority||0, done:!!ex.done, isRecurring:true, iso, exKey:exK,
+                 h:(r.h!=null?r.h:null), m:(r.m!=null?r.m:null) });
+    });
+    return out;
+  }
+  function getRecurringTimedForDay(y,mo,da){
+    return getRecurringForDay(y,mo,da).filter(it=>it.h!=null);
+  }
+  function getRecurringUntimedForDay(y,mo,da){
+    return getRecurringForDay(y,mo,da).filter(it=>it.h==null);
+  }
+  // recurring rules with a clock time belong in the timed grid, not the untimed list
+  function getUntimedAll(y,mo,da){ return getUntimed(y,mo,da).concat(getRecurringUntimedForDay(y,mo,da)); }
+  function prioDotHTML(p){ return p ? '<span class="prioDot p'+p+'"></span>' : ''; }
+  function untimedRowHTML(y,mo,da,it){
+    if(it.isRecurring){
+      const tp = (it.h!=null) ? fa(it.h)+':'+fa(pad2(it.m))+' — ' : '';
+      return '<div class="utitem" data-recur-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'">'
+           + '<div class="uttxt'+(it.done?' done':'')+'">'+prioDotHTML(it.priority)+'🔁 '+(it.done?'✓ ':'')+tp+esc(it.text)+'</div>'
+           + '<button class="utbtn" data-recur-act="toggle" data-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'" type="button">'+(it.done?'بازگردانی':'انجام شد')+'</button>'
+           + '<button class="utbtn del" data-recur-act="skip" data-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'" type="button">رد کردن</button>'
+           + '</div>';
+    }
+    return '<div class="utitem" data-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'">'
+         + '<div class="uttxt'+(it.done?' done':'')+'">'+prioDotHTML(it.priority)+(it.done?'✓ ':'')+esc(it.text)+'</div>'
+         + '<button class="utbtn" data-untimed-act="toggle" data-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'" type="button">'+(it.done?'بازگردانی':'انجام شد')+'</button>'
+         + '<button class="utbtn del" data-untimed-act="del" data-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'" type="button">حذف</button>'
+         + '</div>';
+  }
+  function untimedSectionHTML(y,mo,da){
+    const list = getUntimedAll(y,mo,da);
+    if(list.length===0) return '';
+    return '<div class="fieldLabel" style="margin:12px 0 4px">کارهای بدون زمان مشخص</div>'
+         + list.map(it=>untimedRowHTML(y,mo,da,it)).join('');
+  }
+  function filteredUntimedSectionHTML(y,mo,da, filter){
+    let list = getUntimedAll(y,mo,da);
+    if(filter==='untimed-done') list = list.filter(it=>it.done);
+    if(filter==='untimed-undone') list = list.filter(it=>!it.done);
+    if(list.length===0) return '';
+    const title = filter==='untimed-done' ? 'کارهای بدون زمان انجام‌شده'
+      : filter==='untimed-undone' ? 'کارهای بدون زمان انجام‌نشده'
+      : 'کارهای بدون زمان مشخص';
+    return '<div class="fieldLabel" style="margin:12px 0 4px">'+title+'</div>'
+         + list.map(it=>untimedRowHTML(y,mo,da,it)).join('');
+  }
+
+  async function loadAll(){
+    const raw = lsGet('plannerEntries');
+    if(raw){
+      try{
+        const d = JSON.parse(raw);
+        entries = d.entries || {};
+        untimed = d.untimed || {};
+        backlog = d.backlog || [];
+        recurring = d.recurring || [];
+        recurEx = d.recurEx || {};
+        notes = d.notes || {};
+        return;
+      }catch(e){
+        const backupRaw = lsGet('plannerEntriesBackup');
+        if(backupRaw){
+          try{
+            const d = JSON.parse(backupRaw);
+            entries = d.entries || {}; untimed = d.untimed || {}; backlog = d.backlog || [];
+            recurring = d.recurring || []; recurEx = d.recurEx || {}; notes = d.notes || {};
+            lsSet('plannerEntries', backupRaw);
+            return;
+          }catch(_e){}
+        }
+      }
+    } else {
+      const backupRaw = lsGet('plannerEntriesBackup');
+      if(backupRaw){
+        try{
+          const d = JSON.parse(backupRaw);
+          entries = d.entries || {}; untimed = d.untimed || {}; backlog = d.backlog || [];
+          recurring = d.recurring || []; recurEx = d.recurEx || {}; notes = d.notes || {};
+          lsSet('plannerEntries', backupRaw);
+          return;
+        }catch(_e){}
+      }
+    }
+    // migrate from older versions of this planner, best-effort
+    entries = {}; untimed = {}; backlog = []; recurring = []; recurEx = {}; notes = {};
+    try{
+      const oldWeek = lsGet('plannerData');
+      if(oldWeek){
+        const d = JSON.parse(oldWeek);
+        const ov = d.overrides||{}, dn = d.done||{};
+        const ws = startOfWeek(new Date());
+        Object.keys(ov).forEach(k=>{
+          if(!ov[k]) return;
+          const [dw,h,m] = k.split('-').map(Number);
+          const dt = addDays(ws, dw);
+          const nk = dtKey(dt.getFullYear(), dt.getMonth()+1, dt.getDate(), h, m);
+          entries[nk] = { text: ov[k], done: !!dn[k] };
+        });
+      }
+      const oldMonth = lsGet('monthlyData');
+      if(oldMonth){
+        const d = JSON.parse(oldMonth).days || {};
+        Object.keys(d).forEach(iso=>{
+          if(!d[iso] || !d[iso].text) return;
+          const [y,mo,da] = iso.split('-').map(Number);
+          const nk = dtKey(y,mo,da,9,0);
+          if(!entries[nk]) entries[nk] = { text: d[iso].text, done: !!d[iso].done };
+        });
+      }
+    }catch(e){}
+    await saveAll();
+  }
+  async function saveAll(){
+    const payload = JSON.stringify({entries, untimed, backlog, recurring, recurEx, notes});
+    const previous = lsGet('plannerEntries');
+    if(previous && previous!==payload) lsSet('plannerEntriesBackup', previous);
+    const ok = lsSet('plannerEntries', payload);
+    const status = document.getElementById('saveStatus');
+    if(status){
+      const now = new Date();
+      status.textContent = ok ? '✓ ذخیره شد — '+fa(pad2(now.getHours()))+':'+fa(pad2(now.getMinutes())) : 'ذخیره انجام نشد؛ فضای مرورگر را بررسی کن.';
+      status.style.color = ok ? 'var(--teal)' : '#B23B3B';
+    }
+    try{ if(window.PlannerNotify) window.PlannerNotify.scheduleDebounced(); }catch(e){}
+  }
+
+  /* ===================== tabs ===================== */
+  const VIEW_ID = { day:'viewDay', week:'viewWeek', month:'viewMonth', year:'viewYear', report:'viewReport' };
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById(VIEW_ID[t.dataset.view]).classList.add('active');
+      if(t.dataset.view==='report') renderReport();
+      if(t.dataset.view==='month') renderMonth();
+      if(t.dataset.view==='year') renderYear();
+      if(t.dataset.view==='day') renderDay();
+    });
+  });
+
+  /* ===================== WEEKLY VIEW ===================== */
+  const SLOTS = [];
+  for(let h=5; h<=23; h++){ for(const m of [0,15,30,45]){ SLOTS.push({h,m}); } }
+  // one fixed color per day-of-week (Sat..Fri), so every task keeps a single color
+  // across its whole time span, and each day column is visually distinct.
+  const DAY_HUES = [8, 40, 95, 150, 195, 250, 320];
+  const DC = DAY_HUES.map(u => ({
+    cell: 'hsl('+u+',48%,95%)',
+    chip: 'linear-gradient(135deg, hsl('+u+',72%,90%), hsl('+u+',58%,73%))'
+  }));
+  const RAIL_C = 'var(--line)';
+
+  let weekStart = startOfWeek(new Date());
+
+  function renderWeek(){
+    const now = new Date(), curH = now.getHours(), curQ = Math.floor(now.getMinutes()/15)*15;
+    const todayISO = isoDate(now.getFullYear(), now.getMonth()+1, now.getDate());
+    const cols = [];
+    for(let i=0;i<7;i++){
+      const dt = addDays(weekStart, i);
+      const y=dt.getFullYear(), mo=dt.getMonth()+1, da=dt.getDate();
+      const [jy,jm,jd] = toJalaali(y,mo,da);
+      cols.push({y,mo,da,iso:isoDate(y,mo,da), jd, isToday: isoDate(y,mo,da)===todayISO});
+    }
+    const j1 = toJalaali(cols[0].y,cols[0].mo,cols[0].da), j2 = toJalaali(cols[6].y,cols[6].mo,cols[6].da);
+    document.getElementById('wLabel').innerHTML =
+      fa(j1[2])+' '+JALALI_MONTHS[j1[1]-1]+' تا '+fa(j2[2])+' '+JALALI_MONTHS[j2[1]-1]+' <span class="dfico">📅</span>';
+
+    let html = '<colgroup><col class="rail">';
+    for(let d=0; d<7; d++) html += '<col>';
+    html += '</colgroup><thead><tr><th class="corner">ساعت</th>';
+    cols.forEach((c,d)=>{
+      const untimedItems = getUntimedAll(c.y,c.mo,c.da);
+      const doneCount = untimedItems.filter(it=>it.done).length;
+      const undoneCount = untimedItems.length - doneCount;
+      const isPastDay = c.iso < todayISO;
+      const overdueCount = isPastDay ? undoneCount : 0;
+      const pendingCount = isPastDay ? 0 : undoneCount;
+      const badges = [];
+      if(doneCount) badges.push('<span class="dayBadge done" data-filter="untimed-done" title="'+fa(doneCount)+' کار بدون زمان انجام‌شده">'+fa(doneCount)+'</span>');
+      if(overdueCount) badges.push('<span class="dayBadge overdue" data-filter="untimed-undone" title="'+fa(overdueCount)+' کار بدون زمان عقب‌افتاده">'+fa(overdueCount)+'</span>');
+      if(pendingCount) badges.push('<span class="dayBadge pending" data-filter="untimed-undone" title="'+fa(pendingCount)+' کار بدون زمان انجام‌نشده">'+fa(pendingCount)+'</span>');
+      html += '<th class="'+(c.isToday?'today':'')+'" style="cursor:pointer" data-y="'+c.y+'" data-mo="'+c.mo+'" data-da="'+c.da+'">'+DAYS_SHORT[d]+'<span class="daynum">'+fa(c.jd)+'</span>'+(badges.length?'<span class="dayBadges">'+badges.join('')+'</span>':'')+'</th>';
+    });
+    html += '</tr></thead><tbody>';
+    // figure out, per day column, which task each 15-min slot belongs to, so
+    // consecutive slots of the same task can be merged into one tall cell
+    // (rowspan) instead of repeating the text in every tiny slot.
+    const colGroups = cols.map(col => groupDayEntries(col.y, col.mo, col.da));
+    const colSlotMap = cols.map((col,ci)=>{
+      const map = {};
+      colGroups[ci].forEach(g=>{
+        const startIdx = SLOTS.findIndex(s=>s.h===g.h && s.m===g.m);
+        if(startIdx===-1) return;
+        const span = g.keys.length;
+        for(let i=0;i<span;i++){
+          const slot = SLOTS[startIdx+i]; if(!slot) break;
+          map[slot.h+'-'+slot.m] = (i===0) ? {status:'start', group:g, rowspan:span} : {status:'cover'};
+        }
+      });
+      return map;
+    });
+
+    html += '<tbody>';
+    SLOTS.forEach(s=>{
+      const h0 = s.m===0;
+      html += '<tr class="'+(h0?'h0':'')+'"'+(h0?' id="hr-'+s.h+'"':'')+'>';
+      html += '<th class="rail'+(h0?'':' q')+'" style="background:'+RAIL_C+'">'+(h0?fa(s.h):fa(s.m))+'</th>';
+      cols.forEach((col,ci)=>{
+        const info = colSlotMap[ci][s.h+'-'+s.m];
+        if(info && info.status==='cover') return; // covered by an earlier rowspan, skip <td>
+        const c = DC[ci];
+        const key = dtKey(col.y,col.mo,col.da,s.h,s.m);
+        let rowspanAttr = '', chip = '', isNow;
+        if(info && info.status==='start'){
+          const g = info.group;
+          rowspanAttr = ' rowspan="'+info.rowspan+'"';
+          chip = '<span class="chip'+(g.done?' done':'')+(g.priority?' p'+g.priority:'')+'" style="background:'+c.chip+'">'+(g.done?'✓ ':'')+esc(g.text)+'</span>';
+          const startMin = s.h*60+s.m, endMin = startMin + info.rowspan*15;
+          const nowMin = curH*60+curQ;
+          isNow = col.isToday && nowMin>=startMin && nowMin<endMin;
+        } else {
+          isNow = col.isToday && s.h===curH && s.m===curQ;
+        }
+        let cls = 'cell'+(col.isToday?' today':'')+(isNow?' now':'');
+        html += '<td class="'+cls+'"'+rowspanAttr+' style="background:'+c.cell+'" data-k="'+key+'" data-y="'+col.y+'" data-mo="'+col.mo+'" data-da="'+col.da+'" data-h="'+s.h+'" data-m="'+s.m+'">'+chip+'</td>';
+      });
+      html += '</tr>';
+    });
+    html += '</tbody>';
+    document.getElementById('grid').innerHTML = html;
+    [...document.querySelectorAll('#grid thead th:not(.corner)')].forEach(th=>{
+      th.onclick = ()=> openAgenda(+th.dataset.y, +th.dataset.mo, +th.dataset.da, 'all');
+    });
+    [...document.querySelectorAll('#grid .dayBadge')].forEach(badge=>{
+      badge.onclick = e=>{
+        e.stopPropagation();
+        const th = badge.closest('th');
+        openAgenda(+th.dataset.y, +th.dataset.mo, +th.dataset.da, badge.dataset.filter || 'all');
+      };
+    });
+  }
+
+  function scrollToNow(){
+    const n = new Date(); let h = n.getHours(); if(h<5) h=5; if(h>23) h=23;
+    const t = document.getElementById('hr-'+h), sc = document.querySelector('#viewWeek .scroll');
+    if(t && sc){ const tr = t.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+      sc.scrollTop += (tr.top - sr.top) - 44; }
+  }
+  document.getElementById('wPrev').onclick = ()=>{ weekStart = addDays(weekStart,-7); renderWeek(); };
+  document.getElementById('wNext').onclick = ()=>{ weekStart = addDays(weekStart,7); renderWeek(); };
+  document.getElementById('nowBtn').onclick = ()=>{ weekStart = startOfWeek(new Date()); renderWeek(); scrollToNow(); };
+  document.getElementById('wLabel').onclick = ()=>{
+    const d0 = weekStart;
+    openDatePicker(d0.getFullYear(), d0.getMonth()+1, d0.getDate(), (y,mo,da)=>{
+      weekStart = startOfWeek(new Date(y, mo-1, da)); renderWeek();
+    });
+  };
+
+  /* ===================== shared add/edit sheet ===================== */
+  const ovl = document.getElementById('ovl'), mInput = document.getElementById('mInput'),
+        mWhen = document.getElementById('mWhen'), mDone = document.getElementById('mDone'),
+        durBox = document.getElementById('durBox'), timeRow = document.getElementById('timeRow'),
+        timeLabel = document.getElementById('timeLabel'), hourSel = document.getElementById('hourSel'),
+        minSel = document.getElementById('minSel'), mSetTimeToggle = document.getElementById('mSetTimeToggle');
+
+  for(let h=5; h<=23; h++){ const o=document.createElement('option'); o.value=h; o.textContent=fa(h); hourSel.appendChild(o); }
+  [0,15,30,45].forEach(m=>{ const o=document.createElement('option'); o.value=m; o.textContent=fa(pad2(m)); minSel.appendChild(o); });
+
+  let editMode = 'week'; // 'week' (fixed time, from grid), 'day' (time selectable), or 'untimed' (no time at all)
+  let curY=0, curMo=0, curDa=0, curH=0, curM=0, curDone=false, curDur=15, keysToClear=[];
+  let origY=0, origMo=0, origDa=0; // the task's day when the sheet was opened (curY/curMo/curDa may change if the user picks a new date)
+  let curUntimedId = null; // id of the untimed item being edited, if any
+  let curWantsTime = false; // for an untimed task: whether the user chose to give it a specific time in this sheet
+  let reopenAgenda = false; // whether to reopen the month/year agenda sheet after saving
+  let curPriority = 0; // 0 none, 1 low, 2 medium, 3 high
+
+  const prioBox = document.getElementById('prioBox');
+  const PRIO_LABELS = ['بدون اولویت','کم','متوسط','زیاد'];
+  function buildPrioRow(container, onPick){
+    container.innerHTML = '';
+    [0,1,2,3].forEach(p=>{
+      const b = document.createElement('button'); b.type='button'; b.className='prioChip'; b.dataset.p=p;
+      b.innerHTML = (p? '<span class="dot"></span>' : '') + PRIO_LABELS[p];
+      b.onclick = ()=> onPick(p);
+      container.appendChild(b);
+    });
+  }
+  function updPrioUI(container, val){
+    [...container.children].forEach(b=> b.classList.toggle('on', +b.dataset.p===val));
+  }
+  buildPrioRow(prioBox, p=>{ curPriority = p; updPrioUI(prioBox, curPriority); });
+
+  // updates the "when" line at the top of the sheet, and lets tapping it open the date-picker to move the task
+  function renderMWhen(){
+    const [jy,jm,jd] = toJalaali(curY,curMo,curDa);
+    let label;
+    if(editMode==='week') label = JALALI_MONTHS[jm-1]+' '+fa(jd)+' — '+fa(curH)+':'+fa(pad2(curM));
+    else if(editMode==='day' || (editMode==='untimed' && curWantsTime)) label = JALALI_MONTHS[jm-1]+' '+fa(jd)+' '+fa(jy);
+    else label = JALALI_MONTHS[jm-1]+' '+fa(jd)+' '+fa(jy)+' — بدون زمان مشخص';
+    mWhen.innerHTML = label + ' <span class="dfico">📅 تغییر تاریخ</span>';
+  }
+  mWhen.onclick = ()=> openDatePicker(curY, curMo, curDa, (y,mo,da)=>{ curY=y; curMo=mo; curDa=da; renderMWhen(); });
+
+  function setUntimedWantsTime(on){
+    curWantsTime = on;
+    mSetTimeToggle.classList.toggle('on', on);
+    mSetTimeToggle.textContent = on ? '✓ ساعت مشخص شد' : 'تعیین ساعت برای این کار';
+    timeRow.style.display = on ? '' : 'none'; timeLabel.style.display = on ? '' : 'none';
+    durBox.style.display = on ? '' : 'none'; document.getElementById('durLabel').style.display = on ? '' : 'none';
+    if(on){ hourSel.value = 9; minSel.value = 0; curDur = 15; updDurUI(); }
+    renderMWhen();
+  }
+  mSetTimeToggle.onclick = ()=> setUntimedWantsTime(!curWantsTime);
+
+  function updDone(){ mDone.classList.toggle('on', curDone); mDone.textContent = curDone ? '✓ انجام شد' : 'علامتِ انجام‌شده'; }
+  const DUR_OPTS = [ [15,'۱۵ دقیقه'], [30,'۳۰ دقیقه'], [45,'۴۵ دقیقه'], [60,'۱ ساعت'],
+    [90,'۱:۳۰'], [120,'۲ ساعت'], [180,'۳ ساعت'], [240,'۴ ساعت'] ];
+  DUR_OPTS.forEach(([mins,label])=>{
+    const b = document.createElement('button'); b.className='schip'; b.type='button';
+    b.textContent = label; b.dataset.mins = mins;
+    b.onclick = ()=>{ curDur = mins; document.getElementById('durCustomRow').style.display='none'; updDurUI(); };
+    durBox.appendChild(b);
+  });
+  // custom (manual) duration — for anything beyond the presets, e.g. more than 4 hours
+  (function(){
+    const cc = document.createElement('button'); cc.className='schip'; cc.type='button';
+    cc.id='durCustomChip'; cc.textContent='✏️ دلخواه'; cc.dataset.custom='1';
+    cc.onclick = ()=>{ const r=document.getElementById('durCustomRow'); r.style.display = (r.style.display==='none'||!r.style.display) ? 'flex' : 'none'; };
+    durBox.appendChild(cc);
+    const mSel=document.getElementById('durMinsSel');
+    [0,15,30,45].forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=fa(pad2(v)); mSel.appendChild(o); });
+    document.getElementById('durApply').onclick = ()=>{
+      const hh=Math.max(0,Math.min(14, parseInt(document.getElementById('durHours').value,10)||0));
+      const mm=parseInt(mSel.value,10)||0;
+      const total=hh*60+mm;
+      if(total>0){ curDur=total; updDurUI(); }
+    };
+  })();
+  function updDurUI(){
+    let matched=false;
+    [...durBox.children].forEach(b=>{ if(b.dataset.custom) return; const on=(+b.dataset.mins===curDur); b.classList.toggle('on',on); if(on) matched=true; });
+    const cc=document.getElementById('durCustomChip'); if(cc) cc.classList.toggle('on', !matched);
+    const hEl=document.getElementById('durHours'), mEl=document.getElementById('durMinsSel'), r=document.getElementById('durCustomRow');
+    if(!matched && hEl && mEl){ hEl.value = Math.floor(curDur/60) || ''; mEl.value = curDur%60; }
+    if(r) r.style.display = matched ? 'none' : 'flex';
+  }
+
+  function rangeKeys(y,mo,da,h,m,mins){
+    const keys = []; let t = h*60+m; const end = t + mins;
+    for(; t<end; t+=15){ const hh = Math.floor(t/60), mm = t%60; if(hh<5 || hh>23) break; keys.push(dtKey(y,mo,da,hh,mm)); }
+    return keys;
+  }
+
+  const SUGGESTIONS = ['جلسه','تماس فروش','کار تیما','پیگیری مشتری','ورزش','مطالعه / پادکست','آشپزی','استراحت'];
+  (function(){ const box = document.getElementById('suggest');
+    SUGGESTIONS.forEach(s=>{ const b = document.createElement('button'); b.className='schip'; b.type='button';
+      b.textContent = s; b.onclick = ()=>{ mInput.value = s; mInput.focus(); }; box.appendChild(b); }); })();
+
+  // finds the full contiguous task (same text, spanning possibly several 15-min slots)
+  // that a given grid cell belongs to, so we can edit/clear/mark-done the whole task at once.
+  function findGroupAt(y,mo,da,h,m){
+    const groups = groupDayEntries(y,mo,da);
+    return groups.find(g => g.keys.indexOf(dtKey(y,mo,da,h,m)) !== -1) || null;
+  }
+
+  function openEditFromWeek(y,mo,da,h,m,key){
+    editMode = 'week'; curY=y; curMo=mo; curDa=da; origY=y; origMo=mo; origDa=da;
+    const g = findGroupAt(y,mo,da,h,m);
+    if(g && g.isRecurring){ openRecurSheet(); return; }
+    if(g){
+      curH = g.h; curM = g.m; curDur = g.mins; keysToClear = g.keys;
+      mInput.value = g.text; curDone = !!g.done; curPriority = g.priority||0;
+    } else {
+      curH = h; curM = m; curDur = 15; keysToClear = [];
+      mInput.value = ''; curDone = false; curPriority = 0;
+    }
+    renderMWhen();
+    updDone(); updDurUI(); updPrioUI(prioBox, curPriority);
+    durBox.style.display=''; document.getElementById('durLabel').style.display='';
+    timeRow.style.display = 'none'; timeLabel.style.display = 'none';
+    mSetTimeToggle.style.display = 'none';
+    ovl.classList.add('open'); setTimeout(()=>mInput.focus(),50);
+  }
+  function openEditFromDay(y,mo,da, prefill, fromAgenda){
+    editMode = 'day'; curY=y; curMo=mo; curDa=da; origY=y; origMo=mo; origDa=da; reopenAgenda = !!fromAgenda;
+    renderMWhen();
+    if(prefill){
+      mInput.value = prefill.text; curDone = !!prefill.done;
+      hourSel.value = prefill.h; minSel.value = prefill.m;
+      curDur = prefill.mins || 15; keysToClear = prefill.keys || []; curPriority = prefill.priority||0;
+    } else {
+      mInput.value = ''; curDone = false; hourSel.value = 9; minSel.value = 0; curDur = 15; keysToClear = []; curPriority = 0;
+    }
+    updDone(); updDurUI(); updPrioUI(prioBox, curPriority);
+    durBox.style.display=''; document.getElementById('durLabel').style.display='';
+    timeRow.style.display = ''; timeLabel.style.display = '';
+    mSetTimeToggle.style.display = 'none';
+    ovl.classList.add('open'); setTimeout(()=>mInput.focus(),50);
+  }
+  // opens the shared edit sheet for a task that belongs to a day but has no fixed hour
+  function openEditUntimed(y,mo,da, item, fromAgenda){
+    editMode = 'untimed'; curY=y; curMo=mo; curDa=da; origY=y; origMo=mo; origDa=da; reopenAgenda = !!fromAgenda;
+    curUntimedId = item ? item.id : null;
+    mInput.value = item ? item.text : '';
+    curDone = item ? !!item.done : false;
+    curPriority = item ? (item.priority||0) : 0;
+    updDone(); updPrioUI(prioBox, curPriority);
+    mSetTimeToggle.style.display = '';
+    setUntimedWantsTime(false); // also calls renderMWhen()
+    ovl.classList.add('open'); setTimeout(()=>mInput.focus(),50);
+  }
+
+  document.getElementById('grid').addEventListener('click', e=>{
+    const td = e.target.closest('td.cell'); if(!td) return;
+    openEditFromWeek(+td.dataset.y, +td.dataset.mo, +td.dataset.da, +td.dataset.h, +td.dataset.m, td.dataset.k);
+  });
+  mDone.onclick = ()=>{ curDone = !curDone; updDone(); };
+
+  function refreshVisibleViews(){
+    renderWeek();
+    if(document.getElementById('viewDay').classList.contains('active')) renderDay();
+    if(document.getElementById('viewMonth').classList.contains('active')) renderMonth();
+    if(document.getElementById('viewYear').classList.contains('active')) renderYear();
+    if(document.getElementById('viewReport').classList.contains('active')) renderReport();
+    if(agOvl.classList.contains('open')) openAgenda(agY,agMo,agDa,agOvl.dataset.filter||'all');
+    updateOverdueBadge();
+  }
+
+  document.getElementById('mSave').addEventListener('click', async ()=>{
+    const txt = mInput.value.trim();
+    if(editMode==='untimed' && curWantsTime){
+      // the user chose to give this untimed task a specific time: move it out of the untimed list and into the timed grid
+      if(curUntimedId){
+        const oldK = untimedKey(origY,origMo,origDa);
+        if(untimed[oldK]){
+          untimed[oldK] = untimed[oldK].filter(x=>x.id!==curUntimedId);
+          if(untimed[oldK].length===0) delete untimed[oldK];
+        }
+      }
+      if(txt){
+        const h = +hourSel.value, m = +minSel.value;
+        const keys = rangeKeys(curY,curMo,curDa,h,m,curDur);
+        keys.forEach(k=> entries[k] = { text: txt, done: curDone, priority: curPriority });
+      }
+      await saveAll();
+      refreshVisibleViews();
+      if(reopenAgenda){ closeEdit(); openAgenda(curY,curMo,curDa); }
+      else { closeEdit(); if(document.getElementById('viewDay').classList.contains('active')) renderDay(); }
+      return;
+    }
+    if(editMode==='untimed'){
+      const moved = curY!==origY || curMo!==origMo || curDa!==origDa;
+      if(!moved){
+        const k = untimedKey(curY,curMo,curDa);
+        if(!untimed[k]) untimed[k] = [];
+        if(curUntimedId){
+          const idx = untimed[k].findIndex(x=>x.id===curUntimedId);
+          if(txt){ if(idx>-1){ untimed[k][idx].text = txt; untimed[k][idx].done = curDone; untimed[k][idx].priority = curPriority; } }
+          else if(idx>-1){ untimed[k].splice(idx,1); }
+        } else if(txt){
+          untimed[k].push({ id: genId(), text: txt, done: curDone, priority: curPriority });
+        }
+        if(untimed[k] && untimed[k].length===0) delete untimed[k];
+      } else {
+        // date was changed via the picker: remove from the old day, add to the new one
+        if(curUntimedId){
+          const oldK = untimedKey(origY,origMo,origDa);
+          if(untimed[oldK]){
+            untimed[oldK] = untimed[oldK].filter(x=>x.id!==curUntimedId);
+            if(untimed[oldK].length===0) delete untimed[oldK];
+          }
+        }
+        if(txt){
+          const newK = untimedKey(curY,curMo,curDa);
+          if(!untimed[newK]) untimed[newK] = [];
+          untimed[newK].push({ id: curUntimedId || genId(), text: txt, done: curDone, priority: curPriority });
+        }
+      }
+      await saveAll();
+      refreshVisibleViews();
+      if(reopenAgenda){ closeEdit(); openAgenda(curY,curMo,curDa); }
+      else { closeEdit(); if(document.getElementById('viewDay').classList.contains('active')) renderDay(); }
+      return;
+    }
+    const h = editMode==='week' ? curH : +hourSel.value;
+    const m = editMode==='week' ? curM : +minSel.value;
+    const keys = rangeKeys(curY,curMo,curDa,h,m,curDur);
+    const finish = async ()=>{
+      keysToClear.forEach(k=> delete entries[k]);
+      keys.forEach(k=>{ if(txt) entries[k] = { text: txt, done: curDone, priority: curPriority }; else delete entries[k]; });
+      await saveAll();
+      refreshVisibleViews();
+      if(editMode==='day' && reopenAgenda){ closeEdit(); openAgenda(curY,curMo,curDa); }
+      else closeEdit();
+    };
+    if(txt){
+      const clearSet = new Set(keysToClear);
+      const conflictKey = keys.find(k => entries[k] && entries[k].text && !clearSet.has(k));
+      if(conflictKey){
+        askConfirm('این بازه با کارِ «'+entries[conflictKey].text+'» تداخل داره. اگه ادامه بدی، اون کار در بازه‌ی مشترک پاک می‌شه. ادامه بدم؟', finish);
+        return;
+      }
+    }
+    await finish();
+  });
+
+  document.getElementById('mClear').addEventListener('click', async ()=>{
+    if(editMode==='untimed'){
+      const k = untimedKey(origY,origMo,origDa);
+      if(untimed[k] && curUntimedId){
+        untimed[k] = untimed[k].filter(x=>x.id!==curUntimedId);
+        if(untimed[k].length===0) delete untimed[k];
+      }
+      await saveAll();
+      refreshVisibleViews();
+      if(reopenAgenda){ closeEdit(); openAgenda(origY,origMo,origDa); }
+      else { closeEdit(); if(document.getElementById('viewDay').classList.contains('active')) renderDay(); }
+      return;
+    }
+    const keys = keysToClear.length ? keysToClear : rangeKeys(curY,curMo,curDa,curH,curM,curDur);
+    keys.forEach(k=> delete entries[k]);
+    await saveAll();
+    refreshVisibleViews();
+    if(editMode==='day' && reopenAgenda){ closeEdit(); openAgenda(curY,curMo,curDa); }
+    else closeEdit();
+  });
+
+  document.getElementById('mCancel').addEventListener('click', closeEdit);
+  ovl.addEventListener('click', e=>{ if(e.target===ovl) closeEdit(); });
+  function closeEdit(){ ovl.classList.remove('open'); }
+
+  // custom confirm
+  const cOvl = document.getElementById('confirmOvl');
+  let confirmAction = null;
+  document.getElementById('confirmYes').onclick = async ()=>{ cOvl.classList.remove('open');
+    if(confirmAction){ const a = confirmAction; confirmAction = null; await a(); } };
+  document.getElementById('confirmNo').onclick = ()=>{ cOvl.classList.remove('open'); confirmAction = null; };
+  cOvl.addEventListener('click', e=>{ if(e.target===cOvl){ cOvl.classList.remove('open'); confirmAction=null; } });
+  function askConfirm(msg, action){ document.getElementById('confirmMsg').textContent = msg; confirmAction = action; cOvl.classList.add('open'); }
+
+  /* ===================== day grouping (shared by month/year/agenda) ===================== */
+  function groupDayEntries(y,mo,da){
+    const items = [];
+    for(let h=5; h<=23; h++){
+      for(const m of [0,15,30,45]){
+        const key = dtKey(y,mo,da,h,m);
+        const e = entries[key];
+        if(e && e.text) items.push({h,m,text:e.text,done:!!e.done,priority:e.priority||0,key});
+      }
+    }
+    items.sort((a,b)=>(a.h*60+a.m)-(b.h*60+b.m));
+    const groups = [];
+    items.forEach(it=>{
+      const last = groups[groups.length-1];
+      const startMin = it.h*60+it.m;
+      if(last && last.text===it.text && last.done===it.done && last.priority===it.priority && (last.endH*60+last.endM)===startMin){
+        last.endH = it.h; last.endM = it.m+15; if(last.endM===60){last.endM=0; last.endH+=1;}
+        last.keys.push(it.key);
+      } else {
+        groups.push({ h:it.h, m:it.m, endH:it.h, endM:it.m+15===60?0:it.m+15,
+          text:it.text, done:it.done, priority:it.priority, keys:[it.key] });
+      }
+    });
+    const regular = groups.map(g=>({ ...g, mins: g.keys.length*15 }));
+    const recurringTimed = getRecurringTimedForDay(y,mo,da).map(it=>{
+      let endH = it.h, endM = it.m + 15;
+      if(endM===60){ endM=0; endH+=1; }
+      return { h:it.h, m:it.m, endH, endM, text:it.text, done:it.done, priority:it.priority||0,
+        keys:[dtKey(y,mo,da,it.h,it.m)], mins:15, isRecurring:true, ruleId:it.id, exKey:it.exKey };
+    });
+    return regular.concat(recurringTimed).sort((a,b)=>(a.h*60+a.m)-(b.h*60+b.m));
+  }
+
+  /* ===================== overdue reminder (undone tasks from past days) ===================== */
+  function todayISOStr(){ const n = new Date(); return isoDate(n.getFullYear(), n.getMonth()+1, n.getDate()); }
+  function getPastDaysWithData(){
+    const t = todayISOStr(); const days = new Set();
+    Object.keys(entries).forEach(k=>{
+      const [y,mo,da] = k.split('-').map(Number); const iso = isoDate(y,mo,da);
+      if(iso < t) days.add(iso);
+    });
+    Object.keys(untimed).forEach(iso=>{ if(iso < t) days.add(iso); });
+    return [...days].sort();
+  }
+  // recurring rules: not stored per-day, so look back a bounded window (14 days) instead of scanning stored keys
+  function getRecurringOverdue(){
+    const list = [], t0 = new Date(); t0.setHours(0,0,0,0);
+    recurring.forEach(r=>{
+      for(let i=1; i<=14; i++){
+        const d = addDays(t0,-i), y=d.getFullYear(), mo=d.getMonth()+1, da=d.getDate(), iso = isoDate(y,mo,da);
+        if(iso < r.startISO) break;
+        const dow = (d.getDay()+1)%7;
+        if(r.freq==='weekly' && r.dow!==dow) continue;
+        const exK = r.id+'|'+iso, ex = recurEx[exK]||{};
+        if(ex.deleted || ex.done) continue;
+        list.push({type:'recurring', y,mo,da, iso, id:r.id, text:r.text, exKey:exK});
+      }
+    });
+    return list;
+  }
+  // returns every undone task (timed, untimed, or recurring) sitting in a day before today, oldest first
+  function getOverdueItems(){
+    const list = [];
+    getPastDaysWithData().forEach(iso=>{
+      const [y,mo,da] = iso.split('-').map(Number);
+      groupDayEntries(y,mo,da).forEach(g=>{
+        if(!g.isRecurring && !g.done) list.push({type:'timed', y,mo,da, iso, h:g.h, m:g.m, text:g.text, keys:g.keys});
+      });
+      getUntimed(y,mo,da).forEach(it=>{
+        if(!it.done) list.push({type:'untimed', y,mo,da, iso, id:it.id, text:it.text});
+      });
+    });
+    return list.concat(getRecurringOverdue()).sort((a,b)=> a.iso.localeCompare(b.iso));
+  }
+  function updateOverdueBadge(){
+    const n = getOverdueItems().length;
+    const el = document.getElementById('reportTabBadge');
+    if(n>0){ el.textContent = n>99 ? '+۹۹' : fa(n); el.style.display='flex'; }
+    else el.style.display='none';
+  }
+  async function moveOverdueToToday(item){
+    const t = new Date(), ty=t.getFullYear(), tmo=t.getMonth()+1, tda=t.getDate();
+    if(item.type==='untimed'){
+      deleteUntimed(item.y,item.mo,item.da,item.id);
+    } else {
+      item.keys.forEach(k=> delete entries[k]);
+    }
+    const k = untimedKey(ty,tmo,tda);
+    if(!untimed[k]) untimed[k] = [];
+    untimed[k].push({ id: genId(), text: item.text, done:false });
+    await saveAll();
+  }
+  async function markOverdueDone(item){
+    if(item.type==='untimed') toggleUntimedDone(item.y,item.mo,item.da,item.id);
+    else if(item.type==='recurring'){ const cur = recurEx[item.exKey]||{}; recurEx[item.exKey] = {...cur, done:true}; }
+    else item.keys.forEach(k=>{ if(entries[k]) entries[k].done = true; });
+    await saveAll();
+  }
+  async function deleteOverdue(item){
+    if(item.type==='untimed') deleteUntimed(item.y,item.mo,item.da,item.id);
+    else if(item.type==='recurring') recurEx[item.exKey] = { deleted:true };
+    else item.keys.forEach(k=> delete entries[k]);
+    await saveAll();
+  }
+  function openOverdueEdit(item){
+    if(item.type==='recurring'){ openRecurSheet(); return; }
+    if(item.type==='untimed'){
+      const it = getUntimed(item.y,item.mo,item.da).find(x=>x.id===item.id);
+      openEditUntimed(item.y,item.mo,item.da, it||{id:item.id,text:item.text,done:false}, false);
+    } else {
+      openEditFromDay(item.y,item.mo,item.da, { text:item.text, done:false, h:item.h, m:item.m,
+        mins:item.keys.length*15, keys:item.keys }, false);
+    }
+  }
+
+  /* ===================== day agenda sheet ===================== */
+  const agOvl = document.getElementById('agOvl'), agWhen = document.getElementById('agWhen'), agList = document.getElementById('agList');
+  let agY=0, agMo=0, agDa=0;
+  function openAgenda(y,mo,da, filter='all'){
+    agY=y; agMo=mo; agDa=da;
+    const [jy,jm,jd] = toJalaali(y,mo,da);
+    agWhen.textContent = JALALI_MONTHS[jm-1]+' '+fa(jd)+' '+fa(jy);
+    const agTitle = document.getElementById('agTitle');
+    const agFilterBar = document.getElementById('agFilterBar');
+    const agFilterText = document.getElementById('agFilterText');
+    const isFiltered = filter!=='all';
+    agFilterBar.style.display = isFiltered ? 'flex' : 'none';
+
+    if(filter==='untimed-done'){
+      agTitle.textContent = 'کارهای انجام‌شده';
+      agFilterText.innerHTML = '<strong>دایره سبز:</strong> کارهای بدون زمان انجام‌شده';
+    } else if(filter==='untimed-undone'){
+      agTitle.textContent = 'کارهای انجام‌نشده';
+      agFilterText.innerHTML = '<strong>دایره قرمز/زرد:</strong> کارهای بدون زمان انجام‌نشده';
+    } else {
+      agTitle.textContent = 'کارهای روز';
+      agFilterText.textContent = '';
+    }
+
+    if(isFiltered){
+      agList.innerHTML = '';
+      const filteredHTML = filteredUntimedSectionHTML(y,mo,da,filter);
+      document.getElementById('agUntimedWrap').innerHTML = filteredHTML || '<div class="agempty">کاری در این دسته وجود ندارد.</div>';
+      document.getElementById('agAdd').style.display = 'none';
+      document.getElementById('agAddUntimed').style.display = 'none';
+    } else {
+      const groups = groupDayEntries(y,mo,da);
+      if(groups.length===0){ agList.innerHTML = '<div class="agempty">کار زمان‌داری برای این روز ثبت نشده.</div>'; }
+      else {
+        agList.innerHTML = groups.map((g,i)=>
+          '<div class="agitem" data-i="'+i+'">'
+          + '<div class="agtime">'+fa(g.h)+':'+fa(pad2(g.m))+' - '+fa(g.endH)+':'+fa(pad2(g.endM))+'</div>'
+          + '<div class="agtxt'+(g.done?' done':'')+'">'+prioDotHTML(g.priority)+(g.done?'✓ ':'')+esc(g.text)+'</div></div>').join('');
+        [...agList.children].forEach((el,i)=>{
+          el.onclick = ()=>{ const g = groups[i]; agOvl.classList.remove('open');
+            if(g.isRecurring){ openRecurSheet(); return; }
+            openEditFromDay(y,mo,da,{ text:g.text, done:g.done, h:g.h, m:g.m, mins:g.mins, keys:g.keys, priority:g.priority }, true); };
+        });
+      }
+      document.getElementById('agUntimedWrap').innerHTML = filteredUntimedSectionHTML(y,mo,da,'all');
+      document.getElementById('agAdd').style.display = '';
+      document.getElementById('agAddUntimed').style.display = '';
+    }
+    document.getElementById('agNoteWrap').innerHTML = noteBoxHTML(y,mo,da);
+    agOvl.dataset.filter = filter;
+    agOvl.classList.add('open');
+  }
+  document.getElementById('agAdd').onclick = ()=>{ agOvl.classList.remove('open'); openEditFromDay(agY,agMo,agDa,null,true); };
+  document.getElementById('agAddUntimed').onclick = ()=>{ agOvl.classList.remove('open'); openEditUntimed(agY,agMo,agDa,null,true); };
+  document.getElementById('agShowAll').onclick = ()=> openAgenda(agY,agMo,agDa,'all');
+  document.getElementById('agClose').onclick = ()=> agOvl.classList.remove('open');
+  agOvl.addEventListener('click', e=>{ if(e.target===agOvl) agOvl.classList.remove('open'); });
+
+  /* ===================== DAILY VIEW (standalone tab) ===================== */
+  let dayCur = new Date();
+  function renderDay(){
+    const y = dayCur.getFullYear(), mo = dayCur.getMonth()+1, da = dayCur.getDate();
+    const [jy,jm,jd] = toJalaali(y,mo,da);
+    const dow = (dayCur.getDay()+1)%7;
+    document.getElementById('dLabel').innerHTML = DAYS_FULL[dow]+' '+fa(jd)+' '+JALALI_MONTHS[jm-1]+' <span class="dfico">📅</span>';
+    const groups = groupDayEntries(y,mo,da);
+    const list = document.getElementById('dayList');
+    if(groups.length===0){ list.innerHTML = '<div class="agempty">کاری برای این روز ثبت نشده.</div>'; }
+    else {
+      list.innerHTML = groups.map((g,i)=>
+        '<div class="agitem" data-i="'+i+'">'
+        + '<div class="agtime">'+fa(g.h)+':'+fa(pad2(g.m))+' - '+fa(g.endH)+':'+fa(pad2(g.endM))+'</div>'
+        + '<div class="agtxt'+(g.done?' done':'')+'">'+prioDotHTML(g.priority)+(g.done?'✓ ':'')+esc(g.text)+'</div></div>').join('');
+      [...list.children].forEach((el,i)=>{
+        el.onclick = ()=>{ const g = groups[i];
+          if(g.isRecurring){ openRecurSheet(); return; }
+          openEditFromDay(y,mo,da,{ text:g.text, done:g.done, h:g.h, m:g.m, mins:g.mins, keys:g.keys, priority:g.priority }, false); };
+      });
+    }
+    document.getElementById('dayUntimedWrap').innerHTML = untimedSectionHTML(y,mo,da);
+    document.getElementById('dayNoteWrap').innerHTML = noteBoxHTML(y,mo,da);
+  }
+  document.getElementById('dPrev').onclick = ()=>{ dayCur = addDays(dayCur,-1); renderDay(); };
+  document.getElementById('dNext').onclick = ()=>{ dayCur = addDays(dayCur,1); renderDay(); };
+  document.getElementById('dTodayBtn').onclick = ()=>{ dayCur = new Date(); renderDay(); };
+  document.getElementById('dLabel').onclick = ()=>{
+    openDatePicker(dayCur.getFullYear(), dayCur.getMonth()+1, dayCur.getDate(), (y,mo,da)=>{
+      dayCur = new Date(y, mo-1, da); renderDay();
+    });
+  };
+  document.getElementById('dAdd').onclick = ()=>{
+    const y = dayCur.getFullYear(), mo = dayCur.getMonth()+1, da = dayCur.getDate();
+    openEditFromDay(y,mo,da,null,false);
+  };
+  document.getElementById('dAddUntimed').onclick = ()=>{
+    const y = dayCur.getFullYear(), mo = dayCur.getMonth()+1, da = dayCur.getDate();
+    openEditUntimed(y,mo,da,null,false);
+  };
+
+  /* ===================== MONTHLY VIEW ===================== */
+  const today0 = new Date();
+  let curJY, curJM;
+  [curJY, curJM] = toJalaali(today0.getFullYear(), today0.getMonth()+1, today0.getDate());
+  const todayISO0 = isoDate(today0.getFullYear(), today0.getMonth()+1, today0.getDate());
+
+  (function(){ const h = document.getElementById('mHead');
+    let hh=''; DAYS_SHORT.forEach(d=>{ hh += '<div>'+d+'</div>'; }); h.innerHTML = hh; })();
+
+  const monthSel = document.getElementById('monthSel'), yearSel = document.getElementById('yearSel');
+  JALALI_MONTHS.forEach((name,i)=>{ const o=document.createElement('option'); o.value=i+1; o.textContent=name; monthSel.appendChild(o); });
+  for(let y=curJY-5; y<=curJY+5; y++){ const o=document.createElement('option'); o.value=y; o.textContent=fa(y); yearSel.appendChild(o); }
+  monthSel.onchange = ()=>{ curJM = +monthSel.value; renderMonth(); };
+  yearSel.onchange = ()=>{ curJY = +yearSel.value; renderMonth(); };
+
+  function renderMonth(){
+    monthSel.value = curJM; yearSel.value = curJY;
+    const len = jalMonthLength(curJY, curJM);
+    const [gy1, gm1, gd1] = toGregorian(curJY, curJM, 1);
+    const dow = (new Date(gy1, gm1-1, gd1).getDay() + 1) % 7;
+    let html = '';
+    for(let i=0; i<dow; i++) html += '<div class="mday empty"></div>';
+    for(let d=1; d<=len; d++){
+      const [gy,gm,gd] = toGregorian(curJY, curJM, d);
+      const iso = isoDate(gy,gm,gd);
+      const groups = groupDayEntries(gy,gm,gd);
+      const isToday = iso === todayISO0;
+      html += '<div class="mday'+(isToday?' today':'')+'" data-y="'+gy+'" data-mo="'+gm+'" data-da="'+gd+'">';
+      if(groups.length) html += '<span class="mdot"></span>';
+      html += '<div class="mnum">'+fa(d)+'</div>';
+      if(groups.length) html += '<div class="mcount">'+fa(groups.length)+' کار</div>';
+      html += '</div>';
+    }
+    document.getElementById('monthGrid').innerHTML = '<div class="mrow">'+html+'</div>';
+    [...document.querySelectorAll('.mday:not(.empty)')].forEach(el=>{
+      el.onclick = ()=> openAgenda(+el.dataset.y, +el.dataset.mo, +el.dataset.da);
+    });
+  }
+  document.getElementById('mPrev').onclick = ()=>{ curJM++; if(curJM>12){curJM=1; curJY++;} renderMonth(); };
+  document.getElementById('mNext').onclick = ()=>{ curJM--; if(curJM<1){curJM=12; curJY--;} renderMonth(); };
+
+  /* ===================== YEARLY VIEW ===================== */
+  let yearJY = curJY;
+  function renderYear(){
+    document.getElementById('yLabel').textContent = fa(yearJY);
+    let html = '';
+    for(let jm=1; jm<=12; jm++){
+      const len = jalMonthLength(yearJY, jm);
+      let total=0, done=0;
+      for(let d=1; d<=len; d++){
+        const [gy,gm,gd] = toGregorian(yearJY, jm, d);
+        const groups = groupDayEntries(gy,gm,gd);
+        total += groups.length; done += groups.filter(g=>g.done).length;
+      }
+      html += '<div class="yrow" data-jm="'+jm+'">'
+            + '<div class="yname">'+JALALI_MONTHS[jm-1]+'</div>'
+            + '<div class="ystats">'+fa(total)+' کار &nbsp;·&nbsp; <b>'+fa(done)+'</b> انجام‌شده</div></div>';
+    }
+    document.getElementById('yearWrap').innerHTML = html;
+    [...document.querySelectorAll('.yrow')].forEach(el=>{
+      el.onclick = ()=>{
+        curJY = yearJY; curJM = +el.dataset.jm;
+        document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+        document.querySelector('.tab[data-view="month"]').classList.add('active');
+        document.getElementById('viewMonth').classList.add('active');
+        renderMonth();
+      };
+    });
+  }
+  document.getElementById('yPrev').onclick = ()=>{ yearJY++; renderYear(); };
+  document.getElementById('yNext').onclick = ()=>{ yearJY--; renderYear(); };
+
+  /* ===================== REPORT VIEW ===================== */
+  function renderReport(){
+    const wrap = document.getElementById('repWrap');
+
+    const overdue = getOverdueItems();
+    let ovHtml = '<div class="repsec overdue">عقب‌افتاده از روزهای قبل'
+               + (overdue.length ? '<span class="ovdCountPill">'+fa(overdue.length)+'</span>' : '')
+               + '</div>';
+    if(overdue.length===0){
+      ovHtml += '<div class="repempty">چیزی عقب نیفتاده 🎉</div>';
+    } else {
+      ovHtml += overdue.map((item,i)=>{
+        const [jy,jm,jd] = toJalaali(item.y,item.mo,item.da);
+        const whenTxt = JALALI_MONTHS[jm-1]+' '+fa(jd)+(item.type==='timed' ? ' — '+fa(item.h)+':'+fa(pad2(item.m)) : item.type==='recurring' ? ' — 🔁 تکرارشونده' : ' — بدون زمان مشخص');
+        const actionsHtml = item.type==='recurring'
+          ? '<button class="utbtn" type="button" data-ovact="done" data-ovidx="'+i+'">انجام شد</button>'
+          + '<button class="utbtn del" type="button" data-ovact="skip" data-ovidx="'+i+'">رد کردن این نوبت</button>'
+          : '<button class="utbtn" type="button" data-ovact="today" data-ovidx="'+i+'">انتقال به امروز</button>'
+          + '<button class="utbtn" type="button" data-ovact="done" data-ovidx="'+i+'">انجام شد</button>'
+          + '<button class="utbtn del" type="button" data-ovact="del" data-ovidx="'+i+'">حذف</button>';
+        return '<div class="ovdItem" data-ovact="edit" data-ovidx="'+i+'">'
+             + '<div class="ovdWhen">'+whenTxt+'</div>'
+             + '<div class="ovdTxt">'+esc(item.text)+'</div>'
+             + '<div class="ovdActions">'+actionsHtml+'</div></div>';
+      }).join('');
+    }
+    wrap.innerHTML = ovHtml;
+    wrap.querySelectorAll('[data-ovact]').forEach(el=>{
+      el.addEventListener('click', async e=>{
+        e.stopPropagation();
+        const item = overdue[+el.dataset.ovidx], act = el.dataset.ovact;
+        if(act==='edit'){ openOverdueEdit(item); return; }
+        if(act==='today') await moveOverdueToToday(item);
+        else if(act==='done') await markOverdueDone(item);
+        else if(act==='del') await deleteOverdue(item);
+        else if(act==='skip') await deleteOverdue(item);
+        refreshVisibleViews();
+      });
+    });
+
+    // progress stats: this week and this (Jalali) month
+    const now0 = new Date();
+    const wkStart = startOfWeek(now0), wkDays = [];
+    for(let i=0;i<7;i++){ const d = addDays(wkStart,i); wkDays.push({y:d.getFullYear(),mo:d.getMonth()+1,da:d.getDate()}); }
+    const [nJY,nJM,nJD] = toJalaali(now0.getFullYear(), now0.getMonth()+1, now0.getDate());
+    const moLen = jalMonthLength(nJY,nJM), moDays = [];
+    for(let d=1; d<=moLen; d++){ const [gy,gm,gd] = toGregorian(nJY,nJM,d); moDays.push({y:gy,mo:gm,da:gd}); }
+    function statOf(days){
+      let total=0, done=0;
+      days.forEach(({y,mo,da})=>{
+        groupDayEntries(y,mo,da).forEach(g=>{ total++; if(g.done) done++; });
+        getUntimedAll(y,mo,da).forEach(it=>{ total++; if(it.done) done++; });
+      });
+      return { total, done, pct: total ? Math.round(done/total*100) : 0 };
+    }
+    const wStat = statOf(wkDays), mStat = statOf(moDays);
+    let statsHtml = '<div class="repsec" style="margin-top:16px;">آمار پیشرفت</div>'
+      + '<div class="statBlock"><div class="statTop"><span>این هفته</span><span class="num">'+fa(wStat.done)+' از '+fa(wStat.total)+' — '+fa(wStat.pct)+'٪</span></div>'
+      + '<div class="statTrack"><div class="statFill" style="width:'+wStat.pct+'%"></div></div></div>'
+      + '<div class="statBlock"><div class="statTop"><span>این ماه ('+JALALI_MONTHS[nJM-1]+')</span><span class="num">'+fa(mStat.done)+' از '+fa(mStat.total)+' — '+fa(mStat.pct)+'٪</span></div>'
+      + '<div class="statTrack"><div class="statFill" style="width:'+mStat.pct+'%"></div></div></div>';
+    wrap.insertAdjacentHTML('beforeend', statsHtml);
+
+    const all = Object.keys(entries).map(k=>{
+      const [y,mo,da,h,m] = k.split('-').map(Number);
+      return { y,mo,da,h,m, key:k, ...entries[k] };
+    }).filter(e=>e.text);
+    all.sort((a,b)=> (a.y-b.y)||(a.mo-b.mo)||(a.da-b.da)||(a.h*60+a.m-(b.h*60+b.m)));
+
+    // group consecutive same text/done/day into ranges for readability
+    const grouped = [];
+    all.forEach(e=>{
+      const last = grouped[grouped.length-1];
+      const startMin = e.h*60+e.m;
+      if(last && last.y===e.y && last.mo===e.mo && last.da===e.da && last.text===e.text && last.done===e.done && (last.endH*60+last.endM)===startMin){
+        last.endH = e.h; last.endM = e.m+15===60?0:e.m+15; if(e.m+15===60) last.endH+=1;
+        last.keys.push(e.key);
+      } else {
+        grouped.push({ y:e.y, mo:e.mo, da:e.da, h:e.h, m:e.m, endH:e.h, endM:e.m+15===60?0:e.m+15,
+          text:e.text, done:e.done, priority:e.priority||0, keys:[e.key] });
+      }
+    });
+
+    const done = grouped.filter(g=>g.done);
+    const pending = grouped.filter(g=>!g.done);
+
+    const reportItems = [];
+    function reportRow(g, isDone){
+      const [jy,jm,jd] = toJalaali(g.y,g.mo,g.da);
+      const idx = reportItems.push(g)-1;
+      return '<div class="repitem" data-ridx="'+idx+'"><div class="rmark"'+(isDone?'':' style="color:var(--muted)"')+'>'+(isDone?'✓':'○')+'</div><div class="rbody">'
+           + '<div class="rwhen">'+JALALI_MONTHS[jm-1]+' '+fa(jd)+' — '+fa(g.h)+':'+fa(pad2(g.m))+'</div>'
+           + '<div class="rtxt"'+(isDone?'':' style="text-decoration:none;opacity:1"')+'>'+esc(g.text)+'</div></div></div>';
+    }
+
+    let html = '<div class="repsec">انجام‌شده</div>';
+    if(done.length===0) html += '<div class="repempty">هنوز کاری تیک نخورده.</div>';
+    else done.forEach(g=>{ html += reportRow(g, true); });
+
+    html += '<div class="repsec">در انتظار انجام</div>';
+    if(pending.length===0) html += '<div class="repempty">کاری در انتظار نیست.</div>';
+    else pending.forEach(g=>{ html += reportRow(g, false); });
+
+    wrap.insertAdjacentHTML('beforeend', html);
+    wrap.querySelectorAll('.repitem[data-ridx]').forEach(row=>{
+      row.addEventListener('click', ()=>{
+        const g = reportItems[+row.dataset.ridx];
+        openEditFromDay(g.y,g.mo,g.da,{ text:g.text, done:g.done, h:g.h, m:g.m,
+          mins:g.keys.length*15, keys:g.keys, priority:g.priority||0 }, false);
+      });
+    });
+  }
+
+  /* ===================== untimed item interactions (delegated) ===================== */
+  document.addEventListener('click', async e=>{
+    const recurBtn = e.target.closest('[data-recur-act]');
+    if(recurBtn){
+      const act = recurBtn.dataset.recurAct, uid = recurBtn.dataset.uid,
+            y = +recurBtn.dataset.y, mo = +recurBtn.dataset.mo, da = +recurBtn.dataset.da;
+      const exK = uid+'|'+isoDate(y,mo,da);
+      if(act==='toggle'){ const cur = recurEx[exK]||{}; recurEx[exK] = {...cur, done: !cur.done}; }
+      else if(act==='skip'){ recurEx[exK] = { deleted:true }; }
+      await saveAll();
+      renderWeek();
+      if(agOvl.classList.contains('open')) openAgenda(agY,agMo,agDa,agOvl.dataset.filter||'all');
+      if(document.getElementById('viewDay').classList.contains('active')) renderDay();
+      if(document.getElementById('viewReport').classList.contains('active')) renderReport();
+      updateOverdueBadge();
+      return;
+    }
+    const actBtn = e.target.closest('[data-untimed-act]');
+    if(actBtn){
+      const act = actBtn.dataset.untimedAct, uid = actBtn.dataset.uid,
+            y = +actBtn.dataset.y, mo = +actBtn.dataset.mo, da = +actBtn.dataset.da;
+      if(act==='toggle') toggleUntimedDone(y,mo,da,uid);
+      else if(act==='del') deleteUntimed(y,mo,da,uid);
+      await saveAll();
+      renderWeek();
+      if(agOvl.classList.contains('open')) openAgenda(agY,agMo,agDa,agOvl.dataset.filter||'all');
+      if(document.getElementById('viewDay').classList.contains('active')) renderDay();
+      if(document.getElementById('viewReport').classList.contains('active')) renderReport();
+      updateOverdueBadge();
+      return;
+    }
+    const row = e.target.closest('.utitem');
+    if(row && !e.target.closest('[data-untimed-act]') && !e.target.closest('[data-recur-act]')){
+      if(row.dataset.recurUid){ openRecurSheet(); return; }
+      const uid = row.dataset.uid, y = +row.dataset.y, mo = +row.dataset.mo, da = +row.dataset.da;
+      const it = getUntimed(y,mo,da).find(x=>x.id===uid);
+      if(it){
+        const fromAgenda = agOvl.classList.contains('open');
+        if(fromAgenda) agOvl.classList.remove('open');
+        openEditUntimed(y,mo,da,it, fromAgenda);
+      }
+    }
+  });
+
+  /* ===================== backlog (no day, no time yet) ===================== */
+  const backlogOvl = document.getElementById('backlogOvl'), backlogList = document.getElementById('backlogList'),
+        backlogInput = document.getElementById('backlogInput');
+
+  function updateBacklogBadge(){
+    document.getElementById('backlogCount').textContent = backlog.length ? ' ('+fa(backlog.length)+')' : '';
+  }
+  function renderBacklog(){
+    if(backlog.length===0){ backlogList.innerHTML = '<div class="agempty">بک‌لاگ خالیه.</div>'; return; }
+    backlogList.innerHTML = backlog.map(it=>
+      '<div class="utitem" style="cursor:default">'
+      + '<div class="uttxt">'+esc(it.text)+'</div>'
+      + '<button class="utbtn" data-blact="sched" data-blid="'+it.id+'" type="button">زمان‌بندی</button>'
+      + '<button class="utbtn del" data-blact="del" data-blid="'+it.id+'" type="button">حذف</button>'
+      + '</div>').join('');
+  }
+  document.getElementById('openBacklogBtn').onclick = ()=>{ renderBacklog(); backlogOvl.classList.add('open'); setTimeout(()=>backlogInput.focus(),50); };
+  document.getElementById('backlogClose').onclick = ()=> backlogOvl.classList.remove('open');
+  backlogOvl.addEventListener('click', e=>{ if(e.target===backlogOvl) backlogOvl.classList.remove('open'); });
+  document.getElementById('backlogAddBtn').onclick = async ()=>{
+    const v = backlogInput.value.trim(); if(!v) return;
+    backlog.push({ id: genId(), text: v });
+    backlogInput.value = '';
+    await saveAll();
+    renderBacklog(); updateBacklogBadge();
+  };
+  backlogInput.addEventListener('keydown', e=>{
+    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); document.getElementById('backlogAddBtn').click(); }
+  });
+
+  document.addEventListener('click', async e=>{
+    const b = e.target.closest('[data-blact]'); if(!b) return;
+    const act = b.dataset.blact, id = b.dataset.blid;
+    if(act==='del'){
+      askConfirm('این کار از بک‌لاگ حذف بشه؟', async ()=>{
+        backlog = backlog.filter(x=>x.id!==id);
+        await saveAll(); renderBacklog(); updateBacklogBadge();
+      });
+    } else if(act==='sched'){
+      const it = backlog.find(x=>x.id===id);
+      if(it) openScheduleFromBacklog(it);
+    }
+  });
+
+  /* ===================== recurring tasks (daily / weekly rules) ===================== */
+  const recurOvl = document.getElementById('recurOvl'), recurInput = document.getElementById('recurInput'),
+        recurList = document.getElementById('recurList'), recFreqDaily = document.getElementById('recFreqDaily'),
+        recFreqWeekly = document.getElementById('recFreqWeekly'), recDowRow = document.getElementById('recDowRow'),
+        recPrioBox = document.getElementById('recPrioBox');
+  let recFreq = 'daily', recDows = [], recPriority = 0;
+  let recHasTime = false, recEndISO = null;
+  DAYS_SHORT.forEach((d,i)=>{
+    const b = document.createElement('button'); b.type='button'; b.className='recDowBtn'; b.textContent = d;
+    b.onclick = ()=>{ const k = recDows.indexOf(i); if(k===-1) recDows.push(i); else recDows.splice(k,1); b.classList.toggle('on'); };
+    recDowRow.appendChild(b);
+  });
+  // time selects
+  (function(){
+    const hs=document.getElementById('recHourSel'), ms=document.getElementById('recMinSel');
+    for(let h=5;h<=23;h++){ const o=document.createElement('option'); o.value=h; o.textContent=fa(pad2(h)); hs.appendChild(o); }
+    [0,15,30,45].forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=fa(pad2(v)); ms.appendChild(o); });
+    hs.value=9; ms.value=0;
+  })();
+  buildPrioRow(recPrioBox, p=>{ recPriority = p; updPrioUI(recPrioBox, recPriority); });
+  updPrioUI(recPrioBox, 0);
+  recFreqDaily.onclick = ()=>{ recFreq='daily'; recFreqDaily.classList.add('on'); recFreqWeekly.classList.remove('on');
+    recDowRow.style.display='none'; document.getElementById('recDowLabel').style.display='none'; };
+  recFreqWeekly.onclick = ()=>{ recFreq='weekly'; recFreqWeekly.classList.add('on'); recFreqDaily.classList.remove('on');
+    recDowRow.style.display='flex'; document.getElementById('recDowLabel').style.display=''; };
+  document.getElementById('recTimeToggle').onclick = ()=>{
+    recHasTime = !recHasTime;
+    document.getElementById('recTimeToggle').classList.toggle('on', recHasTime);
+    document.getElementById('recTimeToggle').textContent = recHasTime ? '✓ ساعت مشخص' : 'تعیین ساعت مشخص';
+    document.getElementById('recTimeLabel').style.display = recHasTime ? '' : 'none';
+    document.getElementById('recTimeRow').style.display = recHasTime ? 'flex' : 'none';
+  };
+  document.getElementById('recEndToggle').onclick = ()=>{
+    const on = recEndISO===null;
+    if(on){ recEndISO = ''; } else { recEndISO = null; }
+    document.getElementById('recEndToggle').classList.toggle('on', on);
+    document.getElementById('recEndToggle').textContent = on ? '✓ تا تاریخ مشخص' : 'تا تاریخ مشخص تکرار شود';
+    document.getElementById('recEndLabel').style.display = on ? '' : 'none';
+    document.getElementById('recEndField').style.display = on ? '' : 'none';
+  };
+  document.getElementById('recEndField').onclick = ()=>{
+    const base = recEndISO ? recEndISO.split('-').map(Number) : (()=>{const n=new Date();return [n.getFullYear(),n.getMonth()+1,n.getDate()];})();
+    openDatePicker(base[0], base[1], base[2], (y,mo,da)=>{
+      recEndISO = isoDate(y,mo,da);
+      const [jy,jm,jd] = toJalaali(y,mo,da);
+      document.getElementById('recEndText').textContent = fa(jd)+' '+JALALI_MONTHS[jm-1]+' '+fa(jy);
+    });
+  };
+  function resetRecurForm(){
+    recFreq='daily'; recDows=[]; recPriority=0; recHasTime=false; recEndISO=null;
+    recFreqDaily.classList.add('on'); recFreqWeekly.classList.remove('on');
+    recDowRow.style.display='none'; document.getElementById('recDowLabel').style.display='none';
+    [...recDowRow.children].forEach(x=>x.classList.remove('on'));
+    updPrioUI(recPrioBox, 0);
+    document.getElementById('recTimeToggle').classList.remove('on'); document.getElementById('recTimeToggle').textContent='تعیین ساعت مشخص';
+    document.getElementById('recTimeLabel').style.display='none'; document.getElementById('recTimeRow').style.display='none';
+    document.getElementById('recEndToggle').classList.remove('on'); document.getElementById('recEndToggle').textContent='تا تاریخ مشخص تکرار شود';
+    document.getElementById('recEndLabel').style.display='none'; document.getElementById('recEndField').style.display='none';
+    document.getElementById('recEndText').textContent='انتخاب تاریخ';
+  }
+
+  function openRecurSheet(){ renderRecurList(); recurOvl.classList.add('open'); }
+  function recDaysLabel(r){
+    const days = (r.dows && r.dows.length) ? r.dows : (r.freq==='weekly' ? [r.dow] : []);
+    return days.slice().sort((a,b)=>a-b).map(d=>DAYS_SHORT[d]).join('، ');
+  }
+  function renderRecurList(){
+    if(recurring.length===0){ recurList.innerHTML = '<div class="agempty">هنوز کار تکرارشونده‌ای نساختی.</div>'; return; }
+    recurList.innerHTML = recurring.map(r=>{
+      let sub = r.freq==='daily' ? 'هر روز' : ('روزهای: '+recDaysLabel(r));
+      if(r.h!=null) sub += ' • ساعت '+fa(pad2(r.h))+':'+fa(pad2(r.m));
+      if(r.endISO){ const [jy,jm,jd]=toJalaali(...r.endISO.split('-').map(Number)); sub += ' • تا '+fa(jd)+' '+JALALI_MONTHS[jm-1]; }
+      return '<div class="recRow"><div style="flex:1;min-width:0;">'
+           + '<div class="recTxt">'+prioDotHTML(r.priority)+esc(r.text)+'</div>'
+           + '<div class="recSub">'+sub+'</div></div>'
+           + '<button class="utbtn del" data-recdel="'+r.id+'" type="button">حذف</button></div>';
+    }).join('');
+  }
+  document.getElementById('openRecurBtn').onclick = openRecurSheet;
+  document.getElementById('recurClose').onclick = ()=> recurOvl.classList.remove('open');
+  recurOvl.addEventListener('click', e=>{ if(e.target===recurOvl) recurOvl.classList.remove('open'); });
+  document.getElementById('recurAddBtn').onclick = async ()=>{
+    const v = recurInput.value.trim(); if(!v) return;
+    if(recFreq==='weekly' && recDows.length===0){ askConfirm('حداقل یک روزِ هفته رو انتخاب کن.', ()=>{}); return; }
+    const rule = { id: genId(), text: v, freq: recFreq, dows: recFreq==='weekly' ? recDows.slice() : [], dow: recFreq==='weekly' ? recDows[0] : 0,
+                   priority: recPriority, startISO: todayISOStr() };
+    if(recHasTime){ rule.h = +document.getElementById('recHourSel').value; rule.m = +document.getElementById('recMinSel').value; }
+    if(recEndISO){ rule.endISO = recEndISO; }
+    recurring.push(rule);
+    recurInput.value = ''; resetRecurForm();
+    await saveAll();
+    renderRecurList();
+    refreshVisibleViews();
+  };
+  recurList.addEventListener('click', async e=>{
+    const b = e.target.closest('[data-recdel]'); if(!b) return;
+    const id = b.dataset.recdel;
+    askConfirm('این کارِ تکرارشونده کاملاً حذف بشه؟', async ()=>{
+      recurring = recurring.filter(r=>r.id!==id);
+      Object.keys(recurEx).forEach(k=>{ if(k.startsWith(id+'|')) delete recurEx[k]; });
+      await saveAll();
+      renderRecurList();
+      refreshVisibleViews();
+    });
+  });
+
+  /* ===================== daily note ===================== */
+  function noteBoxHTML(y,mo,da){
+    const iso = isoDate(y,mo,da), val = notes[iso] || '';
+    return '<div class="fieldLabel" style="margin:12px 0 4px">یادداشت روز</div>'
+         + '<textarea class="noteBox" data-iso="'+iso+'" placeholder="یادداشت کوتاه برای این روز...">'+esc(val)+'</textarea>'
+         + '<button class="utbtn" data-noteact="save" data-iso="'+iso+'" type="button" style="margin-top:6px;">ذخیره یادداشت</button>';
+  }
+  document.addEventListener('click', async e=>{
+    const b = e.target.closest('[data-noteact]'); if(!b) return;
+    const iso = b.dataset.iso, ta = b.previousElementSibling;
+    const val = (ta && ta.tagName==='TEXTAREA') ? ta.value.trim() : '';
+    if(val) notes[iso] = val; else delete notes[iso];
+    await saveAll();
+    b.textContent = 'ذخیره شد ✓';
+    setTimeout(()=>{ b.textContent = 'ذخیره یادداشت'; }, 1200);
+  });
+
+  /* ===================== search across everything ===================== */
+  const searchOvl = document.getElementById('searchOvl'), searchInput = document.getElementById('searchInput'),
+        searchResults = document.getElementById('searchResults');
+  function searchAll(q){
+    q = q.trim().toLowerCase(); if(!q) return [];
+    const out = [];
+    const days = new Set();
+    Object.keys(entries).forEach(k=>{ const [y,mo,da]=k.split('-').map(Number); days.add(isoDate(y,mo,da)); });
+    Object.keys(untimed).forEach(iso=> days.add(iso));
+    [...days].sort().forEach(iso=>{
+      const [y,mo,da] = iso.split('-').map(Number);
+      groupDayEntries(y,mo,da).forEach(g=>{
+        if(g.text.toLowerCase().includes(q)){
+          const [jy,jm,jd] = toJalaali(y,mo,da);
+          out.push({ kind:'timed', y,mo,da, h:g.h,m:g.m, text:g.text, done:g.done, priority:g.priority, keys:g.keys,
+            when: JALALI_MONTHS[jm-1]+' '+fa(jd)+' — '+fa(g.h)+':'+fa(pad2(g.m)) });
+        }
+      });
+      getUntimed(y,mo,da).forEach(it=>{
+        if(it.text.toLowerCase().includes(q)){
+          const [jy,jm,jd] = toJalaali(y,mo,da);
+          out.push({ kind:'untimed', y,mo,da, item:it, text:it.text,
+            when: JALALI_MONTHS[jm-1]+' '+fa(jd)+' — بدون زمان مشخص' });
+        }
+      });
+    });
+    backlog.forEach(it=>{ if(it.text.toLowerCase().includes(q)) out.push({ kind:'backlog', item:it, text:it.text, when:'بک‌لاگ' }); });
+    recurring.forEach(r=>{ if(r.text.toLowerCase().includes(q)) out.push({ kind:'recurring', text:r.text,
+      when: r.freq==='daily' ? 'تکرارشونده — هر روز' : 'تکرارشونده — هر '+DAYS_FULL[r.dow] }); });
+    return out.slice(0,60);
+  }
+  function renderSearch(){
+    const res = searchAll(searchInput.value);
+    if(!searchInput.value.trim()){ searchResults.innerHTML = '<div class="agempty">چند حرف بنویس تا جستجو کنم.</div>'; return; }
+    if(res.length===0){ searchResults.innerHTML = '<div class="agempty">چیزی پیدا نشد.</div>'; return; }
+    const pending = [], done = [];
+    res.forEach((r,i)=>{ (r.done ? done : pending).push(i); });
+    const rowHTML = i => { const r = res[i];
+      return '<div class="srchRow" data-si="'+i+'"><div class="srchWhen">'+r.when+'</div>'
+           + '<div class="srchTxt'+(r.done?' done':'')+'">'+(r.done?'✓ ':'')+esc(r.text)+'</div></div>'; };
+    let html = '';
+    html += '<div class="srchSecHead first">🟢 در حال انجام'+(pending.length?' ('+fa(pending.length)+')':'')+'</div>';
+    html += pending.length ? pending.map(rowHTML).join('') : '<div class="agempty">موردی نیست.</div>';
+    html += '<div class="srchSecHead">✅ انجام‌شده'+(done.length?' ('+fa(done.length)+')':'')+'</div>';
+    html += done.length ? done.map(rowHTML).join('') : '<div class="agempty">موردی نیست.</div>';
+    searchResults.innerHTML = html;
+    [...searchResults.querySelectorAll('.srchRow')].forEach(el=>{
+      el.onclick = ()=>{
+        const r = res[+el.dataset.si];
+        searchOvl.classList.remove('open');
+        if(r.kind==='timed') openEditFromDay(r.y,r.mo,r.da,{ text:r.text, done:r.done, h:r.h, m:r.m, mins:r.keys.length*15, keys:r.keys, priority:r.priority }, false);
+        else if(r.kind==='untimed') openEditUntimed(r.y,r.mo,r.da, r.item, false);
+        else if(r.kind==='backlog') openScheduleFromBacklog(r.item);
+        else if(r.kind==='recurring') openRecurSheet();
+      };
+    });
+  }
+  document.getElementById('openSearchBtn').onclick = ()=>{ searchInput.value=''; renderSearch(); searchOvl.classList.add('open'); setTimeout(()=>searchInput.focus(),50); };
+  document.getElementById('searchClose').onclick = ()=> searchOvl.classList.remove('open');
+  searchOvl.addEventListener('click', e=>{ if(e.target===searchOvl) searchOvl.classList.remove('open'); });
+  searchInput.addEventListener('input', renderSearch);
+
+  /* ===================== backup / restore ===================== */
+  const backupOvl = document.getElementById('backupOvl'), backupFileInput = document.getElementById('backupFileInput');
+  document.getElementById('openBackupBtn').onclick = ()=> backupOvl.classList.add('open');
+  document.getElementById('backupClose').onclick = ()=> backupOvl.classList.remove('open');
+  backupOvl.addEventListener('click', e=>{ if(e.target===backupOvl) backupOvl.classList.remove('open'); });
+  document.getElementById('backupExportBtn').onclick = async ()=>{
+    const data = { entries, untimed, backlog, recurring, recurEx, notes, exportedAt: new Date().toISOString() };
+    const json = JSON.stringify(data, null, 2);
+    const now = new Date();
+    const name = 'planner-backup-'+isoDate(now.getFullYear(),now.getMonth()+1,now.getDate())+'.json';
+    const cap = window.Capacitor;
+    const native = !!(cap && typeof cap.isNativePlatform==='function' && cap.isNativePlatform());
+    const FS = cap && cap.Plugins && cap.Plugins.Filesystem;
+    const SH = cap && cap.Plugins && cap.Plugins.Share;
+    if(native && FS){
+      try{
+        await FS.writeFile({ path:name, data:json, directory:'CACHE', encoding:'utf8' });
+        const { uri } = await FS.getUri({ path:name, directory:'CACHE' });
+        if(SH){
+          await SH.share({ title:'پشتیبان برنامه‌ریز', text:'فایل پشتیبان کارها', url:uri, dialogTitle:'ذخیره یا ارسال فایل پشتیبان' });
+        }
+        return;
+      }catch(err){ /* falls back to browser download below */ }
+    }
+    const blob = new Blob([json], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+  };
+  document.getElementById('backupImportBtn').onclick = ()=> backupFileInput.click();
+  backupFileInput.addEventListener('change', e=>{
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      let d;
+      try{ d = JSON.parse(reader.result); }
+      catch(err){ document.getElementById('confirmMsg').textContent=''; askConfirm('فایل معتبر نیست.', ()=>{}); return; }
+      askConfirm('اطلاعات فعلی با فایل پشتیبان جایگزین بشه؟ این کار قابل بازگشت نیست.', async ()=>{
+        entries = d.entries || {}; untimed = d.untimed || {}; backlog = d.backlog || [];
+        recurring = d.recurring || []; recurEx = d.recurEx || {}; notes = d.notes || {};
+        await saveAll();
+        backupOvl.classList.remove('open');
+        refreshVisibleViews(); renderBacklog(); updateBacklogBadge(); updateOverdueBadge();
+      });
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  /* ===================== scheduling sheet: give a backlog item a day/time ===================== */
+  const schedOvl = document.getElementById('schedOvl'), schedDateField = document.getElementById('schedDateField'),
+        schedDateLabel = document.getElementById('schedDateLabel'),
+        schedHour = document.getElementById('schedHour'), schedMin = document.getElementById('schedMin'),
+        schedTimeWrap = document.getElementById('schedTimeWrap'), schedUntimedToggle = document.getElementById('schedUntimedToggle'),
+        schedDur = document.getElementById('schedDur'), schedTaskText = document.getElementById('schedTaskText');
+  for(let h=5; h<=23; h++){ const o=document.createElement('option'); o.value=h; o.textContent=fa(h); schedHour.appendChild(o); }
+  [0,15,30,45].forEach(m=>{ const o=document.createElement('option'); o.value=m; o.textContent=fa(pad2(m)); schedMin.appendChild(o); });
+  let schedDurVal = 15, schedIsUntimed = false, schedItem = null, schedY=0, schedMo=0, schedDa=0;
+  DUR_OPTS.forEach(([mins,label])=>{
+    const b = document.createElement('button'); b.className='schip'; b.type='button';
+    b.textContent = label; b.dataset.mins = mins;
+    b.onclick = ()=>{ schedDurVal = mins; updSchedDurUI(); };
+    schedDur.appendChild(b);
+  });
+  function updSchedDurUI(){ [...schedDur.children].forEach(bt=> bt.classList.toggle('on', +bt.dataset.mins===schedDurVal)); }
+  function updSchedDateLabel(){
+    const [jy,jm,jd] = toJalaali(schedY,schedMo,schedDa);
+    const dow = (new Date(schedY, schedMo-1, schedDa).getDay() + 1) % 7;
+    schedDateLabel.textContent = DAYS_FULL[dow]+' '+fa(jd)+' '+JALALI_MONTHS[jm-1]+' '+fa(jy);
+  }
+  schedDateField.onclick = ()=> openDatePicker(schedY, schedMo, schedDa, (y,mo,da)=>{
+    schedY=y; schedMo=mo; schedDa=da; updSchedDateLabel();
+  });
+
+  function openScheduleFromBacklog(item){
+    schedItem = item;
+    schedTaskText.textContent = item.text;
+    const today = new Date();
+    schedY = today.getFullYear(); schedMo = today.getMonth()+1; schedDa = today.getDate();
+    updSchedDateLabel();
+    schedIsUntimed = false; schedUntimedToggle.classList.remove('on');
+    schedUntimedToggle.textContent = 'بدون ساعت مشخص (کل روز)';
+    schedTimeWrap.style.display = '';
+    schedHour.value = 9; schedMin.value = 0; schedDurVal = 15; updSchedDurUI();
+    backlogOvl.classList.remove('open');
+    schedOvl.classList.add('open');
+  }
+  schedUntimedToggle.onclick = ()=>{
+    schedIsUntimed = !schedIsUntimed;
+    schedUntimedToggle.classList.toggle('on', schedIsUntimed);
+    schedUntimedToggle.textContent = schedIsUntimed ? '✓ بدون ساعت مشخص' : 'بدون ساعت مشخص (کل روز)';
+    schedTimeWrap.style.display = schedIsUntimed ? 'none' : '';
+  };
+  document.getElementById('schedCancel').onclick = ()=>{ schedItem = null; schedOvl.classList.remove('open'); };
+  schedOvl.addEventListener('click', e=>{ if(e.target===schedOvl){ schedItem=null; schedOvl.classList.remove('open'); } });
+  document.getElementById('schedSave').onclick = async ()=>{
+    if(!schedItem || !schedY) return;
+    const y = schedY, mo = schedMo, da = schedDa;
+    if(schedIsUntimed){
+      const k = untimedKey(y,mo,da);
+      if(!untimed[k]) untimed[k] = [];
+      untimed[k].push({ id: genId(), text: schedItem.text, done:false });
+    } else {
+      const h = +schedHour.value, m = +schedMin.value;
+      const keys = rangeKeys(y,mo,da,h,m,schedDurVal);
+      keys.forEach(k=> entries[k] = { text: schedItem.text, done:false });
+    }
+    backlog = backlog.filter(x=>x.id!==schedItem.id);
+    schedItem = null;
+    await saveAll();
+    schedOvl.classList.remove('open');
+    refreshVisibleViews();
+    renderBacklog(); updateBacklogBadge();
+  };
+
+  /* ===================== simple passcode lock ===================== */
+  // Note: this is a basic access gate for casual privacy (e.g. a shared phone),
+  // not real encryption — anyone with the file's source can bypass it.
+  function simpleHash(str){
+    let h1 = 0x811c9dc5, h2 = 0x1000193;
+    for(let i=0;i<str.length;i++){
+      const c = str.charCodeAt(i);
+      h1 = (h1 ^ c) * 16777619 >>> 0;
+      h2 = (h2 + c*31 + i*7) >>> 0;
+    }
+    return h1.toString(16)+'-'+h2.toString(16)+'-'+str.length;
+  }
+  const lockWrap = document.getElementById('lockWrap'), lockInput = document.getElementById('lockInput'),
+        lockInput2 = document.getElementById('lockInput2'), lockErr = document.getElementById('lockErr'),
+        lockBtn = document.getElementById('lockBtn'), lockTitle = document.getElementById('lockTitle'),
+        lockSub = document.getElementById('lockSub'), lockForgot = document.getElementById('lockForgot');
+  let lockMode = 'enter'; // 'enter' | 'create' | 'recover'
+
+  const SEC_QUESTIONS = [
+    'نام اولین معلمت چی بود؟',
+    'نام حیوان خانگی دوران کودکیت؟',
+    'شهر محل تولدت کجاست؟',
+    'نام بهترین دوست دوران مدرسه‌ات؟',
+    'غذای موردعلاقه‌ات چیست؟',
+    'نام مادربزرگت چیست؟'
+  ];
+  const normAns = a => simpleHash((a||'').trim().toLowerCase().replace(/\s+/g,' '));
+
+  function showLock(mode){
+    lockMode = mode;
+    lockInput.value=''; lockInput2.value=''; lockErr.textContent='';
+    const hasSecQ = lsGet('plannerSecQ')!==null && lsGet('plannerSecQ')!=='';
+    lockForgot.style.display = 'none';
+    if(mode==='create'){
+      lockTitle.textContent='ساخت رمز'; lockSub.textContent='یه رمز برای ورود بذار';
+      lockInput.type='password'; lockInput.placeholder='رمز جدید'; lockInput2.style.display=''; lockBtn.textContent='ذخیره و ورود';
+    } else if(mode==='recover'){
+      const qi = parseInt(lsGet('plannerSecQ'),10);
+      lockTitle.textContent='بازیابی رمز';
+      lockSub.textContent = SEC_QUESTIONS[qi] || 'به سؤال امنیتی جواب بده';
+      lockInput.type='text'; lockInput.placeholder='پاسخ سؤال امنیتی'; lockInput2.style.display='none'; lockBtn.textContent='تأیید';
+    } else {
+      lockTitle.textContent='رمز عبور'; lockSub.textContent='برای ورود، رمز رو وارد کن';
+      lockInput.type='password'; lockInput.placeholder='رمز'; lockInput2.style.display='none'; lockBtn.textContent='ورود';
+      lockForgot.style.display = hasSecQ ? '' : 'none';
+    }
+    lockWrap.classList.remove('hidden');
+    setTimeout(()=>lockInput.focus(),50);
+  }
+  function hideLockAndBoot(){
+    lockWrap.classList.add('hidden');
+    bootApp();
+  }
+  async function submitLock(){
+    const v = lockInput.value;
+    if(lockMode==='create'){
+      if(!v){ lockErr.textContent = 'رمز رو وارد کن'; return; }
+      if(v !== lockInput2.value){ lockErr.textContent = 'دو رمز یکی نیستن'; return; }
+      lsSet('plannerPassHash', simpleHash(v));
+      hideLockAndBoot();
+    } else if(lockMode==='recover'){
+      if(!v){ lockErr.textContent = 'پاسخ رو وارد کن'; return; }
+      if(normAns(v) === lsGet('plannerSecA')){
+        lsSet('plannerPassHash', '');
+        lockErr.textContent='';
+        hideLockAndBoot();
+      } else { lockErr.textContent = 'پاسخ درست نیست'; lockInput.value=''; lockInput.focus(); }
+    } else {
+      if(!v){ lockErr.textContent = 'رمز رو وارد کن'; return; }
+      if(simpleHash(v) === lsGet('plannerPassHash')){ hideLockAndBoot(); }
+      else { lockErr.textContent = 'رمز اشتباهه'; lockInput.value=''; lockInput.focus(); }
+    }
+  }
+  lockBtn.onclick = submitLock;
+  lockForgot.onclick = ()=> showLock('recover');
+  [lockInput, lockInput2].forEach(inp=> inp.addEventListener('keydown', e=>{ if(e.key==='Enter') submitLock(); }));
+
+  /* ----- lock / password settings sheet ----- */
+  (function(){
+    const ovl = document.getElementById('lockOvl');
+    const sel = document.getElementById('lockSecQ');
+    const n1 = document.getElementById('lockNew1'), n2 = document.getElementById('lockNew2');
+    const secA = document.getElementById('lockSecA'), msg = document.getElementById('lockSetMsg');
+    SEC_QUESTIONS.forEach((q,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=q; sel.appendChild(o); });
+    function paint(){
+      const hasPass = !!lsGet('plannerPassHash');
+      document.getElementById('lockStateLine').textContent = hasPass ? '🔒 رمز فعّال است' : '🔓 رمز غیرفعّال است — اپ بدون رمز باز می‌شود';
+      document.getElementById('lockNewLabel').textContent = hasPass ? 'تغییر رمز' : 'گذاشتن رمز';
+      document.getElementById('lockSetBtn').textContent = hasPass ? 'ذخیره‌ی رمز جدید' : 'گذاشتن رمز';
+      document.getElementById('lockRemoveRow').style.display = hasPass ? '' : 'none';
+      const savedQ = lsGet('plannerSecQ'); if(savedQ!==null && savedQ!=='') sel.value = savedQ;
+      n1.value=''; n2.value=''; secA.value=''; msg.textContent='';
+    }
+    function open(){ paint(); ovl.classList.add('open'); }
+    window.openLockSettings = open;
+    document.getElementById('lockSetBtn').onclick = async ()=>{
+      msg.style.color='#B23B3B';
+      if(!n1.value){ msg.textContent='رمز جدید رو وارد کن'; return; }
+      if(n1.value !== n2.value){ msg.textContent='دو رمز یکی نیستن'; return; }
+      if(!secA.value.trim()){ msg.textContent='برای بازیابی، پاسخِ سؤال امنیتی رو هم پر کن'; return; }
+      lsSet('plannerPassHash', simpleHash(n1.value));
+      lsSet('plannerSecQ', String(sel.value));
+      lsSet('plannerSecA', normAns(secA.value));
+      msg.style.color='var(--teal)'; msg.textContent='✓ ذخیره شد';
+      setTimeout(()=>{ ovl.classList.remove('open'); }, 700);
+    };
+    document.getElementById('lockRemoveBtn').onclick = ()=>{
+      askConfirm('رمز برداشته بشه؟ بعد از این، اپ بدون رمز باز می‌شه.', async ()=>{
+        lsSet('plannerPassHash', '');
+        paint();
+      });
+    };
+    document.getElementById('lockOvlClose').onclick = ()=> ovl.classList.remove('open');
+    ovl.addEventListener('click', e=>{ if(e.target===ovl) ovl.classList.remove('open'); });
+  })();
+
+  document.getElementById('lockChangeBtn').onclick = ()=> window.openLockSettings();
+
+  let appBooted = false;
+  async function bootApp(){
+    if(appBooted) return; appBooted = true;
+    await loadAll();
+    renderWeek();
+    updateBacklogBadge();
+    updateOverdueBadge();
+    setTimeout(scrollToNow, 60);
+    try{ if(window.PlannerNotify) window.PlannerNotify.reschedule(); }catch(e){}
+  }
+
+  /* ===================== installable Android PWA ===================== */
+  let deferredInstallPrompt = null;
+  const installAppBtn = document.getElementById('installAppBtn');
+  window.addEventListener('beforeinstallprompt', e=>{
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    installAppBtn.style.display = '';
+  });
+  installAppBtn.onclick = async ()=>{
+    if(!deferredInstallPrompt){
+      alert('برای نصب، این برنامه را از طریق مرورگر Chrome و یک آدرس امن (HTTPS) باز کن، سپس گزینه «افزودن به صفحه اصلی» را بزن.');
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installAppBtn.style.display = 'none';
+  };
+  window.addEventListener('appinstalled', ()=>{
+    deferredInstallPrompt = null;
+    installAppBtn.style.display = 'none';
+  });
+  if('serviceWorker' in navigator && location.protocol!=='file:'){
+    window.addEventListener('load', ()=> navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+
+  /* ===================== notifications / reminders (Capacitor Local Notifications) ===================== */
+  window.PlannerNotify = (function(){
+    const KEY = 'plannerNotify';
+    const SOUNDS = {
+      default:{ channelId:'planner-reminders-default-v2', nativeSound:'default', label:'پیش‌فرض' },
+      soft:{ channelId:'planner-reminders-soft-v2', nativeSound:'planner_soft', label:'آرام' },
+      bright:{ channelId:'planner-reminders-bright-v2', nativeSound:'planner_bright', label:'روشن' },
+      alert:{ channelId:'planner-reminders-alert-v2', nativeSound:'planner_alert', label:'هشدار' },
+      silent:{ channelId:'planner-reminders-silent-v2', nativeSound:'silent', label:'بی‌صدا' }
+    };
+    let cfg = { enabled:false, lead:0, morningOn:true, mh:8, mm:0, sound:'default' };
+    try{ const r = lsGet(KEY); if(r) cfg = Object.assign(cfg, JSON.parse(r)); }catch(e){}
+    function soundOption(){ return SOUNDS[cfg.sound] || SOUNDS.default; }
+
+    function LN(){ return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null; }
+    function isNative(){ return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform==='function' && window.Capacitor.isNativePlatform() && LN()); }
+    function saveCfg(){ lsSet(KEY, JSON.stringify(cfg)); }
+    function getCfg(){ return Object.assign({}, cfg); }
+
+    function hashId(str){ let h = 5381; for(let i=0;i<str.length;i++){ h = ((h<<5)+h + str.charCodeAt(i)) >>> 0; } return (h % 1800000000) + 1; }
+    function timeLabel(dt){ return 'ساعت '+fa(pad2(dt.getHours()))+':'+fa(pad2(dt.getMinutes())); }
+
+    function parseTimedKey(k){
+      const p = String(k).split('-'); if(p.length<5) return null;
+      const y=+p[0], mo=+p[1], da=+p[2], h=+p[3], mn=+p[4];
+      if([y,mo,da,h,mn].some(v=>isNaN(v))) return null;
+      return new Date(y, mo-1, da, h, mn, 0, 0);
+    }
+    function countForDay(dt){
+      const y=dt.getFullYear(), mo=dt.getMonth()+1, da=dt.getDate();
+      const pre = y+'-'+pad2(mo)+'-'+pad2(da)+'-';
+      let n = 0;
+      try{ Object.keys(entries||{}).forEach(k=>{ if(k.indexOf(pre)===0 && entries[k] && !entries[k].done) n++; }); }catch(e){}
+      try{ (getUntimedAll(y,mo,da)||[]).forEach(it=>{ if(!it.done) n++; }); }catch(e){}
+      try{ (getRecurringTimedForDay(y,mo,da)||[]).forEach(it=>{ if(!it.done) n++; }); }catch(e){}
+      return n;
+    }
+
+    function buildSchedule(){
+      const out = [], now = Date.now();
+      try{
+        Object.keys(entries||{}).forEach(k=>{
+          const e = entries[k]; if(!e || e.done || !e.text) return;
+          const dt = parseTimedKey(k); if(!dt) return;
+          const t = dt.getTime() - (cfg.lead||0)*60000;
+          if(t > now+30000){
+            out.push({ id:hashId('t|'+k), title:'⏰ '+String(e.text).slice(0,60), body:timeLabel(dt), at:new Date(t) });
+          }
+        });
+      }catch(e){}
+      try{
+        for(let d=0; d<14; d++){
+          const day = new Date(); day.setHours(0,0,0,0); day.setDate(day.getDate()+d);
+          const y=day.getFullYear(), mo=day.getMonth()+1, da=day.getDate();
+          getRecurringTimedForDay(y,mo,da).forEach(it=>{
+            if(it.done || !it.text) return;
+            const dt = new Date(y,mo-1,da,it.h,it.m,0,0);
+            const t = dt.getTime() - (cfg.lead||0)*60000;
+            if(t > now+30000) out.push({ id:hashId('r|'+it.id+'|'+isoDate(y,mo,da)),
+              title:'⏰ '+String(it.text).slice(0,60), body:timeLabel(dt), at:new Date(t) });
+          });
+        }
+      }catch(e){}
+      if(cfg.morningOn){
+        for(let d=0; d<14; d++){
+          const base = new Date(); base.setHours(cfg.mh, cfg.mm, 0, 0); base.setDate(base.getDate()+d);
+          if(base.getTime() <= now+30000) continue;
+          const cnt = countForDay(base);
+          if(cnt>0) out.push({ id:1800000001+d, title:'📋 برنامه‌ی امروز', body:'امروز '+fa(cnt)+' کار داری. موفق باشی!', at:base });
+        }
+      }
+      return out;
+    }
+
+    async function ensureChannel(){
+      const ln = LN(); if(!ln || !ln.createChannel) return;
+      const opt = soundOption();
+      try{ await ln.createChannel({ id:opt.channelId, name:'یادآوری‌ها — '+opt.label,
+        description:'یادآوری کارهای برنامه‌ریز', importance:5, visibility:1, sound:opt.nativeSound }); }catch(e){}
+    }
+    let lastPermission = { display:'denied', exactAlarm:'denied' };
+    function fullyGranted(p){ return !!p && p.display === 'granted' && p.exactAlarm === 'granted'; }
+    function permissionReason(){ return lastPermission.exactAlarm !== 'granted' ? 'exact' : 'perm'; }
+    async function ensurePermission(){
+      const ln = LN(); if(!ln) return false;
+      try{
+        let p = await ln.checkPermissions();
+        if(!fullyGranted(p)) p = await ln.requestPermissions();
+        lastPermission = p || { display:'denied', exactAlarm:'denied' };
+        return fullyGranted(lastPermission);
+      }catch(e){
+        lastPermission = { display:'denied', exactAlarm:'denied' };
+        return false;
+      }
+    }
+    async function cancelAll(){
+      const ln = LN(); if(!ln) return;
+      try{ const p = await ln.getPending(); if(p && p.notifications && p.notifications.length) await ln.cancel({ notifications:p.notifications.map(n=>({id:n.id})) }); }catch(e){}
+    }
+
+    let _t = null;
+    async function reschedule(){
+      if(!isNative()) return;
+      await ensureChannel();
+      if(!cfg.enabled){ await cancelAll(); return; }
+      const ok = await ensurePermission(); if(!ok){ await cancelAll(); return; }
+      await cancelAll();
+      const list = buildSchedule(); if(!list.length) return;
+      const opt = soundOption();
+      const notifications = list.map(x=>({
+        id:x.id, title:x.title, body:x.body, channelId:opt.channelId, sound:opt.nativeSound,
+        schedule:{ at:x.at, allowWhileIdle:true }
+      }));
+      try{ await LN().schedule({ notifications }); }catch(e){}
+    }
+    function scheduleDebounced(){ clearTimeout(_t); _t = setTimeout(reschedule, 800); }
+
+    async function test(){
+      if(!isNative()) return { ok:false, reason:'web' };
+      const ok = await ensurePermission(); if(!ok) return { ok:false, reason:permissionReason() };
+      await ensureChannel();
+      try{
+        const opt = soundOption();
+        await LN().schedule({ notifications:[{ id:2000000000, title:'برنامه‌ریز', body:'✅ نوتیفیکیشن آزمایشی — همه‌چیز درست کار می‌کنه!',
+          channelId:opt.channelId, sound:opt.nativeSound, schedule:{ at:new Date(Date.now()+5000), allowWhileIdle:true } }] });
+        return { ok:true };
+      }catch(e){ return { ok:false, reason:'err' }; }
+    }
+
+    function setCfg(patch){ cfg = Object.assign(cfg, patch); saveCfg(); scheduleDebounced(); }
+    async function openChannelSettings(){
+      const ln = LN(); if(!ln || !ln.openChannelSettings) return;
+      await ensureChannel();
+      return ln.openChannelSettings({ channelId:soundOption().channelId });
+    }
+    return { getCfg, setCfg, reschedule, scheduleDebounced, isNative, ensurePermission, test, openChannelSettings };
+  })();
+
+  /* ===================== notification settings sheet ===================== */
+  (function(){
+    const ovl = document.getElementById('notifOvl');
+    const enBtn = document.getElementById('ntfEnabled');
+    const leadBox = document.getElementById('ntfLeadBox');
+    const soundBox = document.getElementById('ntfSoundBox');
+    const mBtn = document.getElementById('ntfMorning');
+    const mLabel = document.getElementById('ntfMorningLabel');
+    const mRow = document.getElementById('ntfMorningRow');
+    const mh = document.getElementById('ntfMh'), mm = document.getElementById('ntfMm');
+    const testBtn = document.getElementById('ntfTest'), testMsg = document.getElementById('ntfTestMsg');
+    const webNote = document.getElementById('notifWebNote');
+
+    const LEADS = [ [0,'سرِ وقت'], [5,'۵ دقیقه قبل'], [10,'۱۰ دقیقه قبل'], [15,'۱۵ دقیقه قبل'], [30,'۳۰ دقیقه قبل'], [60,'۱ ساعت قبل'] ];
+    const SOUNDS = [ ['default','پیش‌فرض'], ['soft','آرام'], ['bright','روشن'], ['alert','هشدار'], ['silent','بی‌صدا'] ];
+    leadBox.innerHTML = LEADS.map(l=>'<button class="schip" type="button" data-lead="'+l[0]+'">'+l[1]+'</button>').join('');
+    soundBox.innerHTML = SOUNDS.map(s=>'<button class="schip" type="button" data-sound="'+s[0]+'">'+s[1]+'</button>').join('');
+    for(let h=0;h<24;h++){ const o=document.createElement('option'); o.value=h; o.textContent=fa(pad2(h)); mh.appendChild(o); }
+    [0,15,30,45].forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=fa(pad2(v)); mm.appendChild(o); });
+
+    function paint(){
+      const c = window.PlannerNotify.getCfg();
+      enBtn.classList.toggle('on', c.enabled);
+      enBtn.textContent = c.enabled ? '✓ یادآوری‌ها فعال است' : 'فعال‌سازی یادآوری‌ها';
+      [...leadBox.children].forEach(b=> b.classList.toggle('on', +b.dataset.lead === c.lead));
+      [...soundBox.children].forEach(b=> b.classList.toggle('on', b.dataset.sound === c.sound));
+      mBtn.classList.toggle('on', c.morningOn);
+      mBtn.textContent = c.morningOn ? '✓ خلاصه‌ی صبحگاهی روشن' : 'خلاصه‌ی صبحگاهی';
+      mLabel.style.display = c.morningOn ? '' : 'none';
+      mRow.style.display = c.morningOn ? '' : 'none';
+      mh.value = c.mh; mm.value = c.mm;
+      const dim = c.enabled ? '1' : '.5';
+      leadBox.style.opacity = dim; soundBox.style.opacity = dim; mBtn.style.opacity = dim; mLabel.style.opacity = dim; mRow.style.opacity = dim;
+      webNote.style.display = window.PlannerNotify.isNative() ? 'none' : '';
+    }
+
+    enBtn.onclick = async ()=>{
+      const c = window.PlannerNotify.getCfg();
+      if(!c.enabled && window.PlannerNotify.isNative()){
+        const ok = await window.PlannerNotify.ensurePermission();
+        if(!ok){ testMsg.textContent = 'برای فعال‌سازی، مجوز اعلان و یادآوری دقیق را بده.'; paint(); return; }
+      }
+      window.PlannerNotify.setCfg({ enabled: !c.enabled }); paint();
+    };
+    leadBox.addEventListener('click', e=>{ const b=e.target.closest('[data-lead]'); if(!b) return; window.PlannerNotify.setCfg({ lead:+b.dataset.lead }); paint(); });
+    soundBox.addEventListener('click', e=>{ const b=e.target.closest('[data-sound]'); if(!b) return; window.PlannerNotify.setCfg({ sound:b.dataset.sound }); paint(); });
+    document.getElementById('ntfSystemSound').onclick = async ()=>{
+      if(!window.PlannerNotify.isNative()){ testMsg.textContent='این گزینه فقط در اپ نصب‌شده‌ی اندروید در دسترس است.'; return; }
+      try{ await window.PlannerNotify.openChannelSettings(); }
+      catch(e){ testMsg.textContent='تنظیمات صدای گوشی باز نشد.'; }
+    };
+    mBtn.onclick = ()=>{ const c=window.PlannerNotify.getCfg(); window.PlannerNotify.setCfg({ morningOn: !c.morningOn }); paint(); };
+    mh.onchange = ()=>{ window.PlannerNotify.setCfg({ mh:+mh.value }); };
+    mm.onchange = ()=>{ window.PlannerNotify.setCfg({ mm:+mm.value }); };
+    testBtn.onclick = async ()=>{
+      testMsg.textContent = 'در حال ارسال...';
+      const r = await window.PlannerNotify.test();
+      if(r.ok) testMsg.textContent = '✅ تا ۵ ثانیه‌ی دیگه نوتیفیکیشن میاد. اپ رو ببند تا ببینیش.';
+      else if(r.reason==='web') testMsg.textContent = 'فقط در اپ نصب‌شده‌ی اندروید کار می‌کنه.';
+      else if(r.reason==='exact') testMsg.textContent = 'برای اجرای دقیق یادآوری، مجوز «Alarms & reminders» را فعال کن.';
+      else if(r.reason==='perm') testMsg.textContent = 'دسترسی اعلان داده نشد. از تنظیمات گوشی اجازه بده.';
+      else testMsg.textContent = 'ارسال نشد. دوباره امتحان کن.';
+    };
+    document.getElementById('openNotifBtn').onclick = ()=>{ testMsg.textContent=''; paint(); ovl.classList.add('open'); };
+    document.getElementById('ntfClose').onclick = ()=> ovl.classList.remove('open');
+    ovl.addEventListener('click', e=>{ if(e.target===ovl) ovl.classList.remove('open'); });
+  })();
+
+  document.addEventListener('visibilitychange', ()=>{
+    if(!document.hidden){ restoreCurrentTimeView(); try{ if(window.PlannerNotify) window.PlannerNotify.reschedule(); }catch(e){} }
+  });
+  function restoreCurrentTimeView(){
+    if(!appBooted || !document.getElementById('viewWeek').classList.contains('active')) return;
+    weekStart = startOfWeek(new Date());
+    renderWeek();
+    setTimeout(scrollToNow, 0);
+  }
+  window.addEventListener('plannerresume', restoreCurrentTimeView);
+  setInterval(()=>{
+    if(appBooted && !document.hidden && document.getElementById('viewWeek').classList.contains('active')) renderWeek();
+  }, 60000);
+
+  /* ===================== boot ===================== */
+  (function(){
+    const saved = lsGet('plannerPassHash');
+    if(saved){ showLock('enter'); } else { lockWrap.classList.add('hidden'); bootApp(); }
+  })();
+</script>
+</body>
+</html>

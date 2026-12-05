@@ -1,0 +1,38 @@
+{
+  "project": "Persian Planner",
+  "packageName": "com.local.persianplanner",
+  "currentRelease": {
+    "versionName": "1.1.0",
+    "versionCode": 11001,
+    "apk": "current-release/persian-planner-v1.1.0-fixed.apk",
+    "apkSha256": "f841148153b50f7e1d4abcc463002f969d3e9c4fc571553dd3b49c9c18f0ae87"
+  },
+  "nextReleaseRequirements": {
+    "minimumVersionCode": 11002,
+    "preservePackageName": true,
+    "preserveSigningCertificate": true,
+    "preserveLocalStorageCompatibility": true
+  },
+  "signing": {
+    "keystore": ".signing/persian-planner-release.jks",
+    "passwordFile": ".signing/password.txt",
+    "alias": "androiddebugkey",
+    "certificateSha1": "5D:08:26:4B:44:E0:E5:3F:BC:CC:70:B4:F0:16:47:4C:C6:C5:AB:5C",
+    "certificateSha256": "1E:08:A9:03:AE:F9:C3:A7:21:51:0B:64:EC:76:4D:01:D3:D0:94:EB:95:41:61:B6:25:44:EA:8F:18:7B:59:53",
+    "keystoreSha256": "161a0018f33277e842534f5443fdd36683359b4950f4dc006c1648895cb073b2"
+  },
+  "build": {
+    "installTools": "bash scripts/install_android_tools.sh",
+    "testJava": "bash scripts/test_java.sh",
+    "buildRelease": "bash scripts/build_release.sh",
+    "outputApk": "dist/persian-planner-v1.1.0.apk",
+    "compileSdk": 34,
+    "targetSdk": 34,
+    "minSdk": 21
+  },
+  "versionFiles": [
+    "app/src/main/AndroidManifest.xml",
+    "scripts/build_release.sh",
+    "tests/test_apk_contract.sh"
+  ]
+}
