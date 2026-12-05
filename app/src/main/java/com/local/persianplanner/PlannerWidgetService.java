@@ -1,0 +1,111 @@
+package com.local.persianplanner;
+
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.StrikethroughSpan;
+import android.text.style.StyleSpan;
+import android.widget.RemoteViews;
+import android.widget.RemoteViewsService;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+public final class PlannerWidgetService extends RemoteViewsService {
+    @Override
+    public RemoteViewsFactory onGetViewFactory(Intent intent) {
+        return new Factory(getApplicationContext());
+    }
+
+    private static final class Factory implements RemoteViewsFactory {
+        private final Context context;
+        private JSONArray items = new JSONArray();
+
+        Factory(Context context) {
+            this.context = context;
+        }
+
+        @Override
+        public void onCreate() {
+        }
+
+        @Override
+        public void onDataSetChanged() {
+            items = WidgetStore.todayItems(context);
+        }
+
+        @Override
+        public void onDestroy() {
+        }
+
+        @Override
+        public int getCount() {
+            return items.length();
+        }
+
+        @Override
+        public RemoteViews getViewAt(int position) {
+            RemoteViews row = new RemoteViews(context.getPackageName(), Res.layout(context, "widget_item"));
+            JSONObject item = items.optJSONObject(position);
+            if (item == null) {
+                return row;
+            }
+            boolean done = item.optBoolean("done");
+            String text = item.optString("text");
+            SpannableString label = new SpannableString(text);
+            if (done) {
+                label.setSpan(new StrikethroughSpan(), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            } else if (item.optInt("priority") == 3) {
+                label.setSpan(new StyleSpan(Typeface.BOLD), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            row.setTextViewText(Res.id(context, "item_text"), label);
+            row.setTextColor(Res.id(context, "item_text"), done ? 0xFF8A8F86 : 0xFF20302A);
+
+            String time = item.optString("time");
+            row.setTextViewText(Res.id(context, "item_time"), time);
+            row.setViewVisibility(Res.id(context, "item_time"), time.length() > 0 ? android.view.View.VISIBLE : android.view.View.GONE);
+
+            row.setTextViewText(Res.id(context, "item_check"), done ? "✓" : "");
+            row.setInt(Res.id(context, "item_check"), "setBackgroundResource",
+                    done ? Res.drawable(context, "widget_check_on") : Res.drawable(context, "widget_check_off"));
+
+            int color = 0xFF0E7C66;
+            try {
+                color = Color.parseColor(item.optString("color", "#0E7C66"));
+            } catch (IllegalArgumentException ignored) {
+                // keep the default
+            }
+            row.setInt(Res.id(context, "item_color"), "setBackgroundColor", color);
+
+            Intent fill = new Intent();
+            fill.putExtra(WidgetActionReceiver.EXTRA_REF, item.optString("ref"));
+            fill.putExtra(WidgetActionReceiver.EXTRA_DONE, !done);
+            row.setOnClickFillInIntent(Res.id(context, "item_root"), fill);
+            return row;
+        }
+
+        @Override
+        public RemoteViews getLoadingView() {
+            return null;
+        }
+
+        @Override
+        public int getViewTypeCount() {
+            return 1;
+        }
+
+        @Override
+        public long getItemId(int position) {
+            JSONObject item = items.optJSONObject(position);
+            return item == null ? position : item.optString("ref").hashCode();
+        }
+
+        @Override
+        public boolean hasStableIds() {
+            return true;
+        }
+    }
+}

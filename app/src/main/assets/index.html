@@ -96,6 +96,15 @@
                 font-weight:700;color:#20302A;border-radius:8px;overflow:hidden;word-break:break-word;
                 box-shadow:0 1px 3px rgba(20,50,35,.15), inset 0 1px 0 rgba(255,255,255,.4);}
   td.cell .chip.done{text-decoration:line-through;opacity:.55;}
+  td.cell .chipStack{display:flex;flex-direction:column;gap:2px;height:100%;width:100%;}
+  td.cell .chipStack .chip{height:auto;min-height:14px;padding:1px 4px;font-size:10.5px;}
+  .chipTime{display:block;font-size:9px;font-weight:400;opacity:.8;}
+  td.cell .chip.timed{flex-direction:column;}
+  .colorRow{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:6px;}
+  .colorDot{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line-strong);cursor:pointer;
+            font-family:inherit;font-size:11px;color:#20302A;padding:0;}
+  .colorDot.on{box-shadow:0 0 0 2.5px var(--teal);}
+  .colorDot.auto{background:#fff;font-size:9.5px;width:auto;border-radius:15px;padding:0 9px;}
 
   .weekbar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;
            border-bottom:1px solid var(--line-strong);gap:8px;}
@@ -432,6 +441,9 @@
     <div class="fieldLabel">اولویت</div>
     <div class="prioRow" id="prioBox"></div>
 
+    <div class="fieldLabel" id="colorLabel">رنگ بلوک</div>
+    <div class="colorRow" id="colorBox"></div>
+
     <button class="toggle" id="mDone" type="button">علامتِ انجام‌شده</button>
     <div class="row">
       <button class="btn save" id="mSave">ذخیره</button>
@@ -570,6 +582,8 @@
 
     <div class="fieldLabel">اولویت</div>
     <div class="prioRow" id="recPrioBox"></div>
+    <div class="fieldLabel">رنگ بلوک (برای کارهای ساعت‌دار)</div>
+    <div class="colorRow" id="recColorBox"></div>
     <div class="row" style="margin-top:2px;">
       <button class="btn save" id="recurAddBtn" type="button">افزودن</button>
     </div>
@@ -591,6 +605,8 @@
     <input type="text" id="lockSecA" placeholder="پاسخِ سؤال امنیتی" style="width:100%;font-family:inherit;font-size:15px;border:1.5px solid #9FCFC3;border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink);box-sizing:border-box;">
     <div id="lockSetMsg" style="font-size:12px;color:#B23B3B;min-height:16px;margin-top:8px;line-height:1.6;"></div>
     <div class="row"><button class="btn save" id="lockSetBtn" type="button">ذخیره‌ی رمز</button></div>
+    <button class="toggle" id="lockWidgetToggle" type="button" style="display:none;">نمایش کارها در ابزارک صفحه اصلی</button>
+    <div id="lockWidgetNote" style="display:none;font-size:11px;color:var(--muted);margin-top:6px;line-height:1.6;">وقتی رمز فعال است، ابزارک به‌طور پیش‌فرض کارها را نشان نمی‌دهد.</div>
     <div class="row" id="lockRemoveRow" style="display:none;"><button class="btn clear" id="lockRemoveBtn" type="button" style="flex:1;">برداشتنِ رمز</button></div>
     <div class="row"><button class="btn ghost" id="lockOvlClose">بستن</button></div>
   </div>
@@ -778,6 +794,32 @@
   // notes: { "Y-MM-DD": "text" } -- one short note per day
   let notes = {};
 
+  // since v1.2 every timed slot is 5 minutes long (was 15). Data saved by older versions has
+  // no slotStep marker and is expanded once: each old 15-minute key becomes three 5-minute keys.
+  const STEP = 5;
+  const MINUTES = []; for(let m=0; m<60; m+=STEP) MINUTES.push(m);
+  function expandLegacyEntries(src){
+    const out = {};
+    Object.keys(src||{}).forEach(k=>{
+      const p = k.split('-'); if(p.length<5) return;
+      const mm = +p[4]; out[k] = src[k];
+      if(mm%15!==0) return;
+      for(const add of [5,10]){
+        const nk = p[0]+'-'+p[1]+'-'+p[2]+'-'+p[3]+'-'+(mm+add);
+        if(!(nk in src) && !(nk in out)) out[nk] = Object.assign({}, src[k]);
+      }
+    });
+    return out;
+  }
+  // loads a saved/backup object into memory; returns true when it had to be migrated
+  function applyData(d){
+    const legacy = d.slotStep !== STEP;
+    entries = legacy ? expandLegacyEntries(d.entries || {}) : (d.entries || {});
+    untimed = d.untimed || {}; backlog = d.backlog || [];
+    recurring = d.recurring || []; recurEx = d.recurEx || {}; notes = d.notes || {};
+    return legacy;
+  }
+
   function genId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 
   function lsGet(key){ try{ return localStorage.getItem(key); }catch(e){ return null; } }
@@ -809,7 +851,7 @@
       } else if(r.freq!=='daily') return;
       const exK = r.id+'|'+iso, ex = recurEx[exK] || {};
       if(ex.deleted) return;
-      out.push({ id:r.id, text:r.text, priority:r.priority||0, done:!!ex.done, isRecurring:true, iso, exKey:exK,
+      out.push({ id:r.id, text:r.text, priority:r.priority||0, color:r.color||'', done:!!ex.done, isRecurring:true, iso, exKey:exK,
                  h:(r.h!=null?r.h:null), m:(r.m!=null?r.m:null) });
     });
     return out;
@@ -857,40 +899,17 @@
   }
 
   async function loadAll(){
-    const raw = lsGet('plannerEntries');
-    if(raw){
+    for(const key of ['plannerEntries','plannerEntriesBackup']){
+      const raw = lsGet(key); if(!raw) continue;
       try{
         const d = JSON.parse(raw);
-        entries = d.entries || {};
-        untimed = d.untimed || {};
-        backlog = d.backlog || [];
-        recurring = d.recurring || [];
-        recurEx = d.recurEx || {};
-        notes = d.notes || {};
-        return;
-      }catch(e){
-        const backupRaw = lsGet('plannerEntriesBackup');
-        if(backupRaw){
-          try{
-            const d = JSON.parse(backupRaw);
-            entries = d.entries || {}; untimed = d.untimed || {}; backlog = d.backlog || [];
-            recurring = d.recurring || []; recurEx = d.recurEx || {}; notes = d.notes || {};
-            lsSet('plannerEntries', backupRaw);
-            return;
-          }catch(_e){}
+        const migrated = applyData(d);
+        if(key!=='plannerEntries' || migrated){
+          if(migrated) lsSet('plannerEntriesV11', raw); // keep the pre-1.2 copy, just in case
+          await saveAll();
         }
-      }
-    } else {
-      const backupRaw = lsGet('plannerEntriesBackup');
-      if(backupRaw){
-        try{
-          const d = JSON.parse(backupRaw);
-          entries = d.entries || {}; untimed = d.untimed || {}; backlog = d.backlog || [];
-          recurring = d.recurring || []; recurEx = d.recurEx || {}; notes = d.notes || {};
-          lsSet('plannerEntries', backupRaw);
-          return;
-        }catch(_e){}
-      }
+        return;
+      }catch(e){}
     }
     // migrate from older versions of this planner, best-effort
     entries = {}; untimed = {}; backlog = []; recurring = []; recurEx = {}; notes = {};
@@ -919,10 +938,11 @@
         });
       }
     }catch(e){}
+    entries = expandLegacyEntries(entries);
     await saveAll();
   }
   async function saveAll(){
-    const payload = JSON.stringify({entries, untimed, backlog, recurring, recurEx, notes});
+    const payload = JSON.stringify({slotStep:STEP, entries, untimed, backlog, recurring, recurEx, notes});
     const previous = lsGet('plannerEntries');
     if(previous && previous!==payload) lsSet('plannerEntriesBackup', previous);
     const ok = lsSet('plannerEntries', payload);
@@ -933,6 +953,7 @@
       status.style.color = ok ? 'var(--teal)' : '#B23B3B';
     }
     try{ if(window.PlannerNotify) window.PlannerNotify.scheduleDebounced(); }catch(e){}
+    try{ if(window.PlannerWidget) window.PlannerWidget.syncDebounced(); }catch(e){}
   }
 
   /* ===================== tabs ===================== */
@@ -961,6 +982,24 @@
     chip: 'linear-gradient(135deg, hsl('+u+',72%,90%), hsl('+u+',58%,73%))'
   }));
   const RAIL_C = 'var(--line)';
+  // optional per-task colors (v1.2). A task without a color keeps its day's color.
+  const BLOCK_COLORS = [ ['red',4,'قرمز'], ['orange',26,'نارنجی'], ['yellow',48,'زرد'], ['green',128,'سبز'],
+    ['teal',172,'فیروزه‌ای'], ['blue',210,'آبی'], ['indigo',238,'سرمه‌ای'], ['purple',275,'بنفش'],
+    ['pink',330,'صورتی'], ['gray',-1,'خاکستری'] ];
+  const BLOCK_COLOR_MAP = {}; BLOCK_COLORS.forEach(c=>{ BLOCK_COLOR_MAP[c[0]] = c; });
+  function colorChipBg(key){
+    const c = BLOCK_COLOR_MAP[key]; if(!c) return null;
+    if(c[1]<0) return 'linear-gradient(135deg, hsl(0,0%,92%), hsl(0,0%,76%))';
+    return 'linear-gradient(135deg, hsl('+c[1]+',72%,90%), hsl('+c[1]+',58%,73%))';
+  }
+  function colorSolid(key){
+    const c = BLOCK_COLOR_MAP[key]; if(!c) return null;
+    return c[1]<0 ? 'hsl(0,0%,62%)' : 'hsl('+c[1]+',58%,58%)';
+  }
+  function agColorStyle(g){ const c = colorSolid(g.color); return c ? ' style="border-inline-start:4px solid '+c+';padding-inline-start:8px"' : ''; }
+  function chipTimeHTML(g){
+    return '<span class="chipTime">'+fa(g.h)+':'+fa(pad2(g.m))+'</span>';
+  }
 
   let weekStart = startOfWeek(new Date());
 
@@ -995,23 +1034,36 @@
       html += '<th class="'+(c.isToday?'today':'')+'" style="cursor:pointer" data-y="'+c.y+'" data-mo="'+c.mo+'" data-da="'+c.da+'">'+DAYS_SHORT[d]+'<span class="daynum">'+fa(c.jd)+'</span>'+(badges.length?'<span class="dayBadges">'+badges.join('')+'</span>':'')+'</th>';
     });
     html += '</tr></thead><tbody>';
-    // figure out, per day column, which task each 15-min slot belongs to, so
-    // consecutive slots of the same task can be merged into one tall cell
-    // (rowspan) instead of repeating the text in every tiny slot.
+    // Each grid row is 15 minutes, but tasks are stored in 5-minute steps. Every task covers the
+    // rows it touches; tasks whose rows overlap are drawn together in one tall cell (rowspan),
+    // stacked in proportion to their length, so 5- and 10-minute tasks stay visible and tappable.
+    const GRID0 = SLOTS[0].h*60+SLOTS[0].m;
     const colGroups = cols.map(col => groupDayEntries(col.y, col.mo, col.da));
     const colSlotMap = cols.map((col,ci)=>{
-      const map = {};
-      colGroups[ci].forEach(g=>{
-        const startIdx = SLOTS.findIndex(s=>s.h===g.h && s.m===g.m);
-        if(startIdx===-1) return;
-        const span = g.keys.length;
-        for(let i=0;i<span;i++){
-          const slot = SLOTS[startIdx+i]; if(!slot) break;
-          map[slot.h+'-'+slot.m] = (i===0) ? {status:'start', group:g, rowspan:span} : {status:'cover'};
+      const map = {}, clusters = [];
+      colGroups[ci].forEach((g,gi)=>{
+        const r0 = Math.floor((g.startMin-GRID0)/15);
+        const r1 = Math.min(SLOTS.length, Math.max(r0+1, Math.ceil((g.endMin-GRID0)/15)));
+        if(r0<0 || r0>=SLOTS.length) return;
+        const last = clusters[clusters.length-1];
+        if(last && r0 < last.r1){ last.r1 = Math.max(last.r1, r1); last.groups.push(g); }
+        else clusters.push({ r0, r1, groups:[g] });
+      });
+      clusters.forEach(cl=>{
+        for(let r=cl.r0; r<cl.r1; r++){
+          const slot = SLOTS[r];
+          map[slot.h+'-'+slot.m] = (r===cl.r0) ? {status:'start', cluster:cl, rowspan:cl.r1-cl.r0} : {status:'cover'};
         }
       });
       return map;
     });
+    // the exact start time is printed on a block only when it is off the 15-minute grid and tall enough
+    function chipHTML(g, ci, extraStyle, rows){
+      const bg = colorChipBg(g.color) || DC[ci].chip;
+      const showTime = rows>=2 && g.mins>=15 && (g.startMin%15!==0 || g.endMin%15!==0);
+      return '<span class="chip'+(g.done?' done':'')+(g.priority?' p'+g.priority:'')+(showTime?' timed':'')+'" data-gs="'+g.startMin+'" title="'+fa(g.h)+':'+fa(pad2(g.m))+'" style="background:'+bg+(extraStyle||'')+'">'
+           + (showTime ? chipTimeHTML(g) : '') + '<span>'+(g.done?'✓ ':'')+esc(g.text)+'</span></span>';
+    }
 
     html += '<tbody>';
     SLOTS.forEach(s=>{
@@ -1025,9 +1077,10 @@
         const key = dtKey(col.y,col.mo,col.da,s.h,s.m);
         let rowspanAttr = '', chip = '', isNow;
         if(info && info.status==='start'){
-          const g = info.group;
+          const cl = info.cluster;
           rowspanAttr = ' rowspan="'+info.rowspan+'"';
-          chip = '<span class="chip'+(g.done?' done':'')+(g.priority?' p'+g.priority:'')+'" style="background:'+c.chip+'">'+(g.done?'✓ ':'')+esc(g.text)+'</span>';
+          if(cl.groups.length===1) chip = chipHTML(cl.groups[0], ci, '', info.rowspan);
+          else chip = '<div class="chipStack">'+cl.groups.map(g=>chipHTML(g, ci, ';flex:'+g.mins+' 1 0', 0)).join('')+'</div>';
           const startMin = s.h*60+s.m, endMin = startMin + info.rowspan*15;
           const nowMin = curH*60+curQ;
           isNow = col.isToday && nowMin>=startMin && nowMin<endMin;
@@ -1077,7 +1130,7 @@
         minSel = document.getElementById('minSel'), mSetTimeToggle = document.getElementById('mSetTimeToggle');
 
   for(let h=5; h<=23; h++){ const o=document.createElement('option'); o.value=h; o.textContent=fa(h); hourSel.appendChild(o); }
-  [0,15,30,45].forEach(m=>{ const o=document.createElement('option'); o.value=m; o.textContent=fa(pad2(m)); minSel.appendChild(o); });
+  MINUTES.forEach(m=>{ const o=document.createElement('option'); o.value=m; o.textContent=fa(pad2(m)); minSel.appendChild(o); });
 
   let editMode = 'week'; // 'week' (fixed time, from grid), 'day' (time selectable), or 'untimed' (no time at all)
   let curY=0, curMo=0, curDa=0, curH=0, curM=0, curDone=false, curDur=15, keysToClear=[];
@@ -1086,6 +1139,21 @@
   let curWantsTime = false; // for an untimed task: whether the user chose to give it a specific time in this sheet
   let reopenAgenda = false; // whether to reopen the month/year agenda sheet after saving
   let curPriority = 0; // 0 none, 1 low, 2 medium, 3 high
+  let curColor = ''; // '' = the day's own color, otherwise a BLOCK_COLORS key
+
+  const colorBox = document.getElementById('colorBox');
+  function buildColorRow(container, onPick){
+    container.innerHTML = '<button type="button" class="colorDot auto" data-color="">رنگ روز</button>'
+      + BLOCK_COLORS.map(c=>'<button type="button" class="colorDot" data-color="'+c[0]+'" title="'+c[2]+'" aria-label="'+c[2]+'" style="background:'+colorChipBg(c[0])+'"></button>').join('');
+    container.onclick = e=>{ const b = e.target.closest('[data-color]'); if(b) onPick(b.dataset.color); };
+  }
+  function updColorRow(container, val){ [...container.children].forEach(b=> b.classList.toggle('on', b.dataset.color===(val||''))); }
+  function updColorUI(){ updColorRow(colorBox, curColor); }
+  function setColorVisible(on){ colorBox.style.display = on ? '' : 'none'; document.getElementById('colorLabel').style.display = on ? '' : 'none'; }
+  buildColorRow(colorBox, c=>{ curColor = c; updColorUI(); });
+  function timedEntry(text, done, priority, color){
+    const e = { text, done, priority }; if(color) e.color = color; return e;
+  }
 
   const prioBox = document.getElementById('prioBox');
   const PRIO_LABELS = ['بدون اولویت','کم','متوسط','زیاد'];
@@ -1120,13 +1188,14 @@
     mSetTimeToggle.textContent = on ? '✓ ساعت مشخص شد' : 'تعیین ساعت برای این کار';
     timeRow.style.display = on ? '' : 'none'; timeLabel.style.display = on ? '' : 'none';
     durBox.style.display = on ? '' : 'none'; document.getElementById('durLabel').style.display = on ? '' : 'none';
+    setColorVisible(on);
     if(on){ hourSel.value = 9; minSel.value = 0; curDur = 15; updDurUI(); }
     renderMWhen();
   }
   mSetTimeToggle.onclick = ()=> setUntimedWantsTime(!curWantsTime);
 
   function updDone(){ mDone.classList.toggle('on', curDone); mDone.textContent = curDone ? '✓ انجام شد' : 'علامتِ انجام‌شده'; }
-  const DUR_OPTS = [ [15,'۱۵ دقیقه'], [30,'۳۰ دقیقه'], [45,'۴۵ دقیقه'], [60,'۱ ساعت'],
+  const DUR_OPTS = [ [5,'۵ دقیقه'], [10,'۱۰ دقیقه'], [15,'۱۵ دقیقه'], [30,'۳۰ دقیقه'], [45,'۴۵ دقیقه'], [60,'۱ ساعت'],
     [90,'۱:۳۰'], [120,'۲ ساعت'], [180,'۳ ساعت'], [240,'۴ ساعت'] ];
   DUR_OPTS.forEach(([mins,label])=>{
     const b = document.createElement('button'); b.className='schip'; b.type='button';
@@ -1141,7 +1210,7 @@
     cc.onclick = ()=>{ const r=document.getElementById('durCustomRow'); r.style.display = (r.style.display==='none'||!r.style.display) ? 'flex' : 'none'; };
     durBox.appendChild(cc);
     const mSel=document.getElementById('durMinsSel');
-    [0,15,30,45].forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=fa(pad2(v)); mSel.appendChild(o); });
+    MINUTES.forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=fa(pad2(v)); mSel.appendChild(o); });
     document.getElementById('durApply').onclick = ()=>{
       const hh=Math.max(0,Math.min(14, parseInt(document.getElementById('durHours').value,10)||0));
       const mm=parseInt(mSel.value,10)||0;
@@ -1160,7 +1229,7 @@
 
   function rangeKeys(y,mo,da,h,m,mins){
     const keys = []; let t = h*60+m; const end = t + mins;
-    for(; t<end; t+=15){ const hh = Math.floor(t/60), mm = t%60; if(hh<5 || hh>23) break; keys.push(dtKey(y,mo,da,hh,mm)); }
+    for(; t<end; t+=STEP){ const hh = Math.floor(t/60), mm = t%60; if(hh<5 || hh>23) break; keys.push(dtKey(y,mo,da,hh,mm)); }
     return keys;
   }
 
@@ -1177,22 +1246,10 @@
   }
 
   function openEditFromWeek(y,mo,da,h,m,key){
-    editMode = 'week'; curY=y; curMo=mo; curDa=da; origY=y; origMo=mo; origDa=da;
     const g = findGroupAt(y,mo,da,h,m);
     if(g && g.isRecurring){ openRecurSheet(); return; }
-    if(g){
-      curH = g.h; curM = g.m; curDur = g.mins; keysToClear = g.keys;
-      mInput.value = g.text; curDone = !!g.done; curPriority = g.priority||0;
-    } else {
-      curH = h; curM = m; curDur = 15; keysToClear = [];
-      mInput.value = ''; curDone = false; curPriority = 0;
-    }
-    renderMWhen();
-    updDone(); updDurUI(); updPrioUI(prioBox, curPriority);
-    durBox.style.display=''; document.getElementById('durLabel').style.display='';
-    timeRow.style.display = 'none'; timeLabel.style.display = 'none';
-    mSetTimeToggle.style.display = 'none';
-    ovl.classList.add('open'); setTimeout(()=>mInput.focus(),50);
+    if(g) openEditFromDay(y,mo,da,{ text:g.text, done:g.done, h:g.h, m:g.m, mins:g.mins, keys:g.keys, priority:g.priority, color:g.color }, false);
+    else openEditFromDay(y,mo,da,{ text:'', done:false, h, m, mins:15, keys:[], priority:0, color:'' }, false);
   }
   function openEditFromDay(y,mo,da, prefill, fromAgenda){
     editMode = 'day'; curY=y; curMo=mo; curDa=da; origY=y; origMo=mo; origDa=da; reopenAgenda = !!fromAgenda;
@@ -1200,11 +1257,11 @@
     if(prefill){
       mInput.value = prefill.text; curDone = !!prefill.done;
       hourSel.value = prefill.h; minSel.value = prefill.m;
-      curDur = prefill.mins || 15; keysToClear = prefill.keys || []; curPriority = prefill.priority||0;
+      curDur = prefill.mins || 15; keysToClear = prefill.keys || []; curPriority = prefill.priority||0; curColor = prefill.color||'';
     } else {
-      mInput.value = ''; curDone = false; hourSel.value = 9; minSel.value = 0; curDur = 15; keysToClear = []; curPriority = 0;
+      mInput.value = ''; curDone = false; hourSel.value = 9; minSel.value = 0; curDur = 15; keysToClear = []; curPriority = 0; curColor = '';
     }
-    updDone(); updDurUI(); updPrioUI(prioBox, curPriority);
+    updDone(); updDurUI(); updPrioUI(prioBox, curPriority); updColorUI(); setColorVisible(true);
     durBox.style.display=''; document.getElementById('durLabel').style.display='';
     timeRow.style.display = ''; timeLabel.style.display = '';
     mSetTimeToggle.style.display = 'none';
@@ -1216,8 +1273,8 @@
     curUntimedId = item ? item.id : null;
     mInput.value = item ? item.text : '';
     curDone = item ? !!item.done : false;
-    curPriority = item ? (item.priority||0) : 0;
-    updDone(); updPrioUI(prioBox, curPriority);
+    curPriority = item ? (item.priority||0) : 0; curColor = '';
+    updDone(); updPrioUI(prioBox, curPriority); updColorUI();
     mSetTimeToggle.style.display = '';
     setUntimedWantsTime(false); // also calls renderMWhen()
     ovl.classList.add('open'); setTimeout(()=>mInput.focus(),50);
@@ -1225,6 +1282,9 @@
 
   document.getElementById('grid').addEventListener('click', e=>{
     const td = e.target.closest('td.cell'); if(!td) return;
+    const chipEl = e.target.closest('.chip[data-gs]');
+    if(chipEl){ const gs = +chipEl.dataset.gs;
+      openEditFromWeek(+td.dataset.y, +td.dataset.mo, +td.dataset.da, Math.floor(gs/60), gs%60); return; }
     openEditFromWeek(+td.dataset.y, +td.dataset.mo, +td.dataset.da, +td.dataset.h, +td.dataset.m, td.dataset.k);
   });
   mDone.onclick = ()=>{ curDone = !curDone; updDone(); };
@@ -1253,7 +1313,7 @@
       if(txt){
         const h = +hourSel.value, m = +minSel.value;
         const keys = rangeKeys(curY,curMo,curDa,h,m,curDur);
-        keys.forEach(k=> entries[k] = { text: txt, done: curDone, priority: curPriority });
+        keys.forEach(k=> entries[k] = timedEntry(txt, curDone, curPriority, curColor));
       }
       await saveAll();
       refreshVisibleViews();
@@ -1300,7 +1360,7 @@
     const keys = rangeKeys(curY,curMo,curDa,h,m,curDur);
     const finish = async ()=>{
       keysToClear.forEach(k=> delete entries[k]);
-      keys.forEach(k=>{ if(txt) entries[k] = { text: txt, done: curDone, priority: curPriority }; else delete entries[k]; });
+      keys.forEach(k=>{ if(txt) entries[k] = timedEntry(txt, curDone, curPriority, curColor); else delete entries[k]; });
       await saveAll();
       refreshVisibleViews();
       if(editMode==='day' && reopenAgenda){ closeEdit(); openAgenda(curY,curMo,curDa); }
@@ -1330,8 +1390,7 @@
       else { closeEdit(); if(document.getElementById('viewDay').classList.contains('active')) renderDay(); }
       return;
     }
-    const keys = keysToClear.length ? keysToClear : rangeKeys(curY,curMo,curDa,curH,curM,curDur);
-    keys.forEach(k=> delete entries[k]);
+    keysToClear.forEach(k=> delete entries[k]);
     await saveAll();
     refreshVisibleViews();
     if(editMode==='day' && reopenAgenda){ closeEdit(); openAgenda(curY,curMo,curDa); }
@@ -1353,35 +1412,29 @@
 
   /* ===================== day grouping (shared by month/year/agenda) ===================== */
   function groupDayEntries(y,mo,da){
-    const items = [];
+    const groups = [];
     for(let h=5; h<=23; h++){
-      for(const m of [0,15,30,45]){
+      for(const m of MINUTES){
         const key = dtKey(y,mo,da,h,m);
         const e = entries[key];
-        if(e && e.text) items.push({h,m,text:e.text,done:!!e.done,priority:e.priority||0,key});
+        if(!(e && e.text)) continue;
+        const startMin = h*60+m, last = groups[groups.length-1];
+        const done = !!e.done, priority = e.priority||0, color = e.color||'';
+        if(last && last.text===e.text && last.done===done && last.priority===priority && last.color===color && last.endMin===startMin){
+          last.endMin += STEP; last.keys.push(key);
+        } else {
+          groups.push({ h, m, startMin, endMin:startMin+STEP, text:e.text, done, priority, color, keys:[key] });
+        }
       }
     }
-    items.sort((a,b)=>(a.h*60+a.m)-(b.h*60+b.m));
-    const groups = [];
-    items.forEach(it=>{
-      const last = groups[groups.length-1];
-      const startMin = it.h*60+it.m;
-      if(last && last.text===it.text && last.done===it.done && last.priority===it.priority && (last.endH*60+last.endM)===startMin){
-        last.endH = it.h; last.endM = it.m+15; if(last.endM===60){last.endM=0; last.endH+=1;}
-        last.keys.push(it.key);
-      } else {
-        groups.push({ h:it.h, m:it.m, endH:it.h, endM:it.m+15===60?0:it.m+15,
-          text:it.text, done:it.done, priority:it.priority, keys:[it.key] });
-      }
-    });
-    const regular = groups.map(g=>({ ...g, mins: g.keys.length*15 }));
+    groups.forEach(g=>{ g.mins = g.endMin-g.startMin; g.endH = Math.floor(g.endMin/60); g.endM = g.endMin%60; });
     const recurringTimed = getRecurringTimedForDay(y,mo,da).map(it=>{
-      let endH = it.h, endM = it.m + 15;
-      if(endM===60){ endM=0; endH+=1; }
-      return { h:it.h, m:it.m, endH, endM, text:it.text, done:it.done, priority:it.priority||0,
-        keys:[dtKey(y,mo,da,it.h,it.m)], mins:15, isRecurring:true, ruleId:it.id, exKey:it.exKey };
+      const startMin = it.h*60+it.m, endMin = startMin+15;
+      return { h:it.h, m:it.m, startMin, endMin, endH:Math.floor(endMin/60), endM:endMin%60, mins:15,
+        text:it.text, done:it.done, priority:it.priority||0, color:it.color||'',
+        keys:[dtKey(y,mo,da,it.h,it.m)], isRecurring:true, ruleId:it.id, exKey:it.exKey };
     });
-    return regular.concat(recurringTimed).sort((a,b)=>(a.h*60+a.m)-(b.h*60+b.m));
+    return groups.concat(recurringTimed).sort((a,b)=>a.startMin-b.startMin);
   }
 
   /* ===================== overdue reminder (undone tasks from past days) ===================== */
@@ -1417,7 +1470,7 @@
     getPastDaysWithData().forEach(iso=>{
       const [y,mo,da] = iso.split('-').map(Number);
       groupDayEntries(y,mo,da).forEach(g=>{
-        if(!g.isRecurring && !g.done) list.push({type:'timed', y,mo,da, iso, h:g.h, m:g.m, text:g.text, keys:g.keys});
+        if(!g.isRecurring && !g.done) list.push({type:'timed', y,mo,da, iso, h:g.h, m:g.m, text:g.text, keys:g.keys, priority:g.priority, color:g.color});
       });
       getUntimed(y,mo,da).forEach(it=>{
         if(!it.done) list.push({type:'untimed', y,mo,da, iso, id:it.id, text:it.text});
@@ -1462,7 +1515,7 @@
       openEditUntimed(item.y,item.mo,item.da, it||{id:item.id,text:item.text,done:false}, false);
     } else {
       openEditFromDay(item.y,item.mo,item.da, { text:item.text, done:false, h:item.h, m:item.m,
-        mins:item.keys.length*15, keys:item.keys }, false);
+        mins:item.keys.length*STEP, keys:item.keys, color:item.color||'' }, false);
     }
   }
 
@@ -1501,13 +1554,13 @@
       if(groups.length===0){ agList.innerHTML = '<div class="agempty">کار زمان‌داری برای این روز ثبت نشده.</div>'; }
       else {
         agList.innerHTML = groups.map((g,i)=>
-          '<div class="agitem" data-i="'+i+'">'
+          '<div class="agitem" data-i="'+i+'"'+agColorStyle(g)+'>'
           + '<div class="agtime">'+fa(g.h)+':'+fa(pad2(g.m))+' - '+fa(g.endH)+':'+fa(pad2(g.endM))+'</div>'
           + '<div class="agtxt'+(g.done?' done':'')+'">'+prioDotHTML(g.priority)+(g.done?'✓ ':'')+esc(g.text)+'</div></div>').join('');
         [...agList.children].forEach((el,i)=>{
           el.onclick = ()=>{ const g = groups[i]; agOvl.classList.remove('open');
             if(g.isRecurring){ openRecurSheet(); return; }
-            openEditFromDay(y,mo,da,{ text:g.text, done:g.done, h:g.h, m:g.m, mins:g.mins, keys:g.keys, priority:g.priority }, true); };
+            openEditFromDay(y,mo,da,{ text:g.text, done:g.done, h:g.h, m:g.m, mins:g.mins, keys:g.keys, priority:g.priority, color:g.color }, true); };
         });
       }
       document.getElementById('agUntimedWrap').innerHTML = filteredUntimedSectionHTML(y,mo,da,'all');
@@ -1536,13 +1589,13 @@
     if(groups.length===0){ list.innerHTML = '<div class="agempty">کاری برای این روز ثبت نشده.</div>'; }
     else {
       list.innerHTML = groups.map((g,i)=>
-        '<div class="agitem" data-i="'+i+'">'
+        '<div class="agitem" data-i="'+i+'"'+agColorStyle(g)+'>'
         + '<div class="agtime">'+fa(g.h)+':'+fa(pad2(g.m))+' - '+fa(g.endH)+':'+fa(pad2(g.endM))+'</div>'
         + '<div class="agtxt'+(g.done?' done':'')+'">'+prioDotHTML(g.priority)+(g.done?'✓ ':'')+esc(g.text)+'</div></div>').join('');
       [...list.children].forEach((el,i)=>{
         el.onclick = ()=>{ const g = groups[i];
           if(g.isRecurring){ openRecurSheet(); return; }
-          openEditFromDay(y,mo,da,{ text:g.text, done:g.done, h:g.h, m:g.m, mins:g.mins, keys:g.keys, priority:g.priority }, false); };
+          openEditFromDay(y,mo,da,{ text:g.text, done:g.done, h:g.h, m:g.m, mins:g.mins, keys:g.keys, priority:g.priority, color:g.color }, false); };
       });
     }
     document.getElementById('dayUntimedWrap').innerHTML = untimedSectionHTML(y,mo,da);
@@ -1701,24 +1754,12 @@
       + '<div class="statTrack"><div class="statFill" style="width:'+mStat.pct+'%"></div></div></div>';
     wrap.insertAdjacentHTML('beforeend', statsHtml);
 
-    const all = Object.keys(entries).map(k=>{
-      const [y,mo,da,h,m] = k.split('-').map(Number);
-      return { y,mo,da,h,m, key:k, ...entries[k] };
-    }).filter(e=>e.text);
-    all.sort((a,b)=> (a.y-b.y)||(a.mo-b.mo)||(a.da-b.da)||(a.h*60+a.m-(b.h*60+b.m)));
-
-    // group consecutive same text/done/day into ranges for readability
+    const repDays = new Set();
+    Object.keys(entries).forEach(k=>{ const [y,mo,da] = k.split('-').map(Number); repDays.add(isoDate(y,mo,da)); });
     const grouped = [];
-    all.forEach(e=>{
-      const last = grouped[grouped.length-1];
-      const startMin = e.h*60+e.m;
-      if(last && last.y===e.y && last.mo===e.mo && last.da===e.da && last.text===e.text && last.done===e.done && (last.endH*60+last.endM)===startMin){
-        last.endH = e.h; last.endM = e.m+15===60?0:e.m+15; if(e.m+15===60) last.endH+=1;
-        last.keys.push(e.key);
-      } else {
-        grouped.push({ y:e.y, mo:e.mo, da:e.da, h:e.h, m:e.m, endH:e.h, endM:e.m+15===60?0:e.m+15,
-          text:e.text, done:e.done, priority:e.priority||0, keys:[e.key] });
-      }
+    [...repDays].sort().forEach(iso=>{
+      const [y,mo,da] = iso.split('-').map(Number);
+      groupDayEntries(y,mo,da).forEach(g=>{ if(!g.isRecurring) grouped.push({ ...g, y, mo, da }); });
     });
 
     const done = grouped.filter(g=>g.done);
@@ -1746,7 +1787,7 @@
       row.addEventListener('click', ()=>{
         const g = reportItems[+row.dataset.ridx];
         openEditFromDay(g.y,g.mo,g.da,{ text:g.text, done:g.done, h:g.h, m:g.m,
-          mins:g.keys.length*15, keys:g.keys, priority:g.priority||0 }, false);
+          mins:g.mins, keys:g.keys, priority:g.priority||0, color:g.color||'' }, false);
       });
     });
   }
@@ -1855,11 +1896,15 @@
   (function(){
     const hs=document.getElementById('recHourSel'), ms=document.getElementById('recMinSel');
     for(let h=5;h<=23;h++){ const o=document.createElement('option'); o.value=h; o.textContent=fa(pad2(h)); hs.appendChild(o); }
-    [0,15,30,45].forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=fa(pad2(v)); ms.appendChild(o); });
+    MINUTES.forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=fa(pad2(v)); ms.appendChild(o); });
     hs.value=9; ms.value=0;
   })();
   buildPrioRow(recPrioBox, p=>{ recPriority = p; updPrioUI(recPrioBox, recPriority); });
   updPrioUI(recPrioBox, 0);
+  let recColor = '';
+  const recColorBox = document.getElementById('recColorBox');
+  buildColorRow(recColorBox, c=>{ recColor = c; updColorRow(recColorBox, recColor); });
+  updColorRow(recColorBox, '');
   recFreqDaily.onclick = ()=>{ recFreq='daily'; recFreqDaily.classList.add('on'); recFreqWeekly.classList.remove('on');
     recDowRow.style.display='none'; document.getElementById('recDowLabel').style.display='none'; };
   recFreqWeekly.onclick = ()=>{ recFreq='weekly'; recFreqWeekly.classList.add('on'); recFreqDaily.classList.remove('on');
@@ -1892,7 +1937,7 @@
     recFreqDaily.classList.add('on'); recFreqWeekly.classList.remove('on');
     recDowRow.style.display='none'; document.getElementById('recDowLabel').style.display='none';
     [...recDowRow.children].forEach(x=>x.classList.remove('on'));
-    updPrioUI(recPrioBox, 0);
+    updPrioUI(recPrioBox, 0); recColor = ''; updColorRow(recColorBox, '');
     document.getElementById('recTimeToggle').classList.remove('on'); document.getElementById('recTimeToggle').textContent='تعیین ساعت مشخص';
     document.getElementById('recTimeLabel').style.display='none'; document.getElementById('recTimeRow').style.display='none';
     document.getElementById('recEndToggle').classList.remove('on'); document.getElementById('recEndToggle').textContent='تا تاریخ مشخص تکرار شود';
@@ -1912,7 +1957,7 @@
       if(r.h!=null) sub += ' • ساعت '+fa(pad2(r.h))+':'+fa(pad2(r.m));
       if(r.endISO){ const [jy,jm,jd]=toJalaali(...r.endISO.split('-').map(Number)); sub += ' • تا '+fa(jd)+' '+JALALI_MONTHS[jm-1]; }
       return '<div class="recRow"><div style="flex:1;min-width:0;">'
-           + '<div class="recTxt">'+prioDotHTML(r.priority)+esc(r.text)+'</div>'
+           + '<div class="recTxt">'+(colorSolid(r.color)?'<span class="prioDot" style="background:'+colorSolid(r.color)+'"></span>':'')+prioDotHTML(r.priority)+esc(r.text)+'</div>'
            + '<div class="recSub">'+sub+'</div></div>'
            + '<button class="utbtn del" data-recdel="'+r.id+'" type="button">حذف</button></div>';
     }).join('');
@@ -1927,6 +1972,7 @@
                    priority: recPriority, startISO: todayISOStr() };
     if(recHasTime){ rule.h = +document.getElementById('recHourSel').value; rule.m = +document.getElementById('recMinSel').value; }
     if(recEndISO){ rule.endISO = recEndISO; }
+    if(recColor){ rule.color = recColor; }
     recurring.push(rule);
     recurInput.value = ''; resetRecurForm();
     await saveAll();
@@ -1976,7 +2022,8 @@
       groupDayEntries(y,mo,da).forEach(g=>{
         if(g.text.toLowerCase().includes(q)){
           const [jy,jm,jd] = toJalaali(y,mo,da);
-          out.push({ kind:'timed', y,mo,da, h:g.h,m:g.m, text:g.text, done:g.done, priority:g.priority, keys:g.keys,
+          if(g.isRecurring) return;
+          out.push({ kind:'timed', y,mo,da, h:g.h,m:g.m, text:g.text, done:g.done, priority:g.priority, keys:g.keys, mins:g.mins, color:g.color,
             when: JALALI_MONTHS[jm-1]+' '+fa(jd)+' — '+fa(g.h)+':'+fa(pad2(g.m)) });
         }
       });
@@ -2012,7 +2059,7 @@
       el.onclick = ()=>{
         const r = res[+el.dataset.si];
         searchOvl.classList.remove('open');
-        if(r.kind==='timed') openEditFromDay(r.y,r.mo,r.da,{ text:r.text, done:r.done, h:r.h, m:r.m, mins:r.keys.length*15, keys:r.keys, priority:r.priority }, false);
+        if(r.kind==='timed') openEditFromDay(r.y,r.mo,r.da,{ text:r.text, done:r.done, h:r.h, m:r.m, mins:r.mins, keys:r.keys, priority:r.priority, color:r.color }, false);
         else if(r.kind==='untimed') openEditUntimed(r.y,r.mo,r.da, r.item, false);
         else if(r.kind==='backlog') openScheduleFromBacklog(r.item);
         else if(r.kind==='recurring') openRecurSheet();
@@ -2030,7 +2077,7 @@
   document.getElementById('backupClose').onclick = ()=> backupOvl.classList.remove('open');
   backupOvl.addEventListener('click', e=>{ if(e.target===backupOvl) backupOvl.classList.remove('open'); });
   document.getElementById('backupExportBtn').onclick = async ()=>{
-    const data = { entries, untimed, backlog, recurring, recurEx, notes, exportedAt: new Date().toISOString() };
+    const data = { slotStep:STEP, entries, untimed, backlog, recurring, recurEx, notes, exportedAt: new Date().toISOString() };
     const json = JSON.stringify(data, null, 2);
     const now = new Date();
     const name = 'planner-backup-'+isoDate(now.getFullYear(),now.getMonth()+1,now.getDate())+'.json';
@@ -2064,8 +2111,7 @@
       try{ d = JSON.parse(reader.result); }
       catch(err){ document.getElementById('confirmMsg').textContent=''; askConfirm('فایل معتبر نیست.', ()=>{}); return; }
       askConfirm('اطلاعات فعلی با فایل پشتیبان جایگزین بشه؟ این کار قابل بازگشت نیست.', async ()=>{
-        entries = d.entries || {}; untimed = d.untimed || {}; backlog = d.backlog || [];
-        recurring = d.recurring || []; recurEx = d.recurEx || {}; notes = d.notes || {};
+        applyData(d);
         await saveAll();
         backupOvl.classList.remove('open');
         refreshVisibleViews(); renderBacklog(); updateBacklogBadge(); updateOverdueBadge();
@@ -2082,7 +2128,7 @@
         schedTimeWrap = document.getElementById('schedTimeWrap'), schedUntimedToggle = document.getElementById('schedUntimedToggle'),
         schedDur = document.getElementById('schedDur'), schedTaskText = document.getElementById('schedTaskText');
   for(let h=5; h<=23; h++){ const o=document.createElement('option'); o.value=h; o.textContent=fa(h); schedHour.appendChild(o); }
-  [0,15,30,45].forEach(m=>{ const o=document.createElement('option'); o.value=m; o.textContent=fa(pad2(m)); schedMin.appendChild(o); });
+  MINUTES.forEach(m=>{ const o=document.createElement('option'); o.value=m; o.textContent=fa(pad2(m)); schedMin.appendChild(o); });
   let schedDurVal = 15, schedIsUntimed = false, schedItem = null, schedY=0, schedMo=0, schedDa=0;
   DUR_OPTS.forEach(([mins,label])=>{
     const b = document.createElement('button'); b.className='schip'; b.type='button';
@@ -2231,11 +2277,23 @@
       document.getElementById('lockNewLabel').textContent = hasPass ? 'تغییر رمز' : 'گذاشتن رمز';
       document.getElementById('lockSetBtn').textContent = hasPass ? 'ذخیره‌ی رمز جدید' : 'گذاشتن رمز';
       document.getElementById('lockRemoveRow').style.display = hasPass ? '' : 'none';
+      const wt = document.getElementById('lockWidgetToggle'), showLocked = lsGet('plannerWidgetShowLocked')==='1';
+      wt.style.display = hasPass ? '' : 'none'; document.getElementById('lockWidgetNote').style.display = hasPass ? '' : 'none';
+      wt.classList.toggle('on', showLocked);
+      wt.textContent = showLocked ? '✓ کارها در ابزارک نمایش داده می‌شوند' : 'نمایش کارها در ابزارک صفحه اصلی';
       const savedQ = lsGet('plannerSecQ'); if(savedQ!==null && savedQ!=='') sel.value = savedQ;
       n1.value=''; n2.value=''; secA.value=''; msg.textContent='';
     }
     function open(){ paint(); ovl.classList.add('open'); }
     window.openLockSettings = open;
+    function widgetResync(){ try{ if(window.PlannerWidget) window.PlannerWidget.sync(); }catch(e){} }
+    document.getElementById('lockWidgetToggle').onclick = ()=>{
+      lsSet('plannerWidgetShowLocked', lsGet('plannerWidgetShowLocked')==='1' ? '0' : '1');
+      const on = lsGet('plannerWidgetShowLocked')==='1', wt = document.getElementById('lockWidgetToggle');
+      wt.classList.toggle('on', on);
+      wt.textContent = on ? '✓ کارها در ابزارک نمایش داده می‌شوند' : 'نمایش کارها در ابزارک صفحه اصلی';
+      widgetResync();
+    };
     document.getElementById('lockSetBtn').onclick = async ()=>{
       msg.style.color='#B23B3B';
       if(!n1.value){ msg.textContent='رمز جدید رو وارد کن'; return; }
@@ -2244,13 +2302,13 @@
       lsSet('plannerPassHash', simpleHash(n1.value));
       lsSet('plannerSecQ', String(sel.value));
       lsSet('plannerSecA', normAns(secA.value));
-      msg.style.color='var(--teal)'; msg.textContent='✓ ذخیره شد';
+      msg.style.color='var(--teal)'; msg.textContent='✓ ذخیره شد'; widgetResync();
       setTimeout(()=>{ ovl.classList.remove('open'); }, 700);
     };
     document.getElementById('lockRemoveBtn').onclick = ()=>{
       askConfirm('رمز برداشته بشه؟ بعد از این، اپ بدون رمز باز می‌شه.', async ()=>{
         lsSet('plannerPassHash', '');
-        paint();
+        paint(); widgetResync();
       });
     };
     document.getElementById('lockOvlClose').onclick = ()=> ovl.classList.remove('open');
@@ -2263,6 +2321,8 @@
   async function bootApp(){
     if(appBooted) return; appBooted = true;
     await loadAll();
+    try{ if(window.PlannerWidget && window.PlannerWidget.takePending()) await saveAll(); }catch(e){}
+    try{ if(window.PlannerWidget) window.PlannerWidget.sync(); }catch(e){}
     renderWeek();
     updateBacklogBadge();
     updateOverdueBadge();
@@ -2328,22 +2388,28 @@
       const y=dt.getFullYear(), mo=dt.getMonth()+1, da=dt.getDate();
       const pre = y+'-'+pad2(mo)+'-'+pad2(da)+'-';
       let n = 0;
-      try{ Object.keys(entries||{}).forEach(k=>{ if(k.indexOf(pre)===0 && entries[k] && !entries[k].done) n++; }); }catch(e){}
+      try{ groupDayEntries(y,mo,da).forEach(g=>{ if(!g.done) n++; }); }catch(e){}
       try{ (getUntimedAll(y,mo,da)||[]).forEach(it=>{ if(!it.done) n++; }); }catch(e){}
-      try{ (getRecurringTimedForDay(y,mo,da)||[]).forEach(it=>{ if(!it.done) n++; }); }catch(e){}
       return n;
     }
 
     function buildSchedule(){
       const out = [], now = Date.now();
       try{
-        Object.keys(entries||{}).forEach(k=>{
-          const e = entries[k]; if(!e || e.done || !e.text) return;
-          const dt = parseTimedKey(k); if(!dt) return;
-          const t = dt.getTime() - (cfg.lead||0)*60000;
-          if(t > now+30000){
-            out.push({ id:hashId('t|'+k), title:'⏰ '+String(e.text).slice(0,60), body:timeLabel(dt), at:new Date(t) });
-          }
+        const days = new Set();
+        Object.keys(entries||{}).forEach(k=>{ const p = k.split('-'); days.add(p[0]+'-'+p[1]+'-'+p[2]); });
+        const todayIso = todayISOStr();
+        [...days].forEach(iso=>{
+          if(iso < todayIso) return;
+          const [y,mo,da] = iso.split('-').map(Number);
+          groupDayEntries(y,mo,da).forEach(g=>{
+            if(g.isRecurring || g.done || !g.text) return;
+            const k = g.keys[0], dt = parseTimedKey(k); if(!dt) return;
+            const t = dt.getTime() - (cfg.lead||0)*60000;
+            if(t > now+30000){
+              out.push({ id:hashId('t|'+k), title:'⏰ '+String(g.text).slice(0,60), body:timeLabel(dt), at:new Date(t) });
+            }
+          });
         });
       }catch(e){}
       try{
@@ -2434,6 +2500,93 @@
     return { getCfg, setCfg, reschedule, scheduleDebounced, isNative, ensurePermission, test, openChannelSettings };
   })();
 
+
+  /* ===================== home-screen widget (Android) ===================== */
+  // The native widget can't read localStorage, so the app mirrors today + the next 6 days to it.
+  // Ticks made on the widget are queued natively and applied here the next time the app opens.
+  window.PlannerWidget = (function(){
+    const SHOW_LOCKED_KEY = 'plannerWidgetShowLocked';
+    function nat(){ const n = window.PlannerNative; return n && typeof n.widgetSyncJson==='function' ? n : null; }
+    function hidden(){ return !!lsGet('plannerPassHash') && lsGet(SHOW_LOCKED_KEY)!=='1'; }
+    function hslHex(hh, ss, ll){
+      ss/=100; ll/=100;
+      const k = n=> (n + hh/30) % 12, a = ss*Math.min(ll, 1-ll);
+      const f = n=> ll - a*Math.max(-1, Math.min(k(n)-3, Math.min(9-k(n), 1)));
+      return '#'+[f(0),f(8),f(4)].map(x=> Math.round(x*255).toString(16).padStart(2,'0')).join('');
+    }
+    function itemColor(key, dow){
+      const c = BLOCK_COLOR_MAP[key];
+      if(c) return c[1]<0 ? '#9E9E9E' : hslHex(c[1], 58, 58);
+      return hslHex(DAY_HUES[dow], 58, 58);
+    }
+    function dayPayload(dt){
+      const y=dt.getFullYear(), mo=dt.getMonth()+1, da=dt.getDate(), iso=isoDate(y,mo,da);
+      const dow = (dt.getDay()+1)%7, [jy,jm,jd] = toJalaali(y,mo,da);
+      const items = [];
+      groupDayEntries(y,mo,da).forEach(g=>{
+        items.push({ ref: g.isRecurring ? 'r|'+g.exKey : 't|'+g.keys[0], text:g.text,
+          time: fa(g.h)+':'+fa(pad2(g.m)), done:!!g.done, priority:g.priority||0, color:itemColor(g.color, dow) });
+      });
+      getUntimedAll(y,mo,da).forEach(it=>{
+        items.push({ ref: it.isRecurring ? 'r|'+it.exKey : 'u|'+iso+'|'+it.id, text:it.text,
+          time:'', done:!!it.done, priority:it.priority||0, color:itemColor(it.color, dow) });
+      });
+      return { iso, label: DAYS_FULL[dow]+' '+fa(jd)+' '+JALALI_MONTHS[jm-1], items };
+    }
+    function payload(){
+      if(hidden()) return { v:1, hidden:true, days:[] };
+      const t0 = new Date(); t0.setHours(0,0,0,0);
+      const days = [];
+      for(let i=0;i<7;i++) days.push(dayPayload(addDays(t0,i)));
+      return { v:1, hidden:false, days };
+    }
+    function sync(){
+      const n = nat(); if(!n || !appBooted) return;
+      try{ n.widgetSyncJson(JSON.stringify(payload())); }catch(e){}
+    }
+    let _t = null;
+    function syncDebounced(){ clearTimeout(_t); _t = setTimeout(sync, 300); }
+    function setDone(ref, done){
+      const kind = ref.slice(0,2), rest = ref.slice(2);
+      if(kind==='t|'){
+        const p = rest.split('-').map(Number); if(p.length<5) return false;
+        const g = findGroupAt(p[0],p[1],p[2],p[3],p[4]);
+        if(!g || g.isRecurring || g.keys[0]!==rest) return false;
+        g.keys.forEach(k=>{ if(entries[k]) entries[k].done = done; });
+        return true;
+      }
+      if(kind==='u|'){
+        const i = rest.indexOf('|'), iso = rest.slice(0,i), id = rest.slice(i+1);
+        const it = (untimed[iso]||[]).find(x=>x.id===id); if(!it) return false;
+        it.done = done; return true;
+      }
+      if(kind==='r|'){
+        const cur = recurEx[rest]||{};
+        if(cur.deleted) return false;
+        const next = Object.assign({}, cur); if(done) next.done = true; else delete next.done;
+        if(Object.keys(next).length) recurEx[rest] = next; else delete recurEx[rest];
+        return true;
+      }
+      return false;
+    }
+    // applies ticks made on the widget; returns true when anything changed
+    function takePending(){
+      const n = nat(); if(!n || typeof n.widgetTakePendingJson!=='function') return false;
+      let list = [];
+      try{ list = (JSON.parse(n.widgetTakePendingJson()).pending)||[]; }catch(e){ return false; }
+      let changed = false;
+      list.forEach(x=>{ if(x && typeof x.ref==='string' && setDone(x.ref, !!x.done)) changed = true; });
+      return changed;
+    }
+    return { sync, syncDebounced, takePending, setDone, payload, SHOW_LOCKED_KEY };
+  })();
+  async function applyWidgetTicks(){
+    if(!appBooted) return;
+    if(window.PlannerWidget.takePending()){ await saveAll(); refreshVisibleViews(); }
+    else window.PlannerWidget.sync();
+  }
+  window.addEventListener('plannerresume', applyWidgetTicks);
+
   /* ===================== notification settings sheet ===================== */
   (function(){
     const ovl = document.getElementById('notifOvl');
@@ -2503,7 +2656,7 @@
   })();
 
   document.addEventListener('visibilitychange', ()=>{
-    if(!document.hidden){ restoreCurrentTimeView(); try{ if(window.PlannerNotify) window.PlannerNotify.reschedule(); }catch(e){} }
+    if(!document.hidden){ applyWidgetTicks(); restoreCurrentTimeView(); try{ if(window.PlannerNotify) window.PlannerNotify.reschedule(); }catch(e){} }
   });
   function restoreCurrentTimeView(){
     if(!appBooted || !document.getElementById('viewWeek').classList.contains('active')) return;

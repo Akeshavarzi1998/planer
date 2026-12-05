@@ -174,6 +174,28 @@ public final class LocalNotificationsBridge {
     }
 
     @JavascriptInterface
+    public String widgetSyncJson(String raw) {
+        try {
+            WidgetStore.saveData(activity, raw);
+            PlannerWidgetProvider.refreshAll(activity);
+            return "{}";
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    @JavascriptInterface
+    public String widgetTakePendingJson() {
+        try {
+            String result = WidgetStore.takePending(activity);
+            PlannerWidgetProvider.refreshAll(activity);
+            return result;
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    @JavascriptInterface
     public String writeFileJson(String raw) {
         try {
             JSONObject options = new JSONObject(raw);
