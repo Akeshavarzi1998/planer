@@ -470,6 +470,14 @@
   .wrRow span{flex:1;min-width:0;} .wrRow small{color:var(--muted);font-size:11px;white-space:nowrap;}
   .wrRow input{width:18px;height:18px;accent-color:var(--teal);flex:none;}
   .wrNudge{display:flex;align-items:center;gap:8px;background:var(--olive-soft);border-radius:12px;padding:8px 10px;margin:0 0 10px;font-size:12.5px;}
+  .prayLine{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:14px;padding:7px 12px;margin-bottom:8px;line-height:1.7;}
+  .prayLine b{font-weight:600;} .prayLine .pc{color:var(--muted);}
+  body.dark .prayLine{background:rgba(255,255,255,.04);}
+  .prayerPick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;}
+  .busyCard{background:rgba(242,179,61,.12);border:1px solid rgba(242,179,61,.35);border-radius:12px;padding:9px 11px;margin:0 0 10px;font-size:12.5px;line-height:1.8;}
+  .busyCard .bcHead{display:flex;align-items:center;gap:6px;} .busyCard .bcHead span{flex:1;font-weight:600;}
+  .busyCard .bcAct{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+  body.dark .busyCard{background:rgba(242,179,61,.08);}
   .wrNudge span{flex:1;} .wrX{background:none;border:0;color:var(--muted);font-size:14px;cursor:pointer;}
   body.dark .wrStats div, body.dark .wrNudge{background:#2A302B;}
   .goal{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px;}
@@ -498,6 +506,21 @@
   .qrBar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0 2px;} .qrBar b{display:block;height:100%;width:0;background:var(--teal);transition:width .2s;}
   .qrCount{text-align:center;font-size:12px;color:var(--muted);}
   body.dark .qrTut{background:#2A302B;}
+  #rateOvl{align-items:center;justify-content:center;padding:20px;}
+  .sheet.rateCard{max-width:340px;border-radius:24px;text-align:center;padding:26px 22px 16px;margin:auto;}
+  .rateX{position:absolute;top:10px;left:10px;width:32px;height:32px;border:0;border-radius:50%;background:var(--olive-soft);color:var(--muted);font-size:14px;cursor:pointer;}
+  .rateIcon{width:64px;height:64px;margin:0 auto 10px;border-radius:16px;box-shadow:0 6px 18px rgba(14,124,102,.25);}
+  .rateIcon svg{display:block;width:100%;height:100%;}
+  .rateCard h2{margin:0 0 4px;font-size:18px;}
+  .rateDone{font-size:12.5px;color:var(--teal);font-weight:700;min-height:18px;}
+  .rateStars{display:flex;justify-content:center;gap:6px;margin:12px 0 8px;direction:ltr;}
+  .rateStars button{width:42px;height:42px;border:0;background:none;font-size:34px;line-height:1;color:#D9DDD5;cursor:pointer;padding:0;transition:color .15s, transform .15s;}
+  .rateStars button.on{color:#F2B33D;transform:scale(1.08);}
+  .rateText{font-size:13px;color:var(--muted);line-height:1.9;margin:0 0 14px;}
+  .rateCard .btn.save{width:100%;}
+  .rateLinks{display:flex;justify-content:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted);}
+  .rateLinks button{border:0;background:none;color:var(--muted);font-family:inherit;font-size:12.5px;cursor:pointer;padding:4px;}
+  body.dark .rateStars button{color:#4A524C;} body.dark .rateStars button.on{color:#F2B33D;} body.dark .rateX{background:#2A302B;}
   .qaLive{display:flex;flex-wrap:wrap;gap:4px;margin:-2px 0 6px;}
   .qaLive:empty,.qaTagRow:empty{display:none;}
   .qaChip{font-size:11.5px;color:var(--ink);background:var(--olive-soft);border-radius:8px;padding:3px 8px;line-height:1.6;}
@@ -506,8 +529,17 @@
   .qaTag{flex:none;font-family:inherit;font-size:12px;color:var(--muted);background:transparent;border:1px solid var(--line-strong);border-radius:14px;padding:4px 10px;cursor:pointer;}
   .qaTag.on{background:var(--teal);border-color:var(--teal);color:#fff;}
   .qaTag.sug{border-color:var(--teal);color:var(--teal);}
-  .qadd .qaMic{background:transparent;color:var(--teal);border:1.5px solid var(--line-strong);padding:0 10px;font-size:16px;}
-  .qadd .qaMic.on{background:var(--teal);color:#fff;border-color:var(--teal);}
+  .qadd .qaMic{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 8px;min-width:56px;align-self:stretch;
+    background:color-mix(in srgb, var(--teal) 12%, #fff);border:0;border-radius:12px;color:var(--teal);font-family:inherit;cursor:pointer;}
+  .qaMic .micDot{display:flex;align-items:center;justify-content:center;}
+  .qaMic .micDot svg{width:19px;height:19px;}
+  .qaMic .micLbl{font-size:10.5px;font-weight:700;line-height:1.3;color:inherit;white-space:nowrap;}
+  .qadd .qaMic.on{background:#E5533D;color:#fff;animation:micPulse 1.2s ease-out infinite;}
+  @keyframes micPulse{from{box-shadow:0 0 0 0 rgba(229,83,61,.45);}to{box-shadow:0 0 0 9px rgba(229,83,61,0);}}
+  body.glass .qadd .qaMic{background:rgba(255,255,255,.85);border:1.5px solid color-mix(in srgb, var(--teal) 45%, #fff);box-shadow:none;border-radius:18px;}
+  body.glass .qadd .qaMic.on, .qadd .qaMic.on{background:#E5533D;border-color:#E5533D;color:#fff;}
+  body.dark .qadd .qaMic{background:#2A302B;}
+  body.dark.glass .qadd .qaMic{background:#2A302B;}
   body.dark .qaChip{background:#2A302B;color:#E6EAE4;}
   .qHelp{font-size:12px;color:var(--muted);line-height:2;background:var(--olive-soft);border-radius:12px;padding:10px 12px;margin:4px 0 10px;}
   .qHelp b{color:var(--ink);}
@@ -1380,6 +1412,7 @@
       <div class="qadd"><input id="quickAddInput" type="text" enterkeyhint="done" autocomplete="off" placeholder="مثلاً: ۱۰:۳۰ جلسه ۴۵ دقیقه #کار"><button id="quickAddBtn" type="button">⚡ ثبت سریع</button><button id="quickHelpBtn" class="qHelpBtn" type="button" aria-label="راهنمای ثبت سریع">؟</button></div>
       <div id="welcomeCard"></div>
       <div id="weekRevNudge"></div>
+      <div id="dayBusy"></div>
     </div>
     <div class="dsec" data-sec="add"><div class="addPair">
         <button class="addRow dashed" id="dAdd" type="button">＋ کار با زمان مشخص</button>
@@ -1730,6 +1763,17 @@
         <button class="toggle" type="button" data-f="goals" data-t="هدف‌ها و پروژه‌ها در منوی ابزارها">هدف‌ها و پروژه‌ها در منوی ابزارها</button>
         <button class="toggle" type="button" data-f="attach" data-t="پیوست عکس و فایل به کارها">پیوست عکس و فایل به کارها</button>
         <div class="setNote">فایل‌ها فقط روی همین گوشی نگه داشته می‌شوند و در فایل پشتیبان نمی‌آیند.</div>
+        <button class="toggle" type="button" data-f="busyWarn" data-t="هشدار روز شلوغ">هشدار روز شلوغ</button>
+        <div id="busyCapRow"><div class="fieldLabel">ساعت کاری مفید در روز</div><div class="timeRow"><select id="busyCap"></select></div></div>
+        <div class="setNote">وقتی جمع کارهای یک روز از این مقدار بیشتر شود، در صفحهٔ روز پیشنهاد می‌دهد یکی از کارها را به خلوت‌ترین روز هفتهٔ پیش رو ببری. هر کار بدون زمان مشخص نیم ساعت حساب می‌شود.</div>
+        <div class="fieldLabel">اوقات شرعی</div>
+        <button class="toggle" type="button" data-f="prayer" data-t="نمایش اوقات شرعی در صفحهٔ روز">نمایش اوقات شرعی در صفحهٔ روز</button>
+        <div id="prayerOpts">
+          <div class="fieldLabel">شهر</div><div class="timeRow"><select id="prayerCity"></select></div>
+          <div class="fieldLabel">زمان‌هایی که نشان داده شود</div>
+          <div class="suggest" id="prayerPick"></div>
+          <div class="setNote">با روش مؤسسهٔ ژئوفیزیک دانشگاه تهران روی خود گوشی حساب می‌شود و اینترنت نمی‌خواهد. ممکن است یکی دو دقیقه با تقویم رسمی فرق داشته باشد.</div>
+        </div>
         <div class="fieldLabel">پشتیبان</div>
         <button class="toggle" type="button" data-f="qrSync" data-t="انتقال با QR بین گوشی و تبلت">انتقال با QR بین گوشی و تبلت</button>
         <button class="toggle" type="button" data-f="encBackup" data-t="گزینهٔ «فایل با رمز» در پشتیبان‌گیری">گزینهٔ «فایل با رمز» در پشتیبان‌گیری</button>
@@ -1915,11 +1959,17 @@
 </div>
 
 <div class="ovl" id="rateOvl">
-  <div class="sheet">
+  <div class="sheet rateCard">
+    <button class="rateX" id="rateLaterX" type="button" aria-label="بستن">✕</button>
+    <div class="rateIcon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0E7C66"/><rect x="15" y="18" width="34" height="30" rx="5" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M15 27h34M24 13v9M40 13v9" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="37" r="2.6" fill="#fff"/><circle cx="32" cy="37" r="2.6" fill="#fff"/><circle cx="40" cy="37" r="2.6" fill="#fff"/></svg></div>
     <h2>از برنامه‌ریز راضی هستی؟</h2>
-    <div class="when">اگر به کارت آمده، با یک امتیاز در <span id="rateStore" data-notr>بازار</span> کمک کن دیگران هم پیدایش کنند. فقط یک لحظه طول می‌کشد.</div>
-    <div class="row"><button class="btn save" id="rateGo" type="button">امتیاز می‌دهم</button><button class="btn ghost" id="rateLater" type="button">بعداً</button></div>
-    <button class="btn ghost" id="rateNever" type="button" style="width:100%;margin-top:6px;font-size:12px">دیگر نپرس</button>
+    <div class="rateDone" id="rateDone"></div>
+    <div class="rateStars" id="rateStars" role="group" aria-label="امتیاز">
+      <button type="button" data-star="1" aria-label="۱">★</button><button type="button" data-star="2" aria-label="۲">★</button><button type="button" data-star="3" aria-label="۳">★</button><button type="button" data-star="4" aria-label="۴">★</button><button type="button" data-star="5" aria-label="۵">★</button>
+    </div>
+    <div class="rateText">با یک امتیاز در <span id="rateStore" data-notr>بازار</span> کمک کن دیگران هم پیدایش کنند.</div>
+    <button class="btn save" id="rateGo" type="button">امتیاز می‌دهم</button>
+    <div class="rateLinks"><button type="button" id="rateLater">بعداً</button><span>–</span><button type="button" id="rateNever">دیگر نپرس</button></div>
   </div>
 </div>
 
@@ -3862,7 +3912,7 @@
   // no slotStep marker and is expanded once: each old 15-minute key becomes three 5-minute keys.
   const STEP = 5;
   // every new feature can be switched off in Settings › «⚡ ثبت سریع و امکانات»
-  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1 };
+  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, busyWarn:1 };
   function feat(k){ try{ const o = JSON.parse(lsGet('plannerFeatures')||'{}'); if(k in o) return !!o[k]; }catch(e){} return !!FEAT_DEF[k]; }
   function setFeat(k, v){ let o = {}; try{ o = JSON.parse(lsGet('plannerFeatures')||'{}'); }catch(e){} o[k] = v ? 1 : 0; lsSet('plannerFeatures', JSON.stringify(o));
     try{ document.dispatchEvent(new Event('featchange')); }catch(e){} }
@@ -4925,10 +4975,11 @@
       document.getElementById('dayFocus').innerHTML = (holidaysOf(y,mo,da).length ? '<div class="holiBanner">🎌 تعطیل رسمی: '+esc(holiTitle(y,mo,da))+'</div>' : '')
         + (calPrefs.otherCal || oc.length ? '<div class="occLine">'+(calPrefs.otherCal ? '<div class="occCal" data-notr>'+otherCalText(y,mo,da)+'</div>' : '')
           + oc.map(o=>'<div class="occName occ-'+o.kind+'">'+esc(o.name)+'</div>').join('')+'</div>' : '')
-        + dayFocusHTML(y,mo,da); }
+        + prayerLineHTML(y,mo,da) + dayFocusHTML(y,mo,da); }
     try{ renderCountdowns(); }catch(e){}
     try{ renderWelcome(); }catch(e){}
     try{ document.getElementById('weekRevNudge').innerHTML = weekRevNudgeHTML(); }catch(e){}
+    try{ document.getElementById('dayBusy').innerHTML = busyCardHTML(y,mo,da); }catch(e){}
     document.getElementById('dayNoteWrap').innerHTML = noteBoxHTML(y,mo,da);
     try{ document.getElementById('dayGame').innerHTML = gameCardHTML(y,mo,da); }catch(e){}
     const st = dayStats(y,mo,da), isToday = isoDate(y,mo,da)===todayISOStr();
@@ -5641,7 +5692,7 @@
   document.getElementById('backupClose').onclick = ()=> backupOvl.classList.remove('open');
   backupOvl.addEventListener('click', e=>{ if(e.target===backupOvl) backupOvl.classList.remove('open'); });
   /* backup file: all data + app settings (never the lock code); format 2, older files still load */
-  const BK_SETTINGS = ['plannerPrefs','plannerNotify','plannerCalPrefs','plannerDayLayout','plannerTags','plannerGame','plannerBestStreak',
+  const BK_SETTINGS = ['plannerPrefs','plannerPrayer','plannerBusy','plannerNotify','plannerCalPrefs','plannerDayLayout','plannerTags','plannerGame','plannerBestStreak',
     'plannerBadgesSeen','plannerCheers','plannerReport','plannerRepRange','plannerAutoBackup','plannerBackupRemind','plannerWidgetShowLocked','plannerFirstUseAt','plannerAudit','plannerFeatures'];
   function backupObject(){
     const settings = {}; BK_SETTINGS.forEach(k=>{ const v = lsGet(k); if(v!=null) settings[k] = v; });
@@ -7416,12 +7467,14 @@
       s.onresult = e=>done(true, e.results[0][0].transcript, ''); s.onerror = e=>done(false,'',e.error||'error'); s.start(); }catch(e){ done(false,'','error'); }
   }
 
+  const MIC_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   /* ---- the two quick-add boxes: live chips, one-tap tags, microphone ---- */
   [['quickAddInput','quickAddBtn'],['quickAddInput2','quickAddBtn2']].forEach(([i,b])=>{
     const inp = document.getElementById(i), wrap = inp.closest('.qadd');
     wrap.insertAdjacentHTML('afterend','<div class="qaLive" data-for="'+i+'"></div><div class="qaTagRow" data-for="'+i+'"></div>');
     const live = wrap.nextElementSibling, tagRow = live.nextElementSibling;
-    const mic = document.createElement('button'); mic.type = 'button'; mic.className = 'qaMic'; mic.setAttribute('aria-label', trText('گفتن کار با صدا')); mic.textContent = '🎤';
+    const mic = document.createElement('button'); mic.type = 'button'; mic.className = 'qaMic'; mic.setAttribute('aria-label', trText('گفتن کار با صدا')); mic.innerHTML = '<span class="micDot">'+MIC_SVG+'</span><span class="micLbl">'+trText('ثبت با صدا')+'</span>';
+    const micLbl = mic.querySelector('.micLbl');
     wrap.insertBefore(mic, document.getElementById(b));
     const paint = ()=>{
       mic.style.display = feat('voice') && speechAvailable() ? '' : 'none';
@@ -7437,8 +7490,8 @@
     tagRow.addEventListener('click', e=>{ const t = e.target.closest('[data-qatag]'); if(!t) return;
       const st = qaState[i] = qaState[i] || {}; st.tag = st.tag===t.dataset.qatag ? '' : t.dataset.qatag; paint(); });
     mic.onclick = ()=>{
-      mic.classList.add('on');
-      listen((ok, text, err)=>{ mic.classList.remove('on');
+      mic.classList.add('on'); micLbl.textContent = trText('می‌شنوم…');
+      listen((ok, text, err)=>{ mic.classList.remove('on'); micLbl.textContent = trText('ثبت با صدا');
         if(!ok){ toast(err==='none' || err==='unavailable' ? 'تشخیص گفتار روی این گوشی در دسترس نیست (برنامهٔ گفتار گوگل لازم است)' : err==='cancel' ? 'گفتار لغو شد' : 'صدایی شنیده نشد؛ دوباره امتحان کن', 3600); return; }
         inp.value = (inp.value.trim() ? inp.value.trim()+' ' : '') + text; paint(); inp.focus();
         if(feat('qaReview')) quickAdd(inp.value, i); });
@@ -7721,6 +7774,115 @@
   document.getElementById('wrBacklog').onclick = ()=> wrMove(true);
   document.getElementById('wrAll').onclick = ()=>{ const cs = [...document.querySelectorAll('#wrList [data-wr]')], on = !cs.every(c=>c.checked); cs.forEach(c=>c.checked = on); };
   // a gentle nudge on Friday evening and Saturday, once per week
+  /* ---- prayer times, computed on the phone (no internet): the Tehran (Institute of Geophysics) method used in Iran:
+     Fajr 17.7°, Maghrib 4.5°, Isha 14°, midnight = halfway from sunset to Fajr; Iran time is UTC+3:30 all year ---- */
+  const PT_CITIES = [['tehran','تهران',35.6892,51.3890],['mashhad','مشهد',36.2605,59.6168],['isfahan','اصفهان',32.6546,51.6680],['shiraz','شیراز',29.5918,52.5837],
+    ['tabriz','تبریز',38.0800,46.2919],['karaj','کرج',35.8400,50.9391],['qom','قم',34.6399,50.8759],['ahvaz','اهواز',31.3183,48.6706],['kermanshah','کرمانشاه',34.3142,47.0650],
+    ['urmia','ارومیه',37.5527,45.0761],['rasht','رشت',37.2808,49.5832],['zahedan','زاهدان',29.4963,60.8629],['kerman','کرمان',30.2839,57.0834],['hamedan','همدان',34.7992,48.5146],
+    ['yazd','یزد',31.8974,54.3569],['ardabil','اردبیل',38.2498,48.2933],['bandarabbas','بندرعباس',27.1832,56.2666],['arak','اراک',34.0954,49.7013],['zanjan','زنجان',36.6736,48.4787],
+    ['sanandaj','سنندج',35.3219,46.9862],['qazvin','قزوین',36.2797,50.0049],['khorramabad','خرم‌آباد',33.4878,48.3558],['gorgan','گرگان',36.8456,54.4393],['sari','ساری',36.5633,53.0601],
+    ['bushehr','بوشهر',28.9234,50.8203],['birjand','بیرجند',32.8663,59.2211],['bojnurd','بجنورد',37.4747,57.3290],['ilam','ایلام',33.6374,46.4227],['shahrekord','شهرکرد',32.3256,50.8644],
+    ['yasuj','یاسوج',30.6682,51.5880],['semnan','سمنان',35.5729,53.3971],['kish','کیش',26.5578,54.0194],['abadan','آبادان',30.3392,48.3043],['kashan','کاشان',33.9850,51.4100],['najafabad','نجف‌آباد',32.6324,51.3650]];
+  function prayerTimes(date, lat, lng, tz){
+    const rad = d=>d*Math.PI/180, deg = r=>r*180/Math.PI, fixA = a=>((a%360)+360)%360, fixH = h=>((h%24)+24)%24;
+    const jd0 = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())/86400000 + 2440587.5 - lng/360;
+    function sun(jd){
+      const D = jd-2451545.0, g = fixA(357.529+0.98560028*D), q = fixA(280.459+0.98564736*D);
+      const L = fixA(q+1.915*Math.sin(rad(g))+0.020*Math.sin(rad(2*g))), e = 23.439-0.00000036*D;
+      const RA = deg(Math.atan2(Math.cos(rad(e))*Math.sin(rad(L)), Math.cos(rad(L))))/15;
+      return { decl: deg(Math.asin(Math.sin(rad(e))*Math.sin(rad(L)))), eqt: q/15-fixH(RA) };
+    }
+    const noon = t=> fixH(12 - sun(jd0+t).eqt);
+    const angleTime = (a, t, ccw)=>{ const s = sun(jd0+t), n = fixH(12 - s.eqt);
+      const c = (-Math.sin(rad(a)) - Math.sin(rad(s.decl))*Math.sin(rad(lat))) / (Math.cos(rad(s.decl))*Math.cos(rad(lat)));
+      const T = deg(Math.acos(Math.max(-1, Math.min(1, c))))/15; return n + (ccw ? -T : T); };
+    let t = { fajr:5, sunrise:6, dhuhr:12, sunset:18, maghrib:18, isha:18 };
+    for(let k=0;k<2;k++){ t = { fajr:angleTime(17.7, t.fajr/24, true), sunrise:angleTime(0.833, t.sunrise/24, true), dhuhr:noon(t.dhuhr/24),
+      sunset:angleTime(0.833, t.sunset/24, false), maghrib:angleTime(4.5, t.maghrib/24, false), isha:angleTime(14, t.isha/24, false) }; }
+    const adj = h=> h + tz - lng/15;
+    const out = {}; Object.keys(t).forEach(k=> out[k] = adj(t[k]));
+    out.midnight = out.sunset + fixH(out.fajr + 24 - out.sunset)/2;
+    Object.keys(out).forEach(k=>{ out[k] = Math.round(fixH(out[k])*60); });   // minutes after midnight
+    return out;
+  }
+
+  const PT_NAMES = { fajr:'اذان صبح', sunrise:'طلوع آفتاب', dhuhr:'اذان ظهر', sunset:'غروب آفتاب', maghrib:'اذان مغرب', isha:'عشا', midnight:'نیمه‌شب شرعی' };
+  const PT_SHORT = { fajr:'صبح', sunrise:'طلوع', dhuhr:'ظهر', sunset:'غروب', maghrib:'مغرب', isha:'عشا', midnight:'نیمه‌شب' };
+  const PT_ORDER = ['fajr','sunrise','dhuhr','sunset','maghrib','isha','midnight'];
+  function prayerPrefs(){ let o = {}; try{ o = JSON.parse(lsGet('plannerPrayer')||'{}'); }catch(e){}
+    return { city: o.city || 'tehran', show: Array.isArray(o.show) ? o.show : ['fajr','sunrise','dhuhr','maghrib'] }; }
+  function setPrayerPrefs(p){ lsSet('plannerPrayer', JSON.stringify(p)); }
+  function prayerLineHTML(y,mo,da){
+    if(!feat('prayer')) return '';
+    const P = prayerPrefs(), c = PT_CITIES.find(x=>x[0]===P.city) || PT_CITIES[0];
+    const g = new Date(y, mo-1, da);
+    const t = prayerTimes(g, c[2], c[3], 3.5), show = PT_ORDER.filter(k=>P.show.includes(k)); if(!show.length) return '';
+    const hm = v=> fa(Math.floor(v/60))+':'+fa(String(v%60).padStart(2,'0'));
+    return '<div class="prayLine"><span class="pc">🕌 '+trText(c[1])+'</span>'+show.map(k=>'<span>'+trText(PT_SHORT[k])+' <b data-notr>'+hm(t[k])+'</b></span>').join('')+'</div>';
+  }
+  (function(){
+    const sel = document.getElementById('prayerCity'), pick = document.getElementById('prayerPick'), opts = document.getElementById('prayerOpts');
+    if(!sel) return;
+    sel.innerHTML = PT_CITIES.map(c=>'<option value="'+c[0]+'">'+c[1]+'</option>').join('');
+    const paint = ()=>{ const P = prayerPrefs(); sel.value = P.city; opts.style.display = feat('prayer') ? '' : 'none';
+      pick.innerHTML = PT_ORDER.map(k=>'<button type="button" class="schip'+(P.show.includes(k)?' on':'')+'" data-pt="'+k+'">'+PT_NAMES[k]+'</button>').join(''); };
+    sel.onchange = ()=>{ const P = prayerPrefs(); P.city = sel.value; setPrayerPrefs(P); refreshVisibleViews(); };
+    pick.addEventListener('click', e=>{ const b = e.target.closest('[data-pt]'); if(!b || !pick.contains(b)) return;
+      const P = prayerPrefs(), k = b.dataset.pt; P.show = P.show.includes(k) ? P.show.filter(x=>x!==k) : P.show.concat(k); setPrayerPrefs(P); paint(); refreshVisibleViews(); });
+    document.addEventListener('featchange', ()=>{ paint(); try{ refreshVisibleViews(); }catch(e){} }); paint();
+  })();
+
+  /* ---- busy-day warning: open timed minutes + 30 min for each open untimed task, against the user's useful hours ---- */
+  function busyCap(){ let o = {}; try{ o = JSON.parse(lsGet('plannerBusy')||'{}'); }catch(e){} const c = +o.cap; return c>=4 && c<=14 ? c : 8; }
+  function dayLoad(y,mo,da){
+    const tm = groupDayEntries(y,mo,da).filter(g=>!g.done).reduce((a,g)=>a+g.mins,0);
+    const un = getUntimedAll ? getUntimedAll(y,mo,da) : getUntimed(y,mo,da);
+    return tm + un.filter(it=>!it.done).length*30;
+  }
+  function hmText(min){ const h = Math.floor(min/60), m = min%60; return (h ? fa(h)+' ساعت' : '') + (h && m ? ' و ' : '') + (m ? fa(m)+' دقیقه' : ''); }
+  const PRIO_RANK = p=> ({1:0, 0:1, 2:2, 3:3})[+p||0] ?? 1;
+  function busyPlan(y,mo,da){
+    if(!feat('busyWarn')) return null;
+    const iso = isoDate(y,mo,da); if(iso < todayISOStr()) return null;
+    const load = dayLoad(y,mo,da), cap = busyCap()*60; if(load <= cap) return null;
+    const cands = groupDayEntries(y,mo,da).filter(g=>!g.done && !g.isRecurring).map(g=>({kind:'t', g, pr:PRIO_RANK(g.priority), text:g.text, ord:1, at:g.startMin}))
+      .concat(getUntimed(y,mo,da).filter(it=>!it.done).map(it=>({kind:'u', it, pr:PRIO_RANK(it.priority), text:it.text, ord:0, at:0})));
+    cands.sort((a,b)=> a.pr-b.pr || a.ord-b.ord || b.at-a.at);
+    let best = null;   // the lightest of the next 7 days (an official holiday counts one hour heavier)
+    for(let i=1;i<=7;i++){ const d = addDays(new Date(y, mo-1, da), i), J = [d.getFullYear(), d.getMonth()+1, d.getDate()];
+      const l = dayLoad(J[0],J[1],J[2]) + (holidaysOf(J[0],J[1],J[2]).length ? 60 : 0);
+      if(!best || l < best.l) best = { d, J, l }; }
+    return { load, cap, c: cands[0] || null, to: best };
+  }
+  function busyCardHTML(y,mo,da){
+    const P = busyPlan(y,mo,da); if(!P) return '';
+    const iso = isoDate(y,mo,da); if(lsGet('plannerBusySkip')===iso) return '';
+    const sug = P.c && P.to ? '<div>پیشنهاد: «'+esc(P.c.text)+'» را به '+qaDayText(P.to.d)+' ببر که خلوت‌تر است.</div>' : '';
+    return '<div class="busyCard"><div class="bcHead"><span>⚠ روز شلوغ</span><button type="button" class="wrX" data-busyskip="'+iso+'" aria-label="بستن">✕</button></div>'
+      + '<div>حدود '+hmText(P.load)+' کار برای این روز چیده‌ای؛ بیشتر از '+fa(busyCap())+' ساعتی که در تنظیمات گفته‌ای.</div>' + sug
+      + (sug ? '<div class="bcAct"><button type="button" class="schip on" data-busymove="1">انتقال این کار</button></div>' : '') + '</div>';
+  }
+  async function busyMove(){
+    const y = dayCur.getFullYear(), mo = dayCur.getMonth()+1, da = dayCur.getDate(), P = busyPlan(y,mo,da); if(!P || !P.c || !P.to) return;
+    const snap = snapshotData(), [ty,tmo,tda] = P.to.J, x = P.c;
+    if(x.kind==='t'){ const g = x.g, ref = 't|'+g.keys[0]; g.keys.forEach(k=> delete entries[k]);
+      const nk = rangeKeys(ty,tmo,tda,g.h,g.m,g.mins);
+      if(nk.length && !nk.some(k=>entries[k] && entries[k].text)){ nk.forEach(k=>{ entries[k] = timedEntry(g.text, false, g.priority, g.color, g.tag, g.rem); }); moveRef(ref, 't|'+nk[0]); }
+      else { const it = { id:genId(), text:g.text, done:false, priority:g.priority||0 }; if(g.tag) it.tag = g.tag;
+        (untimed[untimedKey(ty,tmo,tda)] = untimed[untimedKey(ty,tmo,tda)]||[]).push(it); moveRef(ref, 'u|'+it.id); }
+    } else { deleteUntimed(y,mo,da,x.it.id); (untimed[untimedKey(ty,tmo,tda)] = untimed[untimedKey(ty,tmo,tda)]||[]).push(Object.assign({}, x.it)); }
+    await saveAll(); refreshVisibleViews();
+    undoToast('↪ «'+x.text+'» به '+qaDayText(P.to.d)+' رفت', snap);
+  }
+  document.addEventListener('click', e=>{
+    if(e.target.closest('[data-busymove]')) busyMove();
+    const x = e.target.closest('[data-busyskip]'); if(x){ lsSet('plannerBusySkip', x.dataset.busyskip); x.closest('.busyCard').remove(); }
+  });
+  (function(){ const sel = document.getElementById('busyCap'), row = document.getElementById('busyCapRow'); if(!sel) return;
+    sel.innerHTML = Array.from({length:11},(_,i)=>i+4).map(h=>'<option value="'+h+'">'+fa(h)+' ساعت</option>').join('');
+    const paint = ()=>{ sel.value = String(busyCap()); row.style.display = feat('busyWarn') ? '' : 'none'; };
+    sel.onchange = ()=>{ lsSet('plannerBusy', JSON.stringify({cap:+sel.value})); refreshVisibleViews(); };
+    document.addEventListener('featchange', paint); paint(); })();
   function weekRevNudgeHTML(){
     if(!feat('weekReview')) return '';
     const n = new Date(), d = n.getDay(); if(!((d===5 && n.getHours()>=17) || d===6)) return '';
@@ -8313,6 +8475,8 @@
     const nm = { bazaar:'بازار', myket:'مایکت', play:'گوگل پلی' }[storeName()] || 'بازار';
     document.getElementById('rateStore').textContent = trText(nm);
     document.getElementById('rateGo').textContent = trText('امتیاز در '+nm);
+    document.getElementById('rateDone').textContent = trText('تا حالا '+fa(done)+' کار را با برنامه‌ریز انجام داده‌ای 🎉');
+    document.querySelectorAll('#rateStars [data-star]').forEach(b=>b.classList.remove('on'));
     r.asks = (r.asks||0)+1; r.at = Date.now(); lsSet('plannerRate', JSON.stringify(r));
     document.getElementById('rateOvl').classList.add('open');
   }
@@ -8321,6 +8485,12 @@
     const setR = st=>{ let r = {}; try{ r = JSON.parse(lsGet('plannerRate')||'{}'); }catch(e){} r.state = st; lsSet('plannerRate', JSON.stringify(r)); ovl.classList.remove('open'); };
     document.getElementById('rateGo').onclick = ()=>{ setR('done'); try{ window.PlannerNative.rateJson(); }catch(e){} };
     document.getElementById('rateLater').onclick = ()=> setR('later');
+    document.getElementById('rateLaterX').onclick = ()=> setR('later');
+    const stars = [...document.querySelectorAll('#rateStars [data-star]')];
+    const paintStars = n=> stars.forEach(b=>b.classList.toggle('on', +b.dataset.star<=n));
+    stars.forEach(b=>{ b.onmouseenter = ()=>paintStars(+b.dataset.star);
+      b.onclick = ()=>{ paintStars(+b.dataset.star); setTimeout(()=>document.getElementById('rateGo').click(), 380); }; });
+    document.getElementById('rateStars').onmouseleave = ()=>paintStars(0);
     document.getElementById('rateNever').onclick = ()=> setR('never');
     ovl.addEventListener('click', e=>{ if(e.target===ovl) setR('later'); });
   })();
