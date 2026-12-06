@@ -3,7 +3,7 @@
   "version": "3.1.2",
   "private": true,
   "scripts": {
-    "test": "npm run test:bridge && npm run test:behaviors",
+    "test": "npm run test:bridge && npm run test:behaviors && node tests/qp/test.js > /dev/null",
     "test:bridge": "node tests/test_capacitor_bridge.js",
     "test:behaviors": "node tests/test_app_behaviors.js"
   },
