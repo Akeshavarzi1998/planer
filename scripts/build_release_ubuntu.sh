@@ -10,7 +10,10 @@ java -jar "$root/tools/ecj-3.40.0.jar" -1.8 -proc:none -nowarn -classpath "$andr
 dalvik-exchange --dex --min-sdk-version=21 --output="$b/classes.dex" "$b/classes"
 aapt package -f --auto-add-overlay -M "$src/AndroidManifest.xml" -S "$src/res" -A "$src/assets" -I "$android_jar" \
   --min-sdk-version 21 --target-sdk-version 36 --version-code "$vcode" --version-name "$vname" -F "$b/unsigned.apk"
-( cd "$b" && zip -q unsigned.apk classes.dex )
+# which store this APK is for (rating prompt opens that store): STORE=bazaar|myket|play; a Myket key means Myket
+store="${STORE:-}"; if [ -z "$store" ]; then if [ "${KS_ALIAS:-}" = "myket" ]; then store=myket; else store=bazaar; fi; fi
+mkdir -p "$b/assets" && printf '%s' "$store" > "$b/assets/store.txt"
+( cd "$b" && zip -q unsigned.apk classes.dex && zip -q -0 unsigned.apk assets/store.txt ); echo "store: $store"
 zipalign -f -p 4 "$b/unsigned.apk" "$b/aligned.apk"
 # default = Bazaar key (never change it). Other stores: KS=<keystore> KS_ALIAS=<alias> KS_PASS=<password file>
 ks="${KS:-$root/.signing/persian-planner-release.jks}"; ks_alias="${KS_ALIAS:-androiddebugkey}"; ks_pass="${KS_PASS:-$root/.signing/password.txt}"

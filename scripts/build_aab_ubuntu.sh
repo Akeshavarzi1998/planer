@@ -10,6 +10,8 @@ test -f "$root/build/alt/classes.dex"
 aapt2 compile --dir "$src/res" -o "$b/res.zip"
 aapt2 link --proto-format -o "$b/linked.apk" -I "$android_jar" --manifest "$src/AndroidManifest.xml" -A "$src/assets" \
   --min-sdk-version 21 --target-sdk-version 36 --version-code "$vcode" --version-name "$vname" --auto-add-overlay "$b/res.zip"
+# the rating prompt opens Google Play in this build
+mkdir -p "$b/assets" && printf 'play' > "$b/assets/store.txt" && ( cd "$b" && zip -q -0 linked.apk assets/store.txt )
 python3 "$root/tools-dev/aab/make_base.py" "$b/linked.apk" "$root/build/alt/classes.dex" "$b/base.zip"
 java -jar "$bt" build-bundle --modules="$b/base.zip" --output="$b/unsigned.aab" --overwrite
 cp "$b/unsigned.aab" "$b/signed.aab"

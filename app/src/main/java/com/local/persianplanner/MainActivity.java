@@ -26,6 +26,8 @@ public final class MainActivity extends Activity {
     private LocalNotificationsBridge bridge;
     private String pendingPermissionCallback;
     private boolean awaitingExactAlarmSettings;
+    /** what a launcher shortcut asked for ("new", "today", "voice"); the page takes it once */
+    private volatile String pendingAction = "";
 
     @Override
     @SuppressWarnings("deprecation")
@@ -37,6 +39,7 @@ public final class MainActivity extends Activity {
         webView.setBackgroundColor(Color.WHITE);
         webView.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         setContentView(buildRoot());
+        pendingAction = actionOf(getIntent());
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -323,8 +326,166 @@ public final class MainActivity extends Activity {
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String a = actionOf(intent);
+        if (a.length() > 0 && webView != null) {
+            pendingAction = a;
+            webView.post(new Runnable() {
+                @Override
+                public void run() {
+                    webView.evaluateJavascript("window.__plannerTakeAction && window.__plannerTakeAction();", null);
+                }
+            });
+        }
+    }
+
+    private static String actionOf(Intent intent) {
+        if (intent == null) {
+            return "";
+        }
+        String a = intent.getStringExtra("plannerAction");
+        return a == null ? "" : a;
+    }
+
+    public String takeAction() {
+        String a = pendingAction;
+        pendingAction = "";
+        return a == null ? "" : a;
+    }
+
+    /** Long-press shortcuts on the launcher icon (Android 7.1+). Empty labels = remove them. */
+    public void setShortcuts(org.json.JSONArray items) {
+        if (Build.VERSION.SDK_INT < 25) {
+            return;
+        }
+        try {
+            android.content.pm.ShortcutManager sm = getSystemService(android.content.pm.ShortcutManager.class);
+            if (sm == null) {
+                return;
+            }
+            java.util.ArrayList<android.content.pm.ShortcutInfo> list = new java.util.ArrayList<>();
+            for (int i = 0; items != null && i < items.length() && i < 4; i++) {
+                org.json.JSONObject o = items.getJSONObject(i);
+                String id = o.optString("id");
+                Intent it = new Intent(this, MainActivity.class);
+                it.setAction(Intent.ACTION_VIEW);
+                it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                it.putExtra("plannerAction", id);
+                int icon = Res.drawable(this, "sc_" + id);
+                android.content.pm.ShortcutInfo.Builder b = new android.content.pm.ShortcutInfo.Builder(this, id)
+                        .setShortLabel(o.optString("label", id))
+                        .setLongLabel(o.optString("label", id))
+                        .setIntent(it);
+                if (icon != 0) {
+                    b.setIcon(android.graphics.drawable.Icon.createWithResource(this, icon));
+                }
+                list.add(b.build());
+            }
+            sm.setDynamicShortcuts(list);
+        } catch (Exception ignored) {
+            // shortcuts are a convenience only
+        }
+    }
+
+    /** "bazaar", "myket" or "play": written into assets/store.txt by the build script. */
+    public String storeName() {
+        try {
+            java.io.InputStream in = getAssets().open("store.txt");
+            byte[] buf = new byte[32];
+            int n = in.read(buf);
+            in.close();
+            String s = n > 0 ? new String(buf, 0, n, "UTF-8").trim() : "";
+            return s.length() > 0 ? s : "bazaar";
+        } catch (Exception e) {
+            return "bazaar";
+        }
+    }
+
+    /** Opens the rating page of the store this APK was built for. */
+    public boolean openRating() {
+        String pkg = getPackageName();
+        String store = storeName();
+        Intent intent;
+        String web;
+        if ("myket".equals(store)) {
+            intent = new Intent(Intent.ACTION_VIEW, Uri.parse("myket://comment?id=" + pkg));
+            intent.setPackage("ir.mservices.market");
+            web = "https://myket.ir/app/" + pkg;
+        } else if ("play".equals(store)) {
+            intent = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg));
+            intent.setPackage("com.android.vending");
+            web = "https://play.google.com/store/apps/details?id=" + pkg;
+        } else {
+            intent = new Intent(Intent.ACTION_EDIT, Uri.parse("bazaar://details?id=" + pkg));
+            intent.setPackage("com.farsitel.bazaar");
+            web = "https://cafebazaar.ir/app/" + pkg;
+        }
+        try {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+            return true;
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(web)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return true;
+            } catch (Exception e2) {
+                return false;
+            }
+        }
+    }
+
+    private String speechCallback;
+
+    /**
+     * Voice input through the phone's own speech service (usually Google). That service
+     * records, so this app never asks for the microphone itself.
+     */
+    public String startSpeech(final String callbackId, final String lang, final String prompt) {
+        Intent intent = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, lang);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, prompt);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        speechCallback = callbackId;
+        try {
+            startActivityForResult(intent, SPEECH);
+            return "";
+        } catch (Exception e) {
+            speechCallback = null;
+            return "unavailable";
+        }
+    }
+
+    private void finishSpeech(boolean ok, String text, String err) {
+        if (speechCallback == null || webView == null) {
+            return;
+        }
+        final String script = "window.__PlannerSpeech && window.__PlannerSpeech(" + org.json.JSONObject.quote(speechCallback) + ","
+                + (ok ? "true" : "false") + "," + org.json.JSONObject.quote(text) + "," + org.json.JSONObject.quote(err) + ");";
+        speechCallback = null;
+        webView.post(new Runnable() {
+            @Override
+            public void run() {
+                webView.evaluateJavascript(script, null);
+            }
+        });
+    }
+
+    @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == SPEECH) {
+            java.util.ArrayList<String> res = data == null ? null
+                    : data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+            if (resultCode == RESULT_OK && res != null && !res.isEmpty()) {
+                finishSpeech(true, res.get(0), "");
+            } else {
+                finishSpeech(false, "", resultCode == RESULT_CANCELED ? "cancel" : "nomatch");
+            }
+            return;
+        }
         if (requestCode == PICK_BACKUP) {
             onBackupPicked(resultCode == RESULT_OK && data != null ? data.getData() : null);
             return;
@@ -377,6 +538,7 @@ public final class MainActivity extends Activity {
 
     private static final int PICK_BACKUP = 4712;
     private static final int FILE_CHOOSER = 4713;
+    private static final int SPEECH = 4714;
     private static final int MAX_BACKUP_BYTES = 40 * 1024 * 1024;
     private String pendingBackupCallback;
     private android.webkit.ValueCallback<Uri[]> fileCallback;

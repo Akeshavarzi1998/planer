@@ -245,6 +245,87 @@ public final class LocalNotificationsBridge {
         }
     }
 
+    /** Voice input; raw: {"callback","lang","prompt"}. Answer arrives in window.__PlannerSpeech. */
+    @JavascriptInterface
+    public String speechJson(String raw) {
+        try {
+            final JSONObject o = new JSONObject(raw);
+            final String[] err = { "" };
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            activity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    err[0] = activity.startSpeech(o.optString("callback"), o.optString("lang", "fa-IR"), o.optString("prompt"));
+                    done.countDown();
+                }
+            });
+            done.await(2, java.util.concurrent.TimeUnit.SECONDS);
+            JSONObject r = new JSONObject();
+            if (err[0] != null && err[0].length() > 0) {
+                r.put("error", err[0]);
+            }
+            return r.toString();
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    /** The launcher-shortcut action waiting for the page ("" when none). */
+    @JavascriptInterface
+    public String takeActionJson() {
+        try {
+            return new JSONObject().put("action", activity.takeAction()).toString();
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    /** raw: [{"id":"new","label":"..."}, ...]; [] removes them. */
+    @JavascriptInterface
+    public String shortcutsJson(String raw) {
+        try {
+            final org.json.JSONArray a = new org.json.JSONArray(raw);
+            activity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    activity.setShortcuts(a);
+                }
+            });
+            return "{}";
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    /** Which store this APK was built for. */
+    @JavascriptInterface
+    public String storeJson() {
+        try {
+            return new JSONObject().put("store", activity.storeName()).toString();
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    @JavascriptInterface
+    public String rateJson() {
+        try {
+            final boolean[] ok = { false };
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            activity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    ok[0] = activity.openRating();
+                    done.countDown();
+                }
+            });
+            done.await(2, java.util.concurrent.TimeUnit.SECONDS);
+            return new JSONObject().put("ok", ok[0]).toString();
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
     /** Opens the phone's file picker for a backup file; see MainActivity.pickBackup. raw: {"callback":"id"} */
     @JavascriptInterface
     public String pickBackupJson(String raw) {

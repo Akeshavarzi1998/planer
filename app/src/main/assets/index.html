@@ -458,6 +458,17 @@
               border-radius:12px;padding:11px 12px;}
   .qadd input:focus{outline:none;border-color:var(--teal);}
   .qadd button{flex:0 0 auto;font-family:inherit;font-size:13px;font-weight:800;color:#fff;background:var(--teal);border:none;border-radius:12px;padding:0 16px;cursor:pointer;}
+  .qaLive{display:flex;flex-wrap:wrap;gap:4px;margin:-2px 0 6px;}
+  .qaLive:empty,.qaTagRow:empty{display:none;}
+  .qaChip{font-size:11.5px;color:var(--ink);background:var(--olive-soft);border-radius:8px;padding:3px 8px;line-height:1.6;}
+  .qaChip.t{background:transparent;border:1px dashed var(--line-strong);color:var(--muted);}
+  .qaTagRow{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:none;}
+  .qaTag{flex:none;font-family:inherit;font-size:12px;color:var(--muted);background:transparent;border:1px solid var(--line-strong);border-radius:14px;padding:4px 10px;cursor:pointer;}
+  .qaTag.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .qaTag.sug{border-color:var(--teal);color:var(--teal);}
+  .qadd .qaMic{background:transparent;color:var(--teal);border:1.5px solid var(--line-strong);padding:0 10px;font-size:16px;}
+  .qadd .qaMic.on{background:var(--teal);color:#fff;border-color:var(--teal);}
+  body.dark .qaChip{background:#2A302B;color:#E6EAE4;}
   .qHelp{font-size:12px;color:var(--muted);line-height:2;background:var(--olive-soft);border-radius:12px;padding:10px 12px;margin:4px 0 10px;}
   .qHelp b{color:var(--ink);}
   .cdRow{display:flex;gap:6px;overflow-x:auto;margin:2px 0 8px;padding-bottom:2px;}
@@ -1170,17 +1181,17 @@
   body.dark #grid th.rail{background:#1E2624 !important;color:#E6EAE5;}
   body.dark #grid td.cell{border-color:rgba(255,255,255,.09);}
   /* settings: compact switch rows (notification / tiles / widgets) */
-  #accSystem .toggle[data-k], #accCal .toggle[data-k]{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0;padding:11px 4px;
+  #accSystem .toggle[data-k], #accCal .toggle[data-k], .toggle[data-f]{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0;padding:11px 4px;
     background:none !important;border:0 !important;border-bottom:1px solid var(--line) !important;border-radius:0 !important;box-shadow:none !important;
     color:var(--text,#20302A) !important;font-weight:500;font-size:13.5px;text-align:right;}
-  #accSystem .toggle[data-k]::after, #accCal .toggle[data-k]::after{content:"";flex:none;width:36px;height:20px;border-radius:10px;background:#D5D9D3;
+  #accSystem .toggle[data-k]::after, #accCal .toggle[data-k]::after, .toggle[data-f]::after{content:"";flex:none;width:36px;height:20px;border-radius:10px;background:#D5D9D3;
     box-shadow:inset 0 0 0 2px #D5D9D3;background-image:radial-gradient(circle at 10px 10px,#fff 7px,transparent 7.5px);transition:none;}
-  #accSystem .toggle[data-k].on::after, #accCal .toggle[data-k].on::after{background-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal);background-image:radial-gradient(circle at 26px 10px,#fff 7px,transparent 7.5px);}
+  #accSystem .toggle[data-k].on::after, #accCal .toggle[data-k].on::after, .toggle[data-f].on::after{background-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal);background-image:radial-gradient(circle at 26px 10px,#fff 7px,transparent 7.5px);}
   #accSystem #sysOngoingOpts .toggle{padding-right:14px;font-size:13px;}
   #accSystem .sysAddTile{background:none;border:0;box-shadow:none;color:var(--teal);font-size:12.5px;padding:6px 4px;margin:0;text-align:right;width:auto;}
   #accSystem .setNote{margin:6px 0 4px;}
-  body.dark #accSystem .toggle[data-k], body.dark #accCal .toggle[data-k]{color:#E6EAE4 !important;}
-  body.dark #accSystem .toggle[data-k]::after, body.dark #accCal .toggle[data-k]::after{background-color:#4A524C;box-shadow:inset 0 0 0 2px #4A524C;}
+  body.dark #accSystem .toggle[data-k], body.dark #accCal .toggle[data-k], body.dark .toggle[data-f]{color:#E6EAE4 !important;}
+  body.dark #accSystem .toggle[data-k]::after, body.dark #accCal .toggle[data-k]::after, body.dark .toggle[data-f]::after{background-color:#4A524C;box-shadow:inset 0 0 0 2px #4A524C;}
   /* ---- illustrated guide ---- */
   .guide [hidden]{display:none !important;}
   #gView:not([hidden]), .guide .gCh:not([hidden]){display:block !important;width:100%;}
@@ -1646,6 +1657,25 @@
       </div>
     </div>
 
+    <div class="acc" id="accFeatures">
+      <button class="accHead" type="button"><span><b>⚡ ثبت سریع و امکانات</b><small>بررسی قبل از افزودن، گفتار، برچسب با یک لمس و امکانات تازه</small></span><span class="accCaret">˅</span></button>
+      <div class="accBody">
+        <div class="fieldLabel">ثبت سریع</div>
+        <button class="toggle" type="button" data-f="qaReview" data-t="بررسی قبل از افزودن">بررسی قبل از افزودن</button>
+        <div class="setNote">اول کارتی با عنوان، روز، ساعت، مدت و تکرار نشان می‌دهد تا اگر چیزی درست فهمیده نشده اصلاحش کنی؛ بعد از «افزودن» ثبت می‌شود.</div>
+        <button class="toggle" type="button" data-f="qaChips" data-t="نمایش آنچه برنامه از جمله فهمید">نمایش آنچه برنامه از جمله فهمید</button>
+        <button class="toggle" type="button" data-f="tagChips" data-t="برچسب با یک لمس زیر کادر ثبت سریع">برچسب با یک لمس زیر کادر ثبت سریع</button>
+        <button class="toggle" type="button" data-f="tagSuggest" data-t="پیشنهاد برچسب و آیکن از روی عنوان">پیشنهاد برچسب و آیکن از روی عنوان</button>
+        <button class="toggle" type="button" data-f="voice" data-t="دکمهٔ میکروفون برای گفتن کار">دکمهٔ میکروفون برای گفتن کار</button>
+        <div class="setNote">گفتار با سرویس تشخیص گفتار خود گوشی کار می‌کند (معمولاً گفتار گوگل). خود برنامه اجازهٔ میکروفون نمی‌خواهد.</div>
+        <div class="fieldLabel">آیکون و فروشگاه</div>
+        <button class="toggle" type="button" data-f="shortcuts" data-t="میان‌بُرها با نگه‌داشتن آیکون برنامه">میان‌بُرها با نگه‌داشتن آیکون برنامه</button>
+        <div class="setNote">انگشتت را روی آیکون برنامه نگه دار: «کار جدید»، «کارهای امروز» و «گفتن کار با صدا».</div>
+        <button class="toggle" type="button" data-f="rate" data-t="درخواست امتیاز (حداکثر دو بار)">درخواست امتیاز (حداکثر دو بار)</button>
+        <div id="featMore"></div>
+      </div>
+    </div>
+
     <div class="acc" id="accCal">
       <button class="accHead" type="button"><span><b>📅 تقویم و مناسبت‌ها</b><small>مناسبت‌های ایرانی، مذهبی و جهانی، تاریخ میلادی و قمری</small></span><span class="accCaret">˅</span></button>
       <div class="accBody">
@@ -1798,6 +1828,36 @@
     </div>
     <div id="quickRecent"></div>
     <div class="row"><button class="btn ghost" id="quickClose" type="button">بستن</button></div>
+  </div>
+</div>
+
+<div class="ovl" id="qaRevOvl">
+  <div class="sheet">
+    <h2>بررسی قبل از افزودن</h2>
+    <div class="when">اگر چیزی درست فهمیده نشده، همین‌جا اصلاحش کن</div>
+    <div class="fieldLabel">عنوان</div>
+    <input id="qaRevText" class="recField" type="text" autocomplete="off">
+    <div class="fieldLabel">روز</div>
+    <button class="dateField" id="qaRevDate" type="button"><span id="qaRevDateText"></span><span class="dfico">📅</span></button>
+    <div class="fieldLabel">زمان</div>
+    <div class="suggest" id="qaRevMode"><button type="button" class="schip" data-qm="t">کار با زمان مشخص</button><button type="button" class="schip" data-qm="u">کار بدون زمان مشخص</button></div>
+    <div class="timeRow" id="qaRevTimeRow"><span class="recInline">ساعت</span><select id="qaRevH"></select><span class="recInline">:</span><select id="qaRevM"></select><span class="recInline">مدت</span><select id="qaRevDur"></select></div>
+    <div class="fieldLabel">تکرار</div>
+    <div class="suggest" id="qaRevRec"></div>
+    <div class="fieldLabel">برچسب</div>
+    <div class="suggest" id="qaRevTags"></div>
+    <div class="fieldLabel">اولویت</div>
+    <div class="suggest" id="qaRevPrio"></div>
+    <div class="row stickyActs"><button class="btn save" id="qaRevOk" type="button">افزودن</button><button class="btn ghost" id="qaRevCancel" type="button">انصراف</button></div>
+  </div>
+</div>
+
+<div class="ovl" id="rateOvl">
+  <div class="sheet">
+    <h2>از برنامه‌ریز راضی هستی؟</h2>
+    <div class="when">اگر به کارت آمده، با یک امتیاز در <span id="rateStore" data-notr>بازار</span> کمک کن دیگران هم پیدایش کنند. فقط یک لحظه طول می‌کشد.</div>
+    <div class="row"><button class="btn save" id="rateGo" type="button">امتیاز می‌دهم</button><button class="btn ghost" id="rateLater" type="button">بعداً</button></div>
+    <button class="btn ghost" id="rateNever" type="button" style="width:100%;margin-top:6px;font-size:12px">دیگر نپرس</button>
   </div>
 </div>
 
@@ -3475,6 +3535,11 @@
   // since v1.2 every timed slot is 5 minutes long (was 15). Data saved by older versions has
   // no slotStep marker and is expanded once: each old 15-minute key becomes three 5-minute keys.
   const STEP = 5;
+  // every new feature can be switched off in Settings › «⚡ ثبت سریع و امکانات»
+  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1 };
+  function feat(k){ try{ const o = JSON.parse(lsGet('plannerFeatures')||'{}'); if(k in o) return !!o[k]; }catch(e){} return !!FEAT_DEF[k]; }
+  function setFeat(k, v){ let o = {}; try{ o = JSON.parse(lsGet('plannerFeatures')||'{}'); }catch(e){} o[k] = v ? 1 : 0; lsSet('plannerFeatures', JSON.stringify(o));
+    try{ document.dispatchEvent(new Event('featchange')); }catch(e){} }
   const MINUTES = []; for(let m=0; m<60; m+=STEP) MINUTES.push(m);
   function expandLegacyEntries(src){
     const out = {};
@@ -5218,7 +5283,7 @@
   backupOvl.addEventListener('click', e=>{ if(e.target===backupOvl) backupOvl.classList.remove('open'); });
   /* backup file: all data + app settings (never the lock code); format 2, older files still load */
   const BK_SETTINGS = ['plannerPrefs','plannerNotify','plannerCalPrefs','plannerDayLayout','plannerTags','plannerGame','plannerBestStreak',
-    'plannerBadgesSeen','plannerCheers','plannerReport','plannerRepRange','plannerAutoBackup','plannerBackupRemind','plannerWidgetShowLocked','plannerFirstUseAt','plannerAudit'];
+    'plannerBadgesSeen','plannerCheers','plannerReport','plannerRepRange','plannerAutoBackup','plannerBackupRemind','plannerWidgetShowLocked','plannerFirstUseAt','plannerAudit','plannerFeatures'];
   function backupObject(){
     const settings = {}; BK_SETTINGS.forEach(k=>{ const v = lsGet(k); if(v!=null) settings[k] = v; });
     let sys = null; try{ const n = window.PlannerNative; if(n && typeof n.sysConfigJson==='function'){ sys = JSON.parse(n.sysConfigJson('')||'{}');
@@ -5667,9 +5732,10 @@
   function updTagUI(){
     const box = document.getElementById('tagBox');
     box.innerHTML = '<button type="button" class="schip'+(curTag?'':' on')+'" data-tag="">بدون برچسب</button>'
-      + getTags().map(t=>'<button type="button" class="schip'+(t===curTag?' on':'')+'" data-tag="'+esc(t)+'">#'+ut(t)+'</button>').join('')
+      + (sg=>getTags().map(t=>'<button type="button" class="schip'+(t===curTag?' on':'')+'" data-tag="'+esc(t)+'">#'+ut(t)+(t===sg?' <small>پیشنهاد</small>':'')+'</button>').join(''))(curTag ? '' : suggestTag(mInput.value))
       + '<button type="button" class="schip" data-tagnew="1">+ برچسب جدید</button>';
   }
+  mInput.addEventListener('input', ()=>{ if(!curTag) updTagUI(); });
   document.getElementById('tagBox').addEventListener('click', e=>{
     const n = e.target.closest('[data-tagnew]');
     if(n){
@@ -6435,10 +6501,11 @@
     const d = e.target.closest('[data-hdel]'); if(!d) return;
     askConfirm('این عادت و سابقه‌اش حذف بشه؟', async ()=>{ habits = habits.filter(h=>h.id!==d.dataset.hdel); delete habitLog[d.dataset.hdel]; await saveAll(); renderHabits(); });
   });
+  document.getElementById('habitName').addEventListener('input', e=>{ document.getElementById('habitEmoji').placeholder = feat('tagSuggest') ? suggestEmoji(e.target.value) : '🌿'; });
   document.getElementById('habitAdd').onclick = async ()=>{
     const n = document.getElementById('habitName'), em = document.getElementById('habitEmoji');
     const v = n.value.trim(); if(!v) return;
-    habits.push({ id:genId(), name:v, emoji:(em.value||'🌿').trim().slice(0,4), target:7, startISO:todayISOStr() }); n.value=''; em.value='';
+    habits.push({ id:genId(), name:v, emoji:(em.value.trim() || (feat('tagSuggest') ? suggestEmoji(v) : '🌿')).slice(0,4), target:7, startISO:todayISOStr() }); n.value=''; em.value=''; em.placeholder='🌿';
     await saveAll(); renderHabits();
   };
 
@@ -6462,46 +6529,221 @@
     for(const [n,i] of names){ const re = new RegExp('(^|\\s)'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=\\s|$)','i'); if(re.test(t)){ t = t.replace(re, '$1'+FA_DF[i].replace(/‌/g,' ')); break; } }
     return t;
   }
+  /* ---- quick add parser: understands many ways people say a day and a time (typed or spoken) ----
+     «کار با علی هفته بعدی سه شنبه ساعت 15.5»، «پس‌فردا سه و نیم بعدازظهر»، «یه ساعت دیگه زنگ به مامان»،
+     «از ۳ تا ۵ کلاس»، «هر دوشنبه باشگاه»، «آخر هفته خرید»، «۱۵ دی تحویل پروژه» */
+  const QP_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  const QP_NUM = {'یک':1,'یه':1,'دو':2,'سه':3,'چهار':4,'چار':4,'پنج':5,'شش':6,'شیش':6,'هفت':7,'هشت':8,'نه':9,'ده':10,
+    'یازده':11,'دوازده':12,'سیزده':13,'چهارده':14,'پانزده':15,'پونزده':15,'شانزده':16,'شونزده':16,'هفده':17,'هیفده':17,
+    'هجده':18,'هیجده':18,'نوزده':19,'بیست':20,'سی':30,'چهل':40,'چهل و پنج':45,'پنجاه':50};
+  const QP_PM = 'عصر|شب|بعد ?از ?ظهر|بعدازظهر|ب\\.? ?ظ|غروب|عصری|شبی';
+  const QP_AM = 'صبح زود|صبح|صبحی|بامداد|ق\\.? ?ظ';
+  const QP_T = '(\\d{1,2})(?:[:.](\\d{1,2}))?(?: و (نیم|ربع))?';
+  function qpNorm(s){
+    return ' '+normDigits(s).replace(/‌/g,' ').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/ۀ/g,'ه').replace(/ـ/g,'')
+      .replace(/٫/g,'.').replace(/[،,؛]/g,' ، ').replace(/\s+/g,' ').trim()+' ';
+  }
   function quickParse(raw, base){
-    let t = ' '+qpForeign(normDigits(raw)).replace(/‌/g,' ').trim()+' ';
-    const out = { date:new Date(base.getFullYear(), base.getMonth(), base.getDate()), h:null, m:0, mins:15, tag:'', priority:0, dayWord:'' };
-    const cut = re=>{ const mm = t.match(re); if(mm){ t = t.replace(re,' '); } return mm; };
+    const now = base || new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let t = qpNorm(qpForeign(String(raw||'')));
+    const out = { date:today, h:null, m:0, mins:15, tag:'', priority:0, dayWord:'', recur:null, parts:[] };
+    const cut = re=>{ const mm = t.match(re); if(mm) t = t.slice(0, mm.index)+' '+t.slice(mm.index+mm[0].length); t = t.replace(/\s+/g,' '); if(t[0]!==' ') t=' '+t; return mm; };
     let mm;
-    if((mm = cut(/\s#([^\s#]+)/))) out.tag = mm[1];
-    if((mm = cut(/\s!+/))) out.priority = 3;
-    if((mm = cut(/\sپس\s?فردا\s/))){ out.date = addDays(out.date,2); out.dayWord=LANG==='fa'?'پس‌فردا':trText('پس‌فردا'); }
-    else if((mm = cut(/\sفردا\s/))){ out.date = addDays(out.date,1); out.dayWord='فردا'; }
-    else if((mm = cut(/\sامروز\s/))){ out.dayWord='امروز'; }
-    else {
-      const names = FA_DF.map((n,i)=>[n.replace(/‌/g,' '),i]).sort((a,b)=>b[0].length-a[0].length);
-      for(const [n,i] of names){
-        const re = new RegExp('\\s'+n.replace(/\s/g,'\\s?')+'\\s');
-        if(re.test(t)){ t = t.replace(re,' '); let d = out.date; for(let k=0;k<7;k++){ if((d.getDay()+1)%7===i) break; d = addDays(d,1); }
-          out.date = d; out.dayWord = DAYS_FULL[i]; break; }
-      }
+    // tags and priority
+    while((mm = cut(/ #([^\s#]+)/))){ if(!out.tag) out.tag = mm[1]; }
+    if((mm = cut(/ !+(?= )/)) || (mm = cut(/ (فوری|خیلی مهم|خیلی خیلی مهم)(?= )/))) out.priority = 3;
+    else if((mm = cut(/ (مهم)(?= )/))) out.priority = 2;
+    // reminder phrases at the start: «یادم بنداز که …»
+    t = t.replace(/^ (یادم بنداز|یادم بیار|یادم باشه|یادت باشه|بهم یادآوری کن|یادآوری کن|یادآوری|یادآور شو)( که)?(?= )/, ' ');
+    // weekdays become WD0..WD6 (Sat..Fri) before number words, so «سه شنبه» never turns into «3 شنبه»
+    [[1,'یک ?شنبه'],[2,'دو ?شنبه'],[3,'سه ?شنبه'],[4,'چهار ?شنبه|چار ?شنبه'],[5,'پنج ?شنبه'],[0,'شنبه'],[6,'جمعه|جومه']].forEach(([i,re])=>{
+      t = t.replace(new RegExp(' (?:'+re+')( ?ها)?(?= )','g'), (m0,pl)=>' WD'+i+(pl?' ها':'')); });
+    // number words → digits, only where a time, a length or a count is meant
+    const nw = Object.keys(QP_NUM).sort((a,b)=>b.length-a.length).join('|');
+    t = t.replace(new RegExp(' (بیست|سی|چهل|پنجاه) و (یک|یه|دو|سه|چهار|پنج|شش|هفت|هشت|نه)(?= )','g'), (m0,a,b)=>' '+(QP_NUM[a]+QP_NUM[b]));
+    const after = 'و (?:نیم|ربع)|ساعت|دقیقه|ربع|عصر|صبح|ظهر|بعد ?از ?ظهر|بعدازظهر|شب|(?:روز|هفته|ماه) (?:دیگه|دیگر|بعد)|ب\\.? ?ظ|ق\\.? ?ظ|'+QP_MONTHS.join('|');
+    t = t.replace(new RegExp(' ('+nw+')(?= (?:'+after+') )','g'), (m0,w)=>' '+QP_NUM[w]);
+    t = t.replace(new RegExp(' ('+nw+'|\\d{1,2}) (تا|الی) ('+nw+')(?= )','g'), (m0,a,p,b)=>' '+(QP_NUM[a]||a)+' '+p+' '+QP_NUM[b]);
+    t = t.replace(new RegExp(' ('+nw+') (تا|الی) (?=\\d)','g'), (m0,a,p)=>' '+QP_NUM[a]+' '+p+' ');
+    t = t.replace(new RegExp(' (ساعت|تا|الی|از|به) ('+nw+')(?= )','g'), (m0,p,w)=>' '+p+' '+QP_NUM[w]);
+    // recurrence
+    if((mm = cut(/ (هر روز کاری|روزهای کاری|هر روز|روزانه|همه روزه)(?= )/))){
+      out.recur = /کاری/.test(mm[1]) ? { freq:'weekly', dows:[0,1,2,3,4] } : { freq:'daily' };
+    } else if((mm = cut(/ هر ((?:WD\d)(?: (?:و|،) WD\d)*)(?= )/))){
+      out.recur = { freq:'weekly', dows:mm[1].match(/WD\d/g).map(x=>+x[2]) };
+    } else if((mm = cut(/ ((?:WD\d ها)(?: (?:و|،) WD\d ها)*)(?= )/))){
+      out.recur = { freq:'weekly', dows:mm[1].match(/WD\d/g).map(x=>+x[2]) };
+    } else if((mm = cut(/ هر (\d{1,2}) روز( یک ?بار| یه ?بار)?(?= )/))){
+      out.recur = +mm[1]>=2 ? { freq:'interval', every:+mm[1] } : { freq:'daily' };
+    } else if((mm = cut(/ (هر هفته|هفته ای یک ?بار|هفته ای یه ?بار)(?= )/))){
+      out.recur = { freq:'weekly', dows:null };
     }
-    if((mm = cut(/\s(\d{1,3})\s*دقیقه(ای)?\s/))) out.mins = Math.max(5, Math.min(600, +mm[1]));
-    else if((mm = cut(/\s(\d{1,2}(?:[.٫\/]\d)?)\s*ساعت(ه)?(?!\s*\d)\s/))) out.mins = Math.max(5, Math.min(16*60, Math.round(parseFloat(mm[1].replace(/[٫\/]/,'.'))*60)));
-    else if((mm = cut(/\sنیم\s*ساعت(ه)?\s/))) out.mins = 30;
-    if((mm = cut(/\s(?:ساعت\s*)?(\d{1,2})[:٫.](\d{2})\s/)) || (mm = cut(/\sساعت\s*(\d{1,2})\s/))){
-      out.h = +mm[1]; out.m = mm[2]!=null ? +mm[2] : 0;
-      if(out.h<12 && /\s(عصر|شب|بعد\s?از\s?ظهر|بعدازظهر|ب\.ظ)\s/.test(t)){ cut(/\s(عصر|شب|بعد\s?از\s?ظهر|بعدازظهر|ب\.ظ)\s/); out.h += 12; }
-      else if(out.h<12) cut(/\s(صبح|ق\.ظ)\s/);
-      if(out.h>23 || out.m>59){ out.h = null; }
-      out.m = Math.round(out.m/STEP)*STEP; if(out.m>=60){ out.m = 55; }
+    // the day
+    let off = null, wd = null, weekOff = null, weekend = false, fixed = null, night = false;
+    const sow = addDays(today, -((today.getDay()+1)%7)); // Saturday of this week
+    if((mm = cut(/ (پس ?فردا|پسین ?فردا)(?= )/))) off = 2;
+    else if((mm = cut(/ فردا(?= )/))) off = 1;
+    else if((mm = cut(/ (امروز|همین امروز)(?= )/))) off = 0;
+    else if((mm = cut(/ امشب(?= )/))){ off = 0; night = true; }
+    if(off==null && (mm = cut(/ (\d{1,3}) روز (?:دیگه|دیگر|بعد)(?= )/))) off = +mm[1];
+    if((mm = cut(/ آخر ?(?:این )?هفته(?: (بعد|بعدی|دیگه|آینده))?(?= )/))){ weekend = true; if(mm[1]) weekOff = 1; }
+    if(weekOff==null && ((mm = cut(/ (?:(\d{1,2}) )?هفته ی? ?(بعد|بعدی|دیگه|دیگر|آینده|آتی)(?= )/)))) weekOff = mm[1] ? +mm[1] : 1;
+    else if((mm = cut(/ (?:این|همین) هفته(?= )/))) weekOff = 0;
+    if((mm = cut(/ (?:(\d{1,2}) )?ماه (بعد|بعدی|دیگه|دیگر|آینده)(?= )/))){
+      const n = mm[1] ? +mm[1] : 1, [jy,jm,jd] = toJalaali(today.getFullYear(), today.getMonth()+1, today.getDate());
+      let y2 = jy, m2 = jm+n; while(m2>12){ m2-=12; y2++; }
+      const g = toGregorian(y2, m2, Math.min(jd, jalMonthLength(y2,m2))); fixed = new Date(g[0], g[1]-1, g[2]);
     }
-    out.text = t.replace(/\s+/g,' ').trim();
-    // the half-space (ZWNJ) was turned into a space only for matching; put it back inside the title ("ثبت‌نام", not "ثبت نام")
-    const orig = qpForeign(normDigits(raw));
-    if(orig.indexOf('\u200c')>=0) out.text = out.text.replace(/(\S+) (?=(\S+))/g, (m,a,b)=> orig.indexOf(a+'\u200c'+b)>=0 ? a+'\u200c' : m);
+    if((mm = cut(new RegExp(' (\\d{1,2}) ?(?:ام|م|ُم)? ('+QP_MONTHS.join('|')+')(?: ماه)?(?: (1[34]\\d\\d))?(?= )')))){
+      const [jy] = toJalaali(today.getFullYear(), today.getMonth()+1, today.getDate());
+      const jm = QP_MONTHS.indexOf(mm[2])+1, jd = +mm[1]; let y2 = mm[3] ? +mm[3] : jy;
+      if(jd>=1 && jd<=31){ let g = toGregorian(y2, jm, Math.min(jd, jalMonthLength(y2,jm))), d = new Date(g[0], g[1]-1, g[2]);
+        if(!mm[3] && d < today){ y2++; g = toGregorian(y2, jm, Math.min(jd, jalMonthLength(y2,jm))); d = new Date(g[0], g[1]-1, g[2]); }
+        fixed = d; }
+    } else if((mm = cut(/ (?:(1[34]\d\d)\/)?(\d{1,2})\/(\d{1,2})(?= )/))){
+      const [jy] = toJalaali(today.getFullYear(), today.getMonth()+1, today.getDate());
+      const jm = +mm[2], jd = +mm[3]; let y2 = mm[1] ? +mm[1] : jy;
+      if(jm>=1 && jm<=12 && jd>=1 && jd<=31){ let g = toGregorian(y2, jm, Math.min(jd, jalMonthLength(y2,jm))), d = new Date(g[0], g[1]-1, g[2]);
+        if(!mm[1] && d < today){ y2++; g = toGregorian(y2, jm, Math.min(jd, jalMonthLength(y2,jm))); d = new Date(g[0], g[1]-1, g[2]); }
+        fixed = d; }
+    }
+    if((mm = cut(/ WD(\d)(?= )/))) wd = +mm[1];
+    t = t.replace(/ WD(\d)/g, (m0,i)=>' '+FA_DF[+i]);           // a second weekday stays in the title
+    if(wd==null && weekend) wd = 5;                               // «آخر هفته» = Thursday
+    let date = today;
+    if(fixed) date = fixed;
+    else if(wd!=null){
+      if(weekOff!=null) date = addDays(sow, 7*weekOff + wd);
+      else { date = today; for(let k=0;k<7;k++){ if((date.getDay()+1)%7===wd) break; date = addDays(date,1); } }
+      if(off!=null && off>0 && weekOff==null) date = addDays(today, off);   // «فردا» beats a weekday that disagrees
+    } else if(weekOff!=null) date = weekOff===0 ? today : (off!=null ? addDays(today, off+7*weekOff) : addDays(sow, 7*weekOff));
+    else if(off!=null) date = addDays(today, off);
+    const dateSaid = !!(fixed || wd!=null || weekOff!=null || off!=null);
+    // the time
+    const pmRe = new RegExp('^(?:'+QP_PM+')$'), amRe = new RegExp('^(?:'+QP_AM+')$');
+    const tm = (h, mi, half, per)=>{
+      h = +h; let m = 0; per = per || per0;
+      if(mi!=null && mi!==''){ m = mi.length===1 ? Math.round(+('0.'+mi)*60) : +mi; }
+      if(half==='نیم') m += 30; else if(half==='ربع') m += 15;
+      if(per){ if(pmRe.test(per) && h<12) h += 12; else if(amRe.test(per) && h===12) h = 0;
+        else if(per==='ظهر' && h>=1 && h<=4) h += 12; }
+      else if(night && h<12) h += 12;
+      else if(h>=1 && h<=5) h += 12;      // «ساعت ۳» almost always means the afternoon
+      return (h>23 || m>59) ? null : h*60+m;
+    };
+    // «فردا شب ساعت ۹»، «عصر ۵»: the part of the day said before the hour
+    let per0 = '';
+    if((mm = cut(new RegExp(' ('+QP_PM+'|'+QP_AM+'|ظهر) (?=(?:سر )?(?:ساعت )?\\d)')))) per0 = mm[1];
+    const P = '(?: ('+QP_PM+'|'+QP_AM+'|ظهر))?';
+    let start = null, end = null, rel = false;
+    // «یه ساعت دیگه»، «۲۰ دقیقه بعد»، «نیم ساعت دیگه»
+    if((mm = cut(/ (\d{1,3}(?:\.\d+)?|نیم|یک ربع|1 ربع|ربع) ?(ساعت|دقیقه)? (?:دیگه|دیگر|بعد)(?= )/)) && (mm[2] || /ربع/.test(mm[1]))){
+      let mins = mm[1]==='نیم' ? 30 : /ربع/.test(mm[1]) ? 15 : parseFloat(mm[1])*(mm[2]==='ساعت' ? 60 : 1);
+      if(/ربع/.test(mm[1]) && mm[2]==='ساعت') mins = 15;
+      const at = now.getHours()*60 + now.getMinutes() + Math.round(mins);
+      start = Math.ceil(at/STEP)*STEP; rel = true;
+      if(start>=1440){ start -= 1440; date = addDays(today,1); } else if(!dateSaid) date = today;
+    }
+    // «از ۳ تا ۵»، «۱۵:۳۰ تا ۱۷»، «ساعت ۸ تا ۱۰ صبح»
+    if(start==null && (mm = cut(new RegExp(' (?:از )?(?:ساعت )?'+QP_T+P+' (?:تا|الی|-|–) (?:ساعت )?'+QP_T+P+'(?= )')))){
+      const per2 = mm[8], per1 = mm[4] || per2;
+      start = tm(mm[1], mm[2], mm[3], per1); end = tm(mm[5], mm[6], mm[7], per2 || per1);
+      if(start!=null && end!=null && end<=start && end+720>start && end<720) end += 720;
+    }
+    // «یه ربع به پنج»
+    if(start==null && (mm = cut(new RegExp(' (?:1 )?ربع به (?:ساعت )?(\\d{1,2})'+P+'(?= )')))){
+      const s = tm(mm[1], null, null, mm[2]); if(s!=null) start = (s-15+1440)%1440;
+    }
+    if(start==null && ((mm = cut(new RegExp(' (?:سر )?ساعت '+QP_T+P+'(?= )')))
+        || (mm = cut(new RegExp(' (\\d{1,2})(?:[:](\\d{2}))(?: و (نیم|ربع))?'+P+'(?= )')))
+        || (mm = cut(new RegExp(' (\\d{1,2})(?:[.](\\d{1,2}))?(?: و (نیم|ربع))?'+' ('+QP_PM+'|'+QP_AM+'|ظهر)(?= )')))
+        || (mm = cut(new RegExp(' (\\d{1,2})(?:[.](\\d{1,2}))? و (نیم|ربع)()(?= )'))))){
+      start = tm(mm[1], mm[2], mm[3], mm[4]);
+    }
+    if(start!=null && end==null && (mm = cut(new RegExp(' (?:تا|الی) (?:ساعت )?'+QP_T+P+'(?= )')))){
+      end = tm(mm[1], mm[2], mm[3], mm[4]);
+      if(end!=null && end<=start && end+720>start && end<720) end += 720;
+    }
+    // only a part of the day: «فردا عصر»، «صبح زود»، «امشب»
+    if(start==null){
+      if((mm = cut(/ (صبح زود|صبح|ظهر|عصر|بعد ?از ?ظهر|بعدازظهر|غروب)(?= )/))) start = {'صبح زود':420,'صبح':540,'ظهر':720,'عصر':1020,'غروب':1080}[mm[1]] || 900;
+      else if(dateSaid && (mm = cut(/ شب(?= )/))) start = 1200;
+      else if(night) start = 1200;
+    }
+    // how long
+    if((mm = cut(/ (?:به مدت |مدت )?(\d{1,3}) ?(?:دقیقه|دقیقه ای|دقه|min)(?= )/))) out.mins = +mm[1];
+    else if((mm = cut(/ (?:به مدت |مدت )?(\d{1,2}(?:\.\d+)?) ساعت(?:ه)?( و نیم| و ربع)?(?= )/))) out.mins = Math.round(parseFloat(mm[1])*60) + (mm[2] ? (/نیم/.test(mm[2])?30:15) : 0);
+    else if((mm = cut(/ (?:به مدت |مدت )?(نیم ?ساعت|نیم ساعته|ربع ساعت|یک ربع|1 ربع)(?= )/))) out.mins = /نیم/.test(mm[1]) ? 30 : 15;
+    if(start!=null && end!=null && end>start) out.mins = end-start;
+    out.mins = Math.max(5, Math.min(16*60, Math.round(out.mins/STEP)*STEP || STEP));
+    if(start!=null){ if(!rel) start = Math.round(start/STEP)*STEP; if(start>=1440) start = 1440-STEP; out.h = Math.floor(start/60); out.m = start%60; }
+    if(out.recur && out.recur.freq==='weekly' && !out.recur.dows) out.recur.dows = [ (date.getDay()+1)%7 ];
+    if(out.recur && out.recur.freq==='weekly' && wd!=null && out.recur.dows.indexOf(wd)<0) out.recur.dows.push(wd);
+    // the title: what is left, without dangling little words
+    let s = t.replace(/ ، /g,' ').replace(/\s+/g,' ').trim();
+    const edge = /^(در|برای|از|تا|و|به|ساعت|روز|که|سر|حدود|حوالی|ی|-|–|،)$/;
+    let w = s ? s.split(' ') : [];
+    while(w.length && edge.test(w[0])) w.shift();
+    while(w.length && edge.test(w[w.length-1])) w.pop();
+    s = w.join(' ');
+    // the half-space (ZWNJ) was turned into a space only for matching; put it back inside the title
+    const orig = normDigits(qpForeign(String(raw||'')));
+    if(orig.indexOf('‌')>=0) s = s.replace(/(\S+) (?=(\S+))/g, (m0,a,b)=> orig.indexOf(a+'‌'+b)>=0 ? a+'‌' : m0);
+    out.text = s; out.date = date;
+    const dd = Math.round((date - today)/86400000);
+    out.dayWord = dd===0 ? 'امروز' : dd===1 ? 'فردا' : dd===2 ? (LANG==='fa'?'پس‌فردا':trText('پس‌فردا')) : DAYS_FULL[(date.getDay()+1)%7];
+    out.dateSaid = dateSaid;
     return out;
   }
-  async function quickAdd(raw){
-    const q = quickParse(raw, new Date());
-    if(!q.text){ toast('اول متن کار رو بنویس'); return false; }
+  function qaDayText(d){ const [jy,jm,jd] = toJalaali(d.getFullYear(), d.getMonth()+1, d.getDate()); return fa(jd)+' '+JALALI_MONTHS[jm-1]; }
+  function qaHM(min){ return fa(pad2(Math.floor(min/60)%24))+':'+fa(pad2(min%60)); }
+  function qaRecLabel(r){
+    if(!r) return ''; if(r.freq==='daily') return 'هر روز'; if(r.freq==='interval') return 'هر '+fa(r.every)+' روز یک بار';
+    return 'هر '+r.dows.slice().sort((a,b)=>a-b).map(d=>DAYS_FULL[d]).join('، ');
+  }
+  // what the parser understood, as small chips under the box (so a wrong guess is seen before saving)
+  function qaChipsHTML(q, tag){
+    if(!q || !q.text && q.h==null && !q.dateSaid) return '';
+    const c = [];
+    if(q.recur) c.push('🔁 '+qaRecLabel(q.recur)+(q.recur.freq!=='daily' && q.dateSaid ? '' : ''));
+    if(!q.recur || q.dateSaid) c.push('📅 '+(q.dayWord||'امروز')+' '+qaDayText(q.date));
+    c.push(q.h!=null ? '⏰ '+qaHM(q.h*60+q.m)+' تا '+qaHM(q.h*60+q.m+q.mins) : '⏰ بدون زمان مشخص');
+    if(tag || q.tag) c.push('#'+(tag||q.tag));
+    if(q.priority>=3) c.push('❗ فوری'); else if(q.priority===2) c.push('مهم');
+    return c.map(x=>'<span class="qaChip">'+esc(x)+'</span>').join('') + (q.text ? '<span class="qaChip t">'+ut(q.text)+'</span>' : '');
+  }
+  // which tag a title most likely belongs to (one tap to accept)
+  const TAG_HINTS = [
+    [/جلسه|پروژه|مشتری|گزارش|ایمیل|اداره|شرکت|کارفرما|قرارداد|فاکتور|meeting|project|client|report|email/i, 0],
+    [/خرید|بانک|قبض|دکتر|دندان|دندون|آرایشگاه|تعمیر|اجاره|بیمه|shop|bank|bill|doctor/i, 1],
+    [/باشگاه|ورزش|پیاده|دویدن|شنا|یوگا|فوتبال|والیبال|کوه|تمرین|gym|run|walk|swim|yoga|sport/i, 2],
+    [/درس|امتحان|کلاس|مطالعه|کتاب|تکلیف|کنکور|دانشگاه|مدرسه|زبان|study|exam|class|book|homework/i, 3],
+    [/مامان|بابا|مادر|پدر|خانواده|بچه|همسر|خواهر|برادر|مادربزرگ|پدربزرگ|تولد|mom|dad|family|kids/i, 4] ];
+  function suggestTag(text){
+    if(!feat('tagSuggest') || !text) return '';
+    for(const [re,i] of TAG_HINTS){ if(re.test(text)){ const t = getTags(), d = DEFAULT_TAGS[i]; return t.indexOf(d)>=0 ? d : ''; } }
+    return '';
+  }
+  // one emoji for a habit or a title, so nobody has to type one
+  const EMOJI_HINTS = [[/آب|لیوان|water/i,'💧'],[/کتاب|مطالعه|read|book/i,'📖'],[/ورزش|باشگاه|gym|sport/i,'🏋️'],[/پیاده|walk|قدم/i,'🚶'],[/دویدن|run/i,'🏃'],
+    [/خواب|sleep/i,'😴'],[/مدیتیشن|مراقبه|meditat|ذهن/i,'🧘'],[/نماز|دعا|قرآن|pray/i,'🤲'],[/میوه|سبزی|fruit|veg/i,'🍎'],[/قرص|دارو|vitamin|pill|ویتامین/i,'💊'],
+    [/زبان|انگلیسی|english|language/i,'🗣️'],[/خرید|shop/i,'🛒'],[/درس|study|homework|تکلیف/i,'✏️'],[/موبایل|گوشی|phone|screen/i,'📵'],[/شکر|سپاس|grat/i,'🙏'],[/پول|پس‌انداز|پس انداز|saving|money/i,'💰'],[/نوشتن|journal|یادداشت/i,'📝']];
+  function suggestEmoji(text){ for(const [re,e] of EMOJI_HINTS){ if(re.test(text||'')) return e; } return '🌿'; }
+
+  async function qaCommit(q){
     const y = q.date.getFullYear(), mo = q.date.getMonth()+1, da = q.date.getDate();
-    const [jy,jm,jd] = toJalaali(y,mo,da);
-    const dayTxt = (q.dayWord||'امروز')+' '+fa(jd)+' '+JALALI_MONTHS[jm-1];
+    const dayTxt = (q.dayWord||'امروز')+' '+qaDayText(q.date);
+    const short = q.text.length>60 ? q.text.slice(0,58)+'…' : q.text;
+    if(q.recur){
+      const r = q.recur, rule = { id:genId(), text:q.text, freq:r.freq, dows: r.freq==='weekly' ? r.dows.slice() : [], dow: r.freq==='weekly' ? r.dows[0] : 0,
+        priority:q.priority, startISO: q.dateSaid ? isoDate(y,mo,da) : todayISOStr(), remN:2 };
+      if(r.freq==='interval') rule.every = r.every;
+      if(q.tag) rule.tag = q.tag;
+      if(q.h!=null){ rule.h = q.h; rule.m = q.m; if(q.mins!==15) rule.mins = q.mins; rule.remOff = REM_OFF_DEF.slice(0,2); } else rule.remT = REM_T_DEF.slice(0,2);
+      recurring.push(rule); await saveAll(); renderWeek(); refreshVisibleViews();
+      toast('🔁 '+qaRecLabel(r)+(q.h!=null ? ' ساعت '+qaHM(q.h*60+q.m) : '')+' — '+short, 2800); return true;
+    }
     if(q.h!=null){
       if(q.h < GRID_H0 || q.h >= GRID_END){ toast('ساعت برنامه‌ریزی از '+fa(GRID_H0)+' تا '+fa(GRID_END)+' است؛ از تنظیمات «ساعت‌های برنامه‌ریزی» عوضش کن', 3600); return false; }
       // a long block (e.g. a night shift) that passes midnight continues on the next day
@@ -6512,22 +6754,139 @@
       if(keys.some(k=>entries[k] && entries[k].text)){ toast('این ساعت کار دیگه‌ای ثبت شده؛ ساعت رو عوض کن', 3000); return false; }
       keys.forEach(k=>{ entries[k] = timedEntry(q.text, false, q.priority, '', q.tag); });
       await saveAll(); renderWeek(); refreshVisibleViews();
-      toast('✓ '+dayTxt+' ساعت '+fa(q.h)+':'+fa(pad2(q.m))+' — '+(q.text.length>60 ? q.text.slice(0,58)+'…' : q.text), 2600);
+      toast('✓ '+dayTxt+' ساعت '+fa(q.h)+':'+fa(pad2(q.m))+' — '+short, 2600);
     } else {
       const k = untimedKey(y,mo,da), it = { id:genId(), text:q.text, done:false, priority:q.priority }; if(q.tag) it.tag = q.tag;
       (untimed[k] = untimed[k]||[]).push(it);
       await saveAll(); renderWeek(); refreshVisibleViews();
-      toast('✓ '+dayTxt+' (بدون ساعت) — '+(q.text.length>60 ? q.text.slice(0,58)+'…' : q.text), 2600);
+      toast('✓ '+dayTxt+' (بدون ساعت) — '+short, 2600);
     }
     return true;
   }
-  document.getElementById('quickHelpBtn').onclick = ()=> document.getElementById('openQuickBtn').click();
+  const qaState = {};   // per input: the tag picked with one tap
+  async function quickAdd(raw, inputId){
+    const q = quickParse(raw, new Date());
+    if(!q.text){ toast('اول متن کار رو بنویس'); return false; }
+    const st = qaState[inputId] || {};
+    if(st.tag) q.tag = st.tag; else if(!q.tag) q.tag = '';
+    if(feat('qaReview')){ qaReviewOpen(q, inputId); return false; }
+    const ok = await qaCommit(q);
+    if(ok) qaState[inputId] = {};
+    return ok;
+  }
+
+  /* ---- «بررسی قبل از افزودن»: the parsed task in a small editable card ---- */
+  let qaRev = null;
+  const qaRevOvl = document.getElementById('qaRevOvl');
+  (function(){
+    const hs = document.getElementById('qaRevH'), ms = document.getElementById('qaRevM'), ds = document.getElementById('qaRevDur');
+    let o = ''; for(let h=0;h<24;h++) o += '<option value="'+h+'">'+fa(pad2(h))+'</option>'; hs.innerHTML = o;
+    o = ''; for(let m=0;m<60;m+=STEP) o += '<option value="'+m+'">'+fa(pad2(m))+'</option>'; ms.innerHTML = o;
+    ds.innerHTML = [5,10,15,20,30,45,60,90,120,150,180,240,300,360,480].map(m=>'<option value="'+m+'">'+(m<60 ? fa(m)+' دقیقه' : (m%60 ? fa(Math.floor(m/60))+' ساعت و '+fa(m%60)+' دقیقه' : fa(m/60)+' ساعت'))+'</option>').join('');
+  })();
+  function qaRevPaint(){
+    const q = qaRev.q;
+    document.getElementById('qaRevDateText').textContent = DAYS_FULL[(q.date.getDay()+1)%7]+' '+qaDayText(q.date);
+    document.querySelectorAll('#qaRevMode [data-qm]').forEach(b=>b.classList.toggle('on', (b.dataset.qm==='t')===(q.h!=null)));
+    document.getElementById('qaRevTimeRow').style.display = q.h!=null ? '' : 'none';
+    if(q.h!=null){ document.getElementById('qaRevH').value = q.h; document.getElementById('qaRevM').value = q.m;
+      const ds = document.getElementById('qaRevDur'); if(![...ds.options].some(x=>+x.value===q.mins)) ds.insertAdjacentHTML('beforeend','<option value="'+q.mins+'">'+fa(q.mins)+' دقیقه</option>'); ds.value = q.mins; }
+    const dow = (q.date.getDay()+1)%7, rk = !q.recur ? 'none' : q.recur.freq==='daily' ? 'daily' : q.recur.freq==='interval' ? 'interval'
+      : (q.recur.dows.length===5 && q.recur.dows.join()==='0,1,2,3,4') ? 'work' : 'weekly';
+    const recs = [['none','بدون تکرار'],['daily','هر روز'],['weekly','هر '+(rk==='weekly' ? q.recur.dows.map(d=>DAYS_FULL[d]).join('، ') : DAYS_FULL[dow])],['work','روزهای کاری (شنبه تا چهارشنبه)']];
+    if(rk==='interval') recs.push(['interval', qaRecLabel(q.recur)]);
+    document.getElementById('qaRevRec').innerHTML = recs.map(([k,l])=>'<button type="button" class="schip'+(k===rk?' on':'')+'" data-qr="'+k+'">'+esc(l)+'</button>').join('');
+    const sug = suggestTag(q.text), tags = getTags();
+    document.getElementById('qaRevTags').innerHTML = '<button type="button" class="schip'+(q.tag?'':' on')+'" data-qt="">بدون برچسب</button>'
+      + tags.map(t=>'<button type="button" class="schip'+(t===q.tag?' on':'')+'" data-qt="'+esc(t)+'">#'+ut(t)+(t===sug && t!==q.tag ? ' <small>پیشنهاد</small>' : '')+'</button>').join('');
+    const pr = document.getElementById('qaRevPrio');
+    pr.innerHTML = [[0,'معمولی'],[2,'مهم'],[3,'فوری']].map(([v,l])=>'<button type="button" class="schip'+((q.priority>=3?3:q.priority>=2?2:0)===v?' on':'')+'" data-qp="'+v+'">'+l+'</button>').join('');
+  }
+  function qaReviewOpen(q, inputId){
+    qaRev = { q, inputId };
+    document.getElementById('qaRevText').value = q.text;
+    qaRevPaint(); qaRevOvl.classList.add('open');
+  }
+  document.getElementById('qaRevText').addEventListener('input', e=>{ if(qaRev) qaRev.q.text = e.target.value; });
+  document.getElementById('qaRevDate').onclick = ()=>{ const d = qaRev.q.date;
+    openDatePicker(d.getFullYear(), d.getMonth()+1, d.getDate(), (y,mo,da)=>{ qaRev.q.date = new Date(y,mo-1,da); qaRev.q.dateSaid = true;
+      const dd = Math.round((qaRev.q.date - new Date(new Date().toDateString()))/86400000);
+      qaRev.q.dayWord = dd===0 ? 'امروز' : dd===1 ? 'فردا' : DAYS_FULL[(qaRev.q.date.getDay()+1)%7];
+      if(qaRev.q.recur && qaRev.q.recur.freq==='weekly' && qaRev.q.recur.dows.length===1) qaRev.q.recur.dows = [(qaRev.q.date.getDay()+1)%7];
+      qaRevPaint(); }); };
+  qaRevOvl.addEventListener('click', e=>{
+    if(e.target===qaRevOvl){ qaRevOvl.classList.remove('open'); return; }
+    const q = qaRev && qaRev.q; if(!q) return;
+    const m = e.target.closest('[data-qm]'); if(m){ if(m.dataset.qm==='t' && q.h==null){ const n = new Date(); q.h = Math.min(GRID_END-1, Math.max(GRID_H0, n.getHours()+1)); q.m = 0; } if(m.dataset.qm==='u') q.h = null; qaRevPaint(); return; }
+    const r = e.target.closest('[data-qr]'); if(r){ const k = r.dataset.qr, dow = (q.date.getDay()+1)%7;
+      q.recur = k==='none' ? null : k==='daily' ? { freq:'daily' } : k==='work' ? { freq:'weekly', dows:[0,1,2,3,4] } : k==='interval' ? q.recur : { freq:'weekly', dows: q.recur && q.recur.freq==='weekly' && q.recur.dows.length<5 ? q.recur.dows : [dow] };
+      qaRevPaint(); return; }
+    const t = e.target.closest('[data-qt]'); if(t){ q.tag = t.dataset.qt; qaRevPaint(); return; }
+    const p = e.target.closest('[data-qp]'); if(p){ q.priority = +p.dataset.qp; qaRevPaint(); return; }
+  });
+  ['qaRevH','qaRevM','qaRevDur'].forEach(id=> document.getElementById(id).addEventListener('change', ()=>{ if(!qaRev) return;
+    qaRev.q.h = +document.getElementById('qaRevH').value; qaRev.q.m = +document.getElementById('qaRevM').value; qaRev.q.mins = +document.getElementById('qaRevDur').value; }));
+  document.getElementById('qaRevCancel').onclick = ()=> qaRevOvl.classList.remove('open');
+  document.getElementById('qaRevOk').onclick = async ()=>{
+    const q = qaRev.q; q.text = document.getElementById('qaRevText').value.trim();
+    if(!q.text){ toast('اول متن کار رو بنویس'); return; }
+    if(await qaCommit(q)){ qaRevOvl.classList.remove('open'); const inp = document.getElementById(qaRev.inputId); if(inp){ inp.value=''; inp.dispatchEvent(new Event('input')); } qaState[qaRev.inputId] = {}; }
+  };
+
+  /* ---- voice: the phone's own speech service; our app never asks for the microphone ---- */
+  function speechAvailable(){ return !!(window.PlannerNative && window.PlannerNative.speechJson) || !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+  const speechCbs = {};
+  window.__PlannerSpeech = function(cb, ok, text, err){ const f = speechCbs[cb]; delete speechCbs[cb]; if(f) f(!!ok, text||'', err||''); };
+  function listen(done){
+    const lang = { fa:'fa-IR', en:'en-US', ru:'ru-RU', ar:'ar-SA' }[LANG] || 'fa-IR';
+    if(window.PlannerNative && window.PlannerNative.speechJson){
+      const cb = 's'+Date.now(); speechCbs[cb] = done;
+      let r = {}; try{ r = JSON.parse(window.PlannerNative.speechJson(JSON.stringify({ callback:cb, lang, prompt:trText('کار را بگو؛ مثلاً «فردا ساعت ده جلسه»') })) || '{}'); }catch(e){}
+      if(r.error){ delete speechCbs[cb]; done(false, '', r.error); }
+      return;
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR){ done(false,'','none'); return; }
+    try{ const s = new SR(); s.lang = lang; s.interimResults = false; s.maxAlternatives = 1;
+      s.onresult = e=>done(true, e.results[0][0].transcript, ''); s.onerror = e=>done(false,'',e.error||'error'); s.start(); }catch(e){ done(false,'','error'); }
+  }
+
+  /* ---- the two quick-add boxes: live chips, one-tap tags, microphone ---- */
   [['quickAddInput','quickAddBtn'],['quickAddInput2','quickAddBtn2']].forEach(([i,b])=>{
-    const inp = document.getElementById(i);
-    const go = async ()=>{ if(await quickAdd(inp.value)) inp.value=''; };
+    const inp = document.getElementById(i), wrap = inp.closest('.qadd');
+    wrap.insertAdjacentHTML('afterend','<div class="qaLive" data-for="'+i+'"></div><div class="qaTagRow" data-for="'+i+'"></div>');
+    const live = wrap.nextElementSibling, tagRow = live.nextElementSibling;
+    const mic = document.createElement('button'); mic.type = 'button'; mic.className = 'qaMic'; mic.setAttribute('aria-label', trText('گفتن کار با صدا')); mic.textContent = '🎤';
+    wrap.insertBefore(mic, document.getElementById(b));
+    const paint = ()=>{
+      mic.style.display = feat('voice') && speechAvailable() ? '' : 'none';
+      const v = inp.value.trim(), st = qaState[i] || {};
+      const q = v ? quickParse(v, new Date()) : null;
+      live.innerHTML = q && feat('qaChips') ? qaChipsHTML(q, st.tag) : '';
+      if(v && feat('tagChips')){
+        const sug = q ? suggestTag(q.text) : '', cur = st.tag || (q && q.tag) || '';
+        tagRow.innerHTML = getTags().slice(0,8).map(t=>'<button type="button" class="qaTag'+(t===cur?' on':'')+(t===sug && t!==cur?' sug':'')+'" data-qatag="'+esc(t)+'">#'+ut(t)+'</button>').join('');
+      } else tagRow.innerHTML = '';
+    };
+    inp.addEventListener('input', paint); document.addEventListener('featchange', paint); paint();
+    tagRow.addEventListener('click', e=>{ const t = e.target.closest('[data-qatag]'); if(!t) return;
+      const st = qaState[i] = qaState[i] || {}; st.tag = st.tag===t.dataset.qatag ? '' : t.dataset.qatag; paint(); });
+    mic.onclick = ()=>{
+      mic.classList.add('on');
+      listen((ok, text, err)=>{ mic.classList.remove('on');
+        if(!ok){ toast(err==='none' || err==='unavailable' ? 'تشخیص گفتار روی این گوشی در دسترس نیست (برنامهٔ گفتار گوگل لازم است)' : err==='cancel' ? 'گفتار لغو شد' : 'صدایی شنیده نشد؛ دوباره امتحان کن', 3600); return; }
+        inp.value = (inp.value.trim() ? inp.value.trim()+' ' : '') + text; paint(); inp.focus();
+        if(feat('qaReview')) quickAdd(inp.value, i); });
+    };
+    const go = async ()=>{ if(await quickAdd(inp.value, i)){ inp.value=''; paint(); } };
     document.getElementById(b).onclick = go;
     inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } });
   });
+
+  /* ---- feature switches (data-f) ---- */
+  function paintFeat(){ document.querySelectorAll('.toggle[data-f]').forEach(b=>{ b.classList.toggle('on', feat(b.dataset.f)); }); }
+  document.addEventListener('click', e=>{ const t = e.target.closest('.toggle[data-f]'); if(!t) return; setFeat(t.dataset.f, !feat(t.dataset.f)); paintFeat(); });
+  document.addEventListener('featchange', paintFeat); paintFeat();
+  document.getElementById('quickHelpBtn').onclick = ()=> document.getElementById('openQuickBtn').click();
 
   /* ---- countdowns (exams, deadlines, trips) ---- */
   let cdPickISO = null;
@@ -7220,7 +7579,59 @@
     updateOverdueBadge();
     setTimeout(scrollToNow, 60);
     try{ if(window.PlannerNotify) window.PlannerNotify.reschedule(); }catch(e){}
+    try{ countUseDay(); syncShortcuts(); window.__plannerTakeAction(); setTimeout(maybeAskRating, 4000); }catch(e){}
   }
+
+
+  /* ---- launcher shortcuts (long-press the app icon) ---- */
+  function syncShortcuts(){
+    const N = window.PlannerNative; if(!N || !N.shortcutsJson) return;
+    const list = !feat('shortcuts') ? [] : [{ id:'new', label:trText('کار جدید') }, { id:'today', label:trText('کارهای امروز') }]
+      .concat(feat('voice') ? [{ id:'voice', label:trText('گفتن کار با صدا') }] : []);
+    try{ N.shortcutsJson(JSON.stringify(list)); }catch(e){}
+  }
+  function runAction(a){
+    document.querySelectorAll('.ovl.open').forEach(o=>o.classList.remove('open'));
+    if(a==='today'){ dayCur = new Date(); document.querySelector('.tab[data-view="day"]').click(); return; }
+    if(a==='new' || a==='voice'){ document.getElementById('openQuickBtn').click();
+      if(a==='voice') setTimeout(()=>{ const m = document.querySelector('#quickOvl .qaMic'); if(m && m.style.display!=='none') m.click(); }, 300); }
+  }
+  window.__plannerTakeAction = function(){
+    const N = window.PlannerNative; if(!N || !N.takeActionJson || !appBooted) return;
+    let a = ''; try{ a = JSON.parse(N.takeActionJson()||'{}').action||''; }catch(e){}
+    if(a) setTimeout(()=>runAction(a), 120);
+  };
+  window.addEventListener('plannerresume', ()=>window.__plannerTakeAction());
+  document.addEventListener('featchange', syncShortcuts);
+
+  /* ---- gentle rating prompt: after a few days of real use, at most twice, in the store this APK came from ---- */
+  function storeName(){ try{ return JSON.parse(window.PlannerNative.storeJson()||'{}').store || 'bazaar'; }catch(e){ return 'bazaar'; } }
+  function countUseDay(){
+    const t = todayISOStr(); if(lsGet('plannerUseLast')===t) return;
+    lsSet('plannerUseLast', t); lsSet('plannerUseDays', String(+(lsGet('plannerUseDays')||0)+1));
+  }
+  function maybeAskRating(){
+    const N = window.PlannerNative; if(!feat('rate') || !N || !N.rateJson) return;
+    let r = {}; try{ r = JSON.parse(lsGet('plannerRate')||'{}'); }catch(e){}
+    if(r.state==='done' || r.state==='never' || (r.asks||0)>=2) return;
+    if(+(lsGet('plannerUseDays')||0) < 5) return;
+    if(r.at && Date.now()-r.at < 30*86400000) return;
+    const done = Object.values(entries).filter(e=>e && e.done).length + Object.values(untimed).reduce((n,l)=>n+l.filter(x=>x.done).length,0);
+    if(done < 5) return;
+    const nm = { bazaar:'بازار', myket:'مایکت', play:'گوگل پلی' }[storeName()] || 'بازار';
+    document.getElementById('rateStore').textContent = nm;
+    document.getElementById('rateGo').textContent = trText('امتیاز در '+nm);
+    r.asks = (r.asks||0)+1; r.at = Date.now(); lsSet('plannerRate', JSON.stringify(r));
+    document.getElementById('rateOvl').classList.add('open');
+  }
+  (function(){
+    const ovl = document.getElementById('rateOvl');
+    const setR = st=>{ let r = {}; try{ r = JSON.parse(lsGet('plannerRate')||'{}'); }catch(e){} r.state = st; lsSet('plannerRate', JSON.stringify(r)); ovl.classList.remove('open'); };
+    document.getElementById('rateGo').onclick = ()=>{ setR('done'); try{ window.PlannerNative.rateJson(); }catch(e){} };
+    document.getElementById('rateLater').onclick = ()=> setR('later');
+    document.getElementById('rateNever').onclick = ()=> setR('never');
+    ovl.addEventListener('click', e=>{ if(e.target===ovl) setR('later'); });
+  })();
 
   /* ===================== installable Android PWA ===================== */
   let deferredInstallPrompt = null;
