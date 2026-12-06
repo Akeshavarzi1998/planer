@@ -48,10 +48,10 @@ public final class PlannerWidgetService extends RemoteViewsService {
 
         @Override
         public RemoteViews getViewAt(int position) {
-            RemoteViews row = new RemoteViews(context.getPackageName(), Res.layout(context, "widget_item"));
+            RemoteViews row = new FontViews(context, "widget_item");
             JSONObject item = items.optJSONObject(position);
             if (item == null) {
-                return row;
+                return FontViews.done(row);
             }
             boolean done = item.optBoolean("done");
             String text = item.optString("text");
@@ -62,7 +62,9 @@ public final class PlannerWidgetService extends RemoteViewsService {
                 label.setSpan(new StyleSpan(Typeface.BOLD), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             row.setTextViewText(Res.id(context, "item_text"), label);
-            row.setTextColor(Res.id(context, "item_text"), done ? 0xFF8A8F86 : 0xFF20302A);
+            boolean dark = SysConfig.dark(context);
+            row.setTextColor(Res.id(context, "item_text"), done ? (dark ? 0xFF7D857F : 0xFF8A8F86) : (dark ? 0xFFECEFE8 : 0xFF20302A));
+            row.setTextColor(Res.id(context, "item_time"), dark ? 0xFFB5C46A : 0xFF6B7A2E);
 
             String time = item.optString("time");
             row.setTextViewText(Res.id(context, "item_time"), time);
@@ -84,7 +86,7 @@ public final class PlannerWidgetService extends RemoteViewsService {
             fill.putExtra(WidgetActionReceiver.EXTRA_REF, item.optString("ref"));
             fill.putExtra(WidgetActionReceiver.EXTRA_DONE, !done);
             row.setOnClickFillInIntent(Res.id(context, "item_root"), fill);
-            return row;
+            return FontViews.done(row);
         }
 
         @Override

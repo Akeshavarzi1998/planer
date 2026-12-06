@@ -27,7 +27,7 @@
         android:layout_width="4dp"
         android:layout_height="26dp"
         android:layout_marginStart="10dp"
-        android:background="#0E7C66" />
+        android:background="#6B7A2E" />
 
     <TextView
         android:id="@+id/item_text"
@@ -40,12 +40,31 @@
         android:textColor="#20302A"
         android:textSize="14sp" />
 
+    <ImageView
+        android:id="@+id/item_text_img"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="8dp"
+        android:adjustViewBounds="true"
+        android:scaleType="fitEnd"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/item_time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="6dp"
-        android:textColor="#0E7C66"
+        android:textColor="#6B7A2E"
         android:textSize="12sp"
         android:textStyle="bold" />
+
+    <ImageView
+        android:id="@+id/item_time_img"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:adjustViewBounds="true"
+        android:scaleType="fitEnd"
+        android:visibility="gone" />
 </LinearLayout>

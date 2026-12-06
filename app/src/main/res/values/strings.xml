@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_description">کارهای امروز را ببین و بدون باز کردن برنامه تیک بزن</string>
+    <string name="progress_widget_description">درصد پیشرفت کارهای امروز</string>
+    <string name="widget_date_description">تاریخ شمسی امروز با روز هفته</string>
+    <string name="widget_glance_description">تاریخ امروز و کار فعلی یا بعدی، با دکمهٔ انجام شد</string>
+    <string name="widget_week_description">روزهای این هفته و تعداد کارهای باقی‌ماندهٔ هر روز</string>
+    <string name="tile_date_label">تاریخ امروز</string>
+    <string name="tile_today_label">کارهای امروز</string>
 </resources>

@@ -1,0 +1,17 @@
+<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:V;src:url(file:///tmp/work/planner/app/src/main/assets/fonts/Vazirmatn.woff2);font-weight:100 900}
+body{margin:0;padding:16px;background:#f4f2ee;font-family:V;width:720px}
+.row{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.lab{width:230px;font-size:16px;color:#222}
+.bar{flex:1;background:#1c1c1c;height:56px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;color:#fff;font-size:24px}
+canvas{width:30px;height:30px}
+</style></head><body>
+<script>
+function fit(ctx,t,maxW,maxH){ctx.font='700 100px V';const m=ctx.measureText(t);const h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;const s=Math.min(maxW/m.width,maxH/h);ctx.font='700 '+(100*s)+'px V';const m2=ctx.measureText(t);return {w:m2.width,a:m2.actualBoundingBoxAscent,d:m2.actualBoundingBoxDescent};}
+function icon(day,month){const S=96,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle='#fff';x.textAlign='center';
+ if(!month){const b=fit(x,day,S*.96,S*.84);x.fillText(day,S/2,S/2+(b.a-b.d)/2);return c;}
+ const b=fit(x,day,S*.98,S*.52);const dh=b.a+b.d;const f1=x.font;fit(x,'آذر',S*4,S*.30);const fs1=parseFloat(x.font.split(' ')[1]);x.font='700 100px V';const fw=S/x.measureText(month).width*100;x.font='700 '+Math.min(fs1,fw)+'px V';const mm=x.measureText(month);const mb={a:mm.actualBoundingBoxAscent,d:mm.actualBoundingBoxDescent};const f2=x.font;const gap=S*.06,tot=dh+gap+mb.a+mb.d,top=(S-tot)/2;
+ x.font=f1;x.fillText(day,S/2,top+b.a);x.font=f2;x.fillText(month,S/2,top+dh+gap+mb.a);return c;}
+const rows=[['فعلی – فقط روز','۱۵',''],['نام ماه – آذر','۱۵','آذر'],['نام ماه – اردیبهشت','۱۵','اردیبهشت'],['نام ماه – شهریور','۱۵','شهریور'],['شمارهٔ ماه','۹/۱۵','']];
+document.fonts.load('700 20px V').then(()=>{for(const [l,d,m] of rows){const r=document.createElement('div');r.className='row';r.innerHTML='<div class="lab">'+l+'</div><div class="bar"><span></span><span style="direction:ltr">08:01</span></div>';r.querySelector('.bar span').appendChild(icon(d,m));document.body.appendChild(r);}document.title='ok';});
+</script></body></html>

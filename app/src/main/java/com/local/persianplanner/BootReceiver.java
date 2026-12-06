@@ -15,5 +15,10 @@ public final class BootReceiver extends BroadcastReceiver {
                 NotificationStore.remove(context, record.id);
             }
         }
+        try {
+            PlannerWidgetProvider.refreshAll(context);
+        } catch (RuntimeException ignored) {
+            // widgets refresh again when the app opens
+        }
     }
 }

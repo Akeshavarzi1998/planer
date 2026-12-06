@@ -1,0 +1,486 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wk_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:layoutDirection="rtl"
+    android:orientation="vertical"
+    android:padding="8dp">
+
+    <TextView
+        android:id="@+id/wk_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="4dp"
+        android:text="این هفته – آذر ۱۴۰۵"
+        android:textColor="#20302A"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <ImageView
+        android:id="@+id/wk_title_img"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
+        android:scaleType="fitEnd"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/wk_cell0"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:id="@+id/wk_name0"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ش"
+                android:textColor="#6B7570"
+                android:textSize="11sp" />
+
+            <ImageView
+                android:id="@+id/wk_name0_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/wk_num0"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="۱۴"
+                android:textColor="#20302A"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/wk_num0_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/wk_cnt0"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="۲ کار"
+                android:textColor="#6B7A2E"
+                android:textSize="10sp" />
+
+            <ImageView
+                android:id="@+id/wk_cnt0_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/wk_cell1"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:id="@+id/wk_name1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ش"
+                android:textColor="#6B7570"
+                android:textSize="11sp" />
+
+            <ImageView
+                android:id="@+id/wk_name1_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/wk_num1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="۱۴"
+                android:textColor="#20302A"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/wk_num1_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/wk_cnt1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="۲ کار"
+                android:textColor="#6B7A2E"
+                android:textSize="10sp" />
+
+            <ImageView
+                android:id="@+id/wk_cnt1_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/wk_cell2"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:id="@+id/wk_name2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ش"
+                android:textColor="#6B7570"
+                android:textSize="11sp" />
+
+            <ImageView
+                android:id="@+id/wk_name2_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/wk_num2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="۱۴"
+                android:textColor="#20302A"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/wk_num2_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/wk_cnt2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="۲ کار"
+                android:textColor="#6B7A2E"
+                android:textSize="10sp" />
+
+            <ImageView
+                android:id="@+id/wk_cnt2_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/wk_cell3"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:id="@+id/wk_name3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ش"
+                android:textColor="#6B7570"
+                android:textSize="11sp" />
+
+            <ImageView
+                android:id="@+id/wk_name3_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/wk_num3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="۱۴"
+                android:textColor="#20302A"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/wk_num3_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/wk_cnt3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="۲ کار"
+                android:textColor="#6B7A2E"
+                android:textSize="10sp" />
+
+            <ImageView
+                android:id="@+id/wk_cnt3_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/wk_cell4"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:id="@+id/wk_name4"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ش"
+                android:textColor="#6B7570"
+                android:textSize="11sp" />
+
+            <ImageView
+                android:id="@+id/wk_name4_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/wk_num4"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="۱۴"
+                android:textColor="#20302A"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/wk_num4_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/wk_cnt4"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="۲ کار"
+                android:textColor="#6B7A2E"
+                android:textSize="10sp" />
+
+            <ImageView
+                android:id="@+id/wk_cnt4_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/wk_cell5"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:id="@+id/wk_name5"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ش"
+                android:textColor="#6B7570"
+                android:textSize="11sp" />
+
+            <ImageView
+                android:id="@+id/wk_name5_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/wk_num5"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="۱۴"
+                android:textColor="#20302A"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/wk_num5_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/wk_cnt5"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="۲ کار"
+                android:textColor="#6B7A2E"
+                android:textSize="10sp" />
+
+            <ImageView
+                android:id="@+id/wk_cnt5_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/wk_cell6"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:id="@+id/wk_name6"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ش"
+                android:textColor="#6B7570"
+                android:textSize="11sp" />
+
+            <ImageView
+                android:id="@+id/wk_name6_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/wk_num6"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="۱۴"
+                android:textColor="#20302A"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/wk_num6_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/wk_cnt6"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="۲ کار"
+                android:textColor="#6B7A2E"
+                android:textSize="10sp" />
+
+            <ImageView
+                android:id="@+id/wk_cnt6_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitEnd"
+                android:visibility="gone" />
+        </LinearLayout>
+
+    </LinearLayout>
+</LinearLayout>

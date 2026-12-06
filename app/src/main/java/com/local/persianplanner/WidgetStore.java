@@ -104,8 +104,126 @@ final class WidgetStore {
 
     /** Today's items with not-yet-applied widget ticks laid over them. */
     static JSONArray todayItems(Context context) {
+        return itemsOf(context, today(context));
+    }
+
+    /** Mirrored day by ISO date, or null. */
+    static JSONObject day(Context context, String iso) {
+        JSONArray days = data(context).optJSONArray("days");
+        if (days == null) {
+            return null;
+        }
+        for (int index = 0; index < days.length(); index++) {
+            JSONObject day = days.optJSONObject(index);
+            if (day != null && iso.equals(day.optString("iso"))) {
+                return day;
+            }
+        }
+        return null;
+    }
+
+    static String iso(Calendar cal) {
+        return String.format(Locale.US, "%04d-%02d-%02d",
+                cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH));
+    }
+
+    /** Minutes after midnight of a timed item, or -1 when it has no time. */
+    static int minutes(JSONObject item) {
+        if (item.has("min")) {
+            return item.optInt("min", -1);
+        }
+        String time = item.optString("time", "");
+        if (time.length() == 0) {
+            return -1;
+        }
+        StringBuilder latin = new StringBuilder();
+        for (int index = 0; index < time.length(); index++) {
+            char c = time.charAt(index);
+            if (c >= '۰' && c <= '۹') {
+                latin.append((char) ('0' + (c - '۰')));
+            } else {
+                latin.append(c);
+            }
+        }
+        String[] parts = latin.toString().split(":");
+        try {
+            return Integer.parseInt(parts[0].trim()) * 60 + (parts.length > 1 ? Integer.parseInt(parts[1].trim()) : 0);
+        } catch (NumberFormatException ignored) {
+            return -1;
+        }
+    }
+
+    static int nowMinutes() {
+        Calendar now = Calendar.getInstance();
+        return now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+    }
+
+    static final int KIND_NOW = 1;
+    static final int KIND_NEXT = 2;
+    static final int KIND_UNTIMED = 3;
+    static final int KIND_LATE = 4;
+
+    /** Kind of an item picked by {@link #pick}: now, next, untimed or late. */
+    static int kindOf(JSONObject item) {
+        int min = minutes(item);
+        if (min < 0) {
+            return KIND_UNTIMED;
+        }
+        int now = nowMinutes();
+        if (min > now) {
+            return KIND_NEXT;
+        }
+        return min + 30 >= now ? KIND_NOW : KIND_LATE;
+    }
+
+    /**
+     * The open task to show first: a timed one that is due now or next, else one without a set time,
+     * else the latest one whose time has passed. Refs in skip are left out.
+     */
+    static JSONObject pick(JSONArray items, java.util.Set<String> skip) {
+        int now = nowMinutes();
+        JSONObject next = null, untimed = null, late = null;
+        int nextMin = Integer.MAX_VALUE, lateMin = -1;
+        for (int index = 0; index < items.length(); index++) {
+            JSONObject item = items.optJSONObject(index);
+            if (item == null || item.optBoolean("done") || (skip != null && skip.contains(item.optString("ref")))) {
+                continue;
+            }
+            int min = minutes(item);
+            if (min < 0) {
+                if (untimed == null) {
+                    untimed = item;
+                }
+            } else if (min + 30 >= now) {
+                if (min < nextMin) {
+                    nextMin = min;
+                    next = item;
+                }
+            } else if (min > lateMin) {
+                lateMin = min;
+                late = item;
+            }
+        }
+        if (next != null) {
+            return next;
+        }
+        return untimed != null ? untimed : late;
+    }
+
+    static int doneCount(JSONArray items) {
+        int done = 0;
+        for (int index = 0; index < items.length(); index++) {
+            JSONObject item = items.optJSONObject(index);
+            if (item != null && item.optBoolean("done")) {
+                done++;
+            }
+        }
+        return done;
+    }
+
+    /** Items of any mirrored day with not-yet-applied widget ticks laid over them. */
+    static JSONArray itemsOf(Context context, JSONObject day) {
         JSONArray result = new JSONArray();
-        JSONObject day = today(context);
         if (day == null || hidden(context)) {
             return result;
         }

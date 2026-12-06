@@ -4,6 +4,8 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlarmManager;
 import android.content.Intent;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -209,11 +211,25 @@ public final class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
+        if (webView == null) {
             super.onBackPressed();
+            return;
         }
+        // let the page close an open sheet (or leave a guide chapter) first
+        webView.evaluateJavascript("(window.plannerBack && window.plannerBack()) ? '1' : '0'",
+                new android.webkit.ValueCallback<String>() {
+                    @Override
+                    public void onReceiveValue(String value) {
+                        if (value != null && value.contains("1")) {
+                            return;
+                        }
+                        if (webView != null && webView.canGoBack()) {
+                            webView.goBack();
+                        } else {
+                            finish();
+                        }
+                    }
+                });
     }
 
     @Override
@@ -225,5 +241,76 @@ public final class MainActivity extends Activity {
             webView = null;
         }
         super.onDestroy();
+    }
+
+    private static final int PICK_SOUND = 4711;
+    private String pendingSoundCallback;
+
+    /** Opens the phone's own sound list; the answer goes to window.__PlannerSoundPicked(callbackId, uri, title). */
+    public void pickSound(final String callbackId, final String current) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                pendingSoundCallback = callbackId;
+                Intent intent = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER);
+                intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE,
+                        RingtoneManager.TYPE_NOTIFICATION | RingtoneManager.TYPE_ALARM | RingtoneManager.TYPE_RINGTONE);
+                intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false);
+                intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true);
+                intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "صدای یادآوری");
+                if (current != null && current.length() > 0) {
+                    try {
+                        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(current));
+                    } catch (Exception ignored) {
+                        // no current sound
+                    }
+                }
+                try {
+                    startActivityForResult(intent, PICK_SOUND);
+                } catch (Exception e) {
+                    finishSoundPick("", "");
+                }
+            }
+        });
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != PICK_SOUND) {
+            return;
+        }
+        Uri uri = null;
+        if (resultCode == RESULT_OK && data != null) {
+            uri = data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
+        }
+        String title = "";
+        if (uri != null) {
+            try {
+                Ringtone r = RingtoneManager.getRingtone(this, uri);
+                if (r != null) {
+                    title = r.getTitle(this);
+                }
+            } catch (Exception ignored) {
+                // no title
+            }
+        }
+        finishSoundPick(uri == null ? "" : uri.toString(), title == null ? "" : title);
+    }
+
+    private void finishSoundPick(String uri, String title) {
+        if (pendingSoundCallback == null || webView == null) {
+            return;
+        }
+        final String script = "window.__PlannerSoundPicked && window.__PlannerSoundPicked("
+                + org.json.JSONObject.quote(pendingSoundCallback) + "," + org.json.JSONObject.quote(uri) + ","
+                + org.json.JSONObject.quote(title) + ");";
+        pendingSoundCallback = null;
+        webView.post(new Runnable() {
+            @Override
+            public void run() {
+                webView.evaluateJavascript(script, null);
+            }
+        });
     }
 }

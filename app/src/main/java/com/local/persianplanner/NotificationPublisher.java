@@ -63,13 +63,21 @@ public final class NotificationPublisher {
 
     @SuppressWarnings("deprecation")
     public static void publish(Context context, NotificationStore.Record record) {
+        int vol = volume(record.sound);
+        String channelId = record.channelId;
+        if (vol >= 0) {
+            channelId = "planner-reminders-ownvol";
+            ensureChannel(context, channelId, DEFAULT_CHANNEL_NAME, DEFAULT_CHANNEL_DESCRIPTION,
+                    NotificationManager.IMPORTANCE_HIGH, "silent");
+            SoundPlayer.play(context, soundUri(context, record.sound), vol);
+        }
         ensureChannel(
                 context,
-                record.channelId,
+                channelId,
                 DEFAULT_CHANNEL_NAME,
                 DEFAULT_CHANNEL_DESCRIPTION,
                 NotificationManager.IMPORTANCE_HIGH,
-                record.sound
+                vol >= 0 ? "silent" : record.sound
         );
 
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -96,10 +104,10 @@ public final class NotificationPublisher {
 
         Notification.Builder builder;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            builder = new Notification.Builder(context, record.channelId);
+            builder = new Notification.Builder(context, channelId);
         } else {
             builder = new Notification.Builder(context);
-            Uri soundUri = soundUri(context, record.sound);
+            Uri soundUri = vol >= 0 ? null : soundUri(context, record.sound);
             if (soundUri != null) {
                 builder.setSound(soundUri);
             }
@@ -116,10 +124,68 @@ public final class NotificationPublisher {
                 .setWhen(System.currentTimeMillis())
                 .setShowWhen(true);
 
+        String ref = NotificationActionReceiver.refFor(context, record.id);
+        if (ref != null) {
+            builder.addAction(new Notification.Action.Builder(0, "✓ انجام شد",
+                    actionIntent(context, record, NotificationActionReceiver.ACTION_DONE)).build());
+        }
+        if (record.id < 1800000001) {
+            builder.addAction(new Notification.Action.Builder(0, "⏰ ۱۰ دقیقه بعد",
+                    actionIntent(context, record, NotificationActionReceiver.ACTION_SNOOZE)).build());
+        }
+
         manager.notify(record.id, builder.build());
     }
 
-    private static Uri soundUri(Context context, String sound) {
+    private static PendingIntent actionIntent(Context context, NotificationStore.Record record, String action) {
+        Intent intent = new Intent(context, NotificationActionReceiver.class);
+        intent.setAction(action);
+        intent.setData(Uri.parse("planner-reminder://" + record.id + "/" + action));
+        intent.putExtra("id", record.id);
+        intent.putExtra("title", record.title);
+        intent.putExtra("body", record.body);
+        intent.putExtra("channelId", record.channelId);
+        intent.putExtra("sound", record.sound);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        return PendingIntent.getBroadcast(context, record.id, intent, flags);
+    }
+
+    /** "base" or "base|vol=70": with vol the sound is played by the app on the alarm stream at that volume. */
+    static String base(String sound) {
+        if (sound == null) {
+            return "default";
+        }
+        int bar = sound.indexOf('|');
+        return bar < 0 ? sound : sound.substring(0, bar);
+    }
+
+    static int volume(String sound) {
+        if (sound == null) {
+            return -1;
+        }
+        int at = sound.indexOf("|vol=");
+        if (at < 0) {
+            return -1;
+        }
+        try {
+            return Math.max(0, Math.min(100, Integer.parseInt(sound.substring(at + 5).replaceAll("[^0-9].*$", ""))));
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    static Uri soundUri(Context context, String sound) {
+        sound = base(sound);
+        if (sound.startsWith("uri:")) {
+            try {
+                return Uri.parse(sound.substring(4));
+            } catch (Exception e) {
+                return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+            }
+        }
         if ("silent".equals(sound)) {
             return null;
         }

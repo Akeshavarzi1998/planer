@@ -18,8 +18,8 @@ bridge="$(unzip -p "$apk" assets/capacitor-bridge.js 2>/dev/null || true)"
 html="$(unzip -p "$apk" assets/index.html)"
 
 [[ "$badging" == *"name='com.local.persianplanner'"* ]]
-[[ "$badging" == *"versionCode='12000'"* ]]
-[[ "$badging" == *"versionName='1.2.0'"* ]]
+[[ "$badging" == *"versionCode='31001'"* ]]
+[[ "$badging" == *"versionName='3.1.1'"* ]]
 [[ "$permissions" == *"android.permission.POST_NOTIFICATIONS"* ]]
 [[ "$permissions" == *"android.permission.RECEIVE_BOOT_COMPLETED"* ]]
 [[ "$permissions" == *"android.permission.SCHEDULE_EXACT_ALARM"* ]]
@@ -34,6 +34,7 @@ html="$(unzip -p "$apk" assets/index.html)"
 [[ "$contents" == *"res/xml/planner_widget_info.xml"* ]]
 [[ "$html" == *"widgetSyncJson"* ]]
 [[ "$html" == *"slotStep"* ]]
+[[ "$contents" == *"assets/fonts/Vazirmatn.woff2"* ]]
 [[ "$dex" == *"LocalNotificationsBridge"* ]]
 [[ "$dex" == *"AlarmScheduler"* ]]
 [[ "$dex" == *"NotificationPublisher"* ]]

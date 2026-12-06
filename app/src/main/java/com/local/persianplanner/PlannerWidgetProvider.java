@@ -26,15 +26,13 @@ public final class PlannerWidgetProvider extends AppWidgetProvider {
         scheduleMidnightRefresh(context);
     }
 
-    @Override
-    public void onDisabled(Context context) {
-        AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-        if (alarms != null) {
-            alarms.cancel(refreshIntent(context));
-        }
-    }
 
     static void refreshAll(Context context) {
+        PlannerProgressWidgetProvider.refreshAll(context);
+        SmallWidgets.refreshAll(context);
+        OngoingNotifier.refresh(context);
+        TileSupport.requestUpdate(context);
+        scheduleMidnightRefresh(context);
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         if (manager == null) {
             return;
@@ -52,7 +50,7 @@ public final class PlannerWidgetProvider extends AppWidgetProvider {
 
     @SuppressWarnings("deprecation")
     private static void update(Context context, AppWidgetManager manager, int widgetId) {
-        RemoteViews views = new RemoteViews(context.getPackageName(), Res.layout(context, "widget_planner"));
+        RemoteViews views = new FontViews(context, "widget_planner");
 
         JSONObject day = WidgetStore.today(context);
         boolean hidden = WidgetStore.hidden(context);
@@ -79,6 +77,10 @@ public final class PlannerWidgetProvider extends AppWidgetProvider {
             empty = "برای امروز کاری ثبت نشده.";
         }
         views.setTextViewText(Res.id(context, "widget_empty"), empty);
+        boolean dark = SysConfig.dark(context);
+        views.setInt(Res.id(context, "widget_root"), "setBackgroundResource",
+                Res.drawable(context, dark ? "widget_bg_dark" : "widget_bg"));
+        views.setTextColor(Res.id(context, "widget_empty"), dark ? 0xFFA9B2AC : 0xFF6B7570);
 
         Intent service = new Intent(context, PlannerWidgetService.class);
         service.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
@@ -97,7 +99,7 @@ public final class PlannerWidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(Res.id(context, "widget_open"), open);
         views.setOnClickPendingIntent(Res.id(context, "widget_empty"), open);
 
-        manager.updateAppWidget(widgetId, views);
+        manager.updateAppWidget(widgetId, FontViews.done(views));
     }
 
     private static PendingIntent openApp(Context context) {
@@ -115,7 +117,7 @@ public final class PlannerWidgetProvider extends AppWidgetProvider {
     }
 
     /** Inexact alarm shortly after midnight so the widget switches to the new day. */
-    private static void scheduleMidnightRefresh(Context context) {
+    static void scheduleMidnightRefresh(Context context) {
         AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarms == null) {
             return;

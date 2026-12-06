@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
@@ -30,13 +31,31 @@
             android:textSize="14sp"
             android:textStyle="bold" />
 
+        <ImageView
+            android:id="@+id/widget_title_img"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:adjustViewBounds="true"
+            android:scaleType="fitEnd"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/widget_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="6dp"
-            android:textColor="#D9F1EA"
+            android:textColor="#EEF0E2"
             android:textSize="12sp" />
+
+        <ImageView
+            android:id="@+id/widget_count_img"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:adjustViewBounds="true"
+            android:scaleType="fitEnd"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/widget_open"
@@ -47,6 +66,14 @@
             android:textColor="#FFFFFF"
             android:textSize="20sp"
             android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/widget_open_img"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:adjustViewBounds="true"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
     </LinearLayout>
 
     <FrameLayout
@@ -72,5 +99,13 @@
             android:text="برای نمایش کارها، یک بار برنامه را باز کنید."
             android:textColor="#6B7570"
             android:textSize="13sp" />
+
+        <ImageView
+            android:id="@+id/widget_empty_img"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:adjustViewBounds="true"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>

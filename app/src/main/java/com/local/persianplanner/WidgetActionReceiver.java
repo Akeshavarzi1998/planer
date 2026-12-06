@@ -17,20 +17,24 @@ public final class WidgetActionReceiver extends BroadcastReceiver {
         if (ACTION_TOGGLE.equals(action)) {
             String ref = intent.getStringExtra(EXTRA_REF);
             if (ref != null && ref.length() > 0) {
-                boolean done = intent.getBooleanExtra(EXTRA_DONE, true);
-                try {
-                    WidgetStore.addPending(context, ref, done);
-                } catch (Exception ignored) {
-                    return;
-                }
-                if (done && (ref.startsWith("t|") || ref.startsWith("r|"))) {
-                    // a finished task no longer needs its reminder; the app reschedules on next open
-                    int id = WidgetStore.reminderId(ref);
-                    AlarmScheduler.cancel(context, id);
-                    NotificationStore.remove(context, id);
-                }
+                mark(context, ref, intent.getBooleanExtra(EXTRA_DONE, true));
             }
         }
         PlannerWidgetProvider.refreshAll(context);
+    }
+
+    /** Queues a tick for the app and cancels the finished task's reminder. */
+    static void mark(Context context, String ref, boolean done) {
+        try {
+            WidgetStore.addPending(context, ref, done);
+        } catch (Exception ignored) {
+            return;
+        }
+        if (done && (ref.startsWith("t|") || ref.startsWith("r|"))) {
+            // a finished task no longer needs its reminder; the app reschedules on next open
+            int id = WidgetStore.reminderId(ref);
+            AlarmScheduler.cancel(context, id);
+            NotificationStore.remove(context, id);
+        }
     }
 }

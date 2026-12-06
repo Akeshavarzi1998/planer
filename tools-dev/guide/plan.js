@@ -1,0 +1,42 @@
+const T=v=>`document.querySelector('.tab[data-view=${v}]').click()`;
+const M=(sel,n,pos)=>`__mark(${JSON.stringify(sel)},${n||0},${JSON.stringify(pos||'')})`;
+const open=id=>`document.getElementById('${id}').click()`;
+const acc=id=>`document.getElementById('openSettingsBtn').click(); document.querySelector('#${id} .accHead').click()`;
+const steps=[
+ {name:'overview',js:[T('day'),M('#toolsToggle',1),M('#nowBar',2,'r'),M('.tabs',3,'r')],els:['header'],pad:4},
+ {name:'tools',js:[T('day'),open('toolsToggle')],els:['header','#toolsMenu'],pad:4},
+ {name:'day_top',js:[T('day'),M('#dPrev',1,'r'),M('#quickAddInput',2,'r'),M('#dAdd',3,'r'),M('#dAddUntimed',4,'r'),M('#dayTagFilter',5,'r')],els:['#viewDay .weekbar','#daySecs [data-sec=add]','#dayTagFilter'],pad:12},
+ {name:'day_list',h:1600,js:[T('day'),M('#dayList .agitem:nth-child(1) .tick, #dayList .agitem:nth-child(1) [data-tick]',1),M('#dayList .agitem:nth-child(3)',2,'r')],els:['#dayList','#dayUntimedWrap'],pad:10},
+ {name:'day_bottom',h:3400,js:[T('day')],els:['#dayHabitsWrap','#dayNoteWrap','#daySummary'],pad:10},
+ {name:'day_more',h:3400,js:[T('day')],els:['#dayFocus','#dayCountdowns','#dayGame'],pad:10},
+ {name:'day_tools',h:3400,js:[T('day')],els:['#daySecs [data-sec=tools]'],pad:10},
+ {name:'quickhelp',js:[T('day'),open('quickHelpBtn')],el:'#quickOvl .sheet'},
+ {name:'edit',h:2400,js:[T('day'),open('dAdd'),`const t=document.querySelector('#ovl textarea, #ovl input[type=text]'); t.value='جلسه با تیم طراحی'; t.blur(); ''`],el:'#ovl .sheet'},
+ {name:'edit_existing',h:2400,js:[T('day'),`document.querySelectorAll('#dayList .agitem')[2].click()`,open('qaEdit'),`document.activeElement.blur(); ''`],el:'#ovl .sheet'},
+ {name:'qa',js:[T('day'),`document.querySelectorAll('#dayList .agitem')[3].click()`],el:'#qaOvl .sheet'},
+ {name:'recur',js:[open('openRecurBtn')],el:'#recurOvl .sheet'},
+ {name:'week',h:900,js:[T('week'),M('#wPrev',1),M('#wLabel',2,'r'),M('#nowLine',3,'r')],els:['#viewWeek'],pad:0},
+ {name:'week_next',h:520,js:[T('week'),open('wNext'),M('#nowBtn',1,'r')],els:['#viewWeek .weekbar'],pad:6},
+ {name:'month',h:900,js:[T('month')],els:['#viewMonth'],pad:0},
+ {name:'year',h:1100,js:[T('year')],els:['#viewYear'],pad:0},
+ {name:'backlog',js:[open('openBacklogBtn')],el:'#backlogOvl .sheet'},
+ {name:'habits',js:[open('openHabitsBtn')],el:'#habitOvl .sheet'},
+ {name:'countdown',js:[open('openCdBtn')],el:'#cdOvl .sheet'},
+ {name:'pomo',js:[open('openPomoBtn')],el:'#pomoOvl .sheet'},
+ {name:'search',js:[open('openSearchBtn'),`const i=document.querySelector('#searchOvl input'); i.value='مقاله'; i.dispatchEvent(new Event('input',{bubbles:true}))`,`(()=>{const L=[...document.querySelectorAll('#searchOvl .sheet *')].filter(e=>e.children.length&&e.children.length>8)[0]; if(!L) return 'nolist'; let n=0; [...L.children].forEach(c=>{ if(n++>9) c.style.display='none'; }); return ''})()`],el:'#searchOvl .sheet'},
+ {name:'notes',js:[open('openNotesBtn'),`document.querySelectorAll('#notesList .noteItem').forEach((e,i)=>{if(i>3)e.style.display='none'})`],el:'#notesOvl .sheet',maxh:1200},
+ {name:'evening',js:[open('openEveningBtn')],el:'#eveOvl .sheet'},
+ {name:'report_top',h:3400,js:[T('report')],els:['#repWrap .repTop','#repWrap .weekChart','#rptOpenSlot'],pad:10},
+ {name:'report_overdue',h:3400,js:[T('report'),`document.querySelectorAll('#repWrap .ovdItem').forEach((e,i)=>{if(i>2)e.style.display='none'})`],els:['#repWrap .repsec.overdue','#ovMore'],pad:8},
+ {name:'counselor',js:[T('report'),open('rptOpen')],el:'#rptOvl .sheet'},
+ {name:'badges',js:[open('openBadgesBtn')],el:'#badgeOvl .sheet'},
+ {name:'notif',js:[open('openNotifBtn'),`document.getElementById('notifWebNote').style.display='none'`],el:'#notifOvl .sheet'},
+ {name:'settings',js:[open('openSettingsBtn')],el:'#settingsOvl .sheet'},
+ {name:'set_display',h:1800,js:[acc('accDisplay')],els:['#accDisplay'],pad:6},
+ {name:'set_system',h:1800,pre:`window.PlannerNative={sysConfigJson:()=>JSON.stringify({ongoing:true,ongoingLock:true,ongoingDateIcon:true,ongoingList:true,ongoingSkip:true,ongoingDone:true,tileDate:true,tileToday:true,widgetTheme:'light',widgetGreg:true,widgetCheck:true,sdk:34,tiles:true,canAddTile:true}),requestAddTileJson:()=>'{}'}`,js:[acc('accSystem'),`document.getElementById('sysWebNote').style.display='none'`],els:['#accSystem'],pad:6},
+ {name:'layout',js:[open('openLayoutBtn')],el:'#layoutOvl .sheet'},
+ {name:'lock',js:[open('lockChangeBtn')],el:'#lockOvl .sheet'},
+ {name:'backup',js:[open('openBackupBtn')],el:'#backupOvl .sheet'},
+ {name:'dark',js:[T('day')],prefs:{theme:'dark'},els:['header','#viewDay .weekbar','#daySecs [data-sec=quick]','#daySecs [data-sec=add]','#dayList'],pad:0},
+];
+const only=process.argv[2]?process.argv[2].split(','):null; require('fs').writeFileSync('plan.json',JSON.stringify(only?steps.filter(x=>only.includes(x.name)):steps));

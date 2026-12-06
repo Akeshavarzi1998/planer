@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/date_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center"
+    android:layoutDirection="rtl"
+    android:orientation="vertical"
+    android:padding="8dp">
+
+    <TextView
+        android:id="@+id/date_weekday"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="شنبه"
+        android:textColor="#6B7570"
+        android:textSize="13sp" />
+
+    <ImageView
+        android:id="@+id/date_weekday_img"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
+        android:scaleType="fitEnd"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/date_day"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:text="۱۴"
+        android:textColor="#6B7A2E"
+        android:textSize="46sp"
+        android:textStyle="bold" />
+
+    <ImageView
+        android:id="@+id/date_day_img"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
+        android:scaleType="fitEnd"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/date_month"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="آذر ۱۴۰۵"
+        android:textColor="#20302A"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <ImageView
+        android:id="@+id/date_month_img"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
+        android:scaleType="fitEnd"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/date_greg"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="۵ دسامبر ۲۰۲۶"
+        android:textColor="#8A938E"
+        android:textSize="11sp" />
+
+    <ImageView
+        android:id="@+id/date_greg_img"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:adjustViewBounds="true"
+        android:scaleType="fitEnd"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/date_tasks"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="۳ کار مانده"
+        android:textColor="#6B7A2E"
+        android:textSize="11sp" />
+
+    <ImageView
+        android:id="@+id/date_tasks_img"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:adjustViewBounds="true"
+        android:scaleType="fitEnd"
+        android:visibility="gone" />
+</LinearLayout>

@@ -114,6 +114,7 @@ public final class LocalNotificationsBridge {
                         item.optString("sound", "default"),
                         triggerAt
                 );
+                NotificationActionReceiver.rememberRef(activity, id, item.optString("ref", ""));
                 NotificationStore.put(activity, record);
                 try {
                     AlarmScheduler.schedule(activity, record);
@@ -177,6 +178,7 @@ public final class LocalNotificationsBridge {
     public String widgetSyncJson(String raw) {
         try {
             WidgetStore.saveData(activity, raw);
+            OngoingNotifier.clearDismissed(activity);
             PlannerWidgetProvider.refreshAll(activity);
             return "{}";
         } catch (Exception error) {
@@ -190,6 +192,106 @@ public final class LocalNotificationsBridge {
             String result = WidgetStore.takePending(activity);
             PlannerWidgetProvider.refreshAll(activity);
             return result;
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    /** Reads (empty patch) or changes the settings of the notification, tiles and widgets. */
+    @JavascriptInterface
+    public String sysConfigJson(String raw) {
+        try {
+            JSONObject patch = raw == null || raw.trim().length() == 0 ? new JSONObject() : new JSONObject(raw);
+            JSONObject cfg = patch.length() == 0 ? SysConfig.get(activity) : SysConfig.merge(activity, patch);
+            if (patch.length() > 0) {
+                if (patch.has("ongoing") && patch.optBoolean("ongoing")) {
+                    OngoingNotifier.clearDismissed(activity);
+                }
+                PlannerWidgetProvider.refreshAll(activity);
+            }
+            JSONObject result = new JSONObject(cfg.toString());
+            result.put("sdk", Build.VERSION.SDK_INT);
+            result.put("tiles", Build.VERSION.SDK_INT >= 24);
+            result.put("canAddTile", Build.VERSION.SDK_INT >= 33);
+            return result.toString();
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    /** Android 13+: asks the system to put one of our tiles into the quick settings panel. */
+    @JavascriptInterface
+    public String requestAddTileJson(String which) {
+        if (Build.VERSION.SDK_INT < 33) {
+            return "{\"ok\":false}";
+        }
+        try {
+            final boolean date = "date".equals(which);
+            android.app.StatusBarManager bar = activity.getSystemService(android.app.StatusBarManager.class);
+            android.content.ComponentName component = new android.content.ComponentName(activity,
+                    date ? DateTileService.class : TodayTileService.class);
+            android.graphics.drawable.Icon icon = android.graphics.drawable.Icon.createWithResource(activity,
+                    Res.drawable(activity, date ? "ic_tile_date" : "ic_tile_tasks"));
+            bar.requestAddTileService(component, date ? "تاریخ امروز" : "کارهای امروز", icon,
+                    activity.getMainExecutor(), new java.util.function.Consumer<Integer>() {
+                        @Override
+                        public void accept(Integer result) {
+                            // nothing to do: the tile shows up in the panel when the user agrees
+                        }
+                    });
+            return "{\"ok\":true}";
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    /** Weekly automatic backup: Download/Barnameriz on Android 10+, the app's own folder before that. */
+    @JavascriptInterface
+    public String autoBackupJson(String raw) {
+        try {
+            JSONObject options = new JSONObject(raw);
+            String name = options.getString("name").replaceAll("[^A-Za-z0-9._-]", "_");
+            byte[] bytes = options.optString("data", "").getBytes(StandardCharsets.UTF_8);
+            String where;
+            if (Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues values = new android.content.ContentValues();
+                values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                values.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                values.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download/Barnameriz");
+                Uri uri = activity.getContentResolver().insert(
+                        android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) {
+                    throw new IOException("Unable to create backup file");
+                }
+                java.io.OutputStream output = activity.getContentResolver().openOutputStream(uri);
+                if (output == null) {
+                    throw new IOException("Unable to open backup file");
+                }
+                try {
+                    output.write(bytes);
+                    output.flush();
+                } finally {
+                    output.close();
+                }
+                where = "Download/Barnameriz/" + name;
+            } else {
+                File dir = activity.getExternalFilesDir(null);
+                if (dir == null) {
+                    dir = activity.getFilesDir();
+                }
+                File target = new File(dir, name);
+                FileOutputStream output = new FileOutputStream(target, false);
+                try {
+                    output.write(bytes);
+                    output.flush();
+                } finally {
+                    output.close();
+                }
+                where = target.getAbsolutePath();
+            }
+            JSONObject result = new JSONObject();
+            result.put("path", where);
+            return result.toString();
         } catch (Exception error) {
             return error(error);
         }
@@ -276,5 +378,82 @@ public final class LocalNotificationsBridge {
             return "{\"error\":\"Native bridge error\"}";
         }
         return result.toString();
+    }
+
+    // Turns the counselor report (HTML) into a PDF through the system print dialog ("Save as PDF").
+    // The page is laid out in a separate, invisible WebView so the app screen is not touched.
+    private WebView printWebView;
+
+    @JavascriptInterface
+    public void printHtml(final String html, final String name) {
+        if (html == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT) return;
+        final String jobName = (name == null || name.trim().isEmpty()) ? "planner-report" : name.trim();
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                final WebView pv = new WebView(activity);
+                pv.getSettings().setJavaScriptEnabled(false);
+                pv.getSettings().setAllowFileAccess(true);
+                pv.setWebViewClient(new android.webkit.WebViewClient() {
+                    @Override
+                    public void onPageFinished(WebView view, String url) {
+                        try {
+                            android.print.PrintManager pm = (android.print.PrintManager) activity.getSystemService(android.content.Context.PRINT_SERVICE);
+                            if (pm == null) return;
+                            android.print.PrintDocumentAdapter adapter = Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                                    ? view.createPrintDocumentAdapter(jobName)
+                                    : view.createPrintDocumentAdapter();
+                            pm.print(jobName, adapter, new android.print.PrintAttributes.Builder()
+                                    .setMediaSize(android.print.PrintAttributes.MediaSize.ISO_A4)
+                                    .build());
+                        } catch (RuntimeException ignored) {
+                        }
+                    }
+                });
+                printWebView = pv;   // keep a reference until printing is done
+                pv.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
+            }
+        });
+    }
+
+    /** Opens the phone's sound picker. raw: {"callback":"id","current":"content://..."} */
+    @JavascriptInterface
+    public String pickSoundJson(String raw) {
+        try {
+            JSONObject o = new JSONObject(raw);
+            activity.pickSound(o.optString("callback"), o.optString("current"));
+            return "{}";
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    /** Plays a sample. raw: {"sound":"default|planner_soft|uri:...","vol":70}; vol < 0 uses the notification stream. */
+    @JavascriptInterface
+    public String previewSoundJson(String raw) {
+        try {
+            JSONObject o = new JSONObject(raw);
+            String sound = o.optString("sound", "default");
+            int vol = o.optInt("vol", -1);
+            if ("stop".equals(sound)) {
+                SoundPlayer.stop();
+                return "{}";
+            }
+            android.net.Uri uri = NotificationPublisher.soundUri(activity, sound);
+            if (uri == null) {
+                return "{}";
+            }
+            if (vol >= 0) {
+                SoundPlayer.play(activity, uri, vol);
+            } else {
+                android.media.Ringtone r = android.media.RingtoneManager.getRingtone(activity, uri);
+                if (r != null) {
+                    r.play();
+                }
+            }
+            return "{}";
+        } catch (Exception error) {
+            return error(error);
+        }
     }
 }

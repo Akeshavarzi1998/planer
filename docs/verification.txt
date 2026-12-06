@@ -1,76 +1,13 @@
-Persian Planner 1.1.0 APK verification
-Date: 2026-08-28
-
-Artifact
---------
-Path: dist/persian-planner-v1.1.0.apk
-Size: 112,400 bytes
-SHA-256: f841148153b50f7e1d4abcc463002f969d3e9c4fc571553dd3b49c9c18f0ae87
-
-Identity confirmed with AAPT2
------------------------------
-Package: com.local.persianplanner
-Version code: 11001
-Version name: 1.1.0
-Minimum SDK: 21
-Target/compile SDK: 34
-
-Compiled manifest confirmed with AAPT2
---------------------------------------
-Permissions:
-- android.permission.INTERNET
-- android.permission.POST_NOTIFICATIONS
-- android.permission.RECEIVE_BOOT_COMPLETED
-- android.permission.SCHEDULE_EXACT_ALARM
-- android.permission.VIBRATE
-
-Components:
-- com.local.persianplanner.MainActivity (launcher)
-- com.local.persianplanner.AlarmReceiver (not exported)
-- com.local.persianplanner.BootReceiver (BOOT_COMPLETED and MY_PACKAGE_REPLACED)
-- com.local.persianplanner.CacheFileProvider (not exported, URI grants enabled)
-
-Compiled DEX confirmed with dexdump/apkanalyzer
-----------------------------------------------
-- MainActivity adds the PlannerNative JavaScript interface.
-- LocalNotificationsBridge includes check/request permission, per-sound channel
-  creation/settings, schedule, cancel, pending list, cache write/URI, and share methods.
-- AlarmScheduler calls AlarmManager exact/idle-aware scheduling methods.
-- AlarmReceiver, BootReceiver, NotificationPublisher, NotificationStore, and
-  CacheFileProvider are compiled into classes.dex.
-
-Automated tests and build checks
---------------------------------
-- Java ISO timestamp test: PASS
-- Android Java source compilation against API 34: PASS
-- Capacitor-compatible JavaScript bridge behavior: PASS
-- Permission/exact-alarm/security/horizon regression checks: PASS
-- Atomic release-output regression check: PASS
-- Report navigation/resume/recurring-time/sound behavior checks: PASS
-- AAPT2 link and D8 release conversion: PASS
-- APK contract test: PASS
-- ZIP integrity (unzip -t): PASS
-- zipalign 4-byte verification: PASS
-- AAPT2 badging/permissions/XML tree: PASS
-
-Signature verification
-----------------------
-- APK Signature Scheme v1: verified
-- APK Signature Scheme v2: verified
-- APK Signature Scheme v3: verified
-- Signers: 1
-- Key: RSA 2048-bit
-- Certificate SHA-1:
-  5d08264b44e0e53fbccc70b4f016474cc6c5ab5c
-- Certificate SHA-256:
-  1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953
-
-Runtime-test availability
--------------------------
-Android platform-tools/adb was available, but adb reported no connected
-device. The Android Emulator and an AVD were not installed in this execution
-environment. Therefore installation/launch and the end-to-end five-second
-notification, cancellation, exact-alarm denial/grant, and boot-restoration
-flows could not be exercised on a running Android system here. This limitation
-does not replace the completed static/build/signature verification and must be
-covered by installing the delivered APK on an Android device.
+Persian Planner 3.1.1 — verification (2026-12-06)
+package: name='com.local.persianplanner' versionCode='31001' versionName='3.1.1' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+Verified using v1 scheme (JAR signing): true
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Signer #1 certificate SHA-256 digest: 1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953
+Signer #1 certificate SHA-1 digest: 5d08264b44e0e53fbccc70b4f016474cc6c5ab5c
+Signer #1 public key SHA-256 digest: 353a102774907fe76fdc2387261a21cb48d181a864ef125b74816facf0a177df
+Signer #1 public key SHA-1 digest: 67c2a2aece338209c9ee20735fff4252d2c9489b
+sha256(apk): 172939f51e27b591751d34f84b99253807e7f0c6db150c2ca75a646fda9f9ecd
+npm test: 29 PASS; tests/test_apk_contract.sh: passed
+3.1.1: delete-confirm stacking, tools centering, month cell overlap, week now-cell, quick-add ZWNJ, toast over sheet buttons, sheet × close, motion demo, recovery notice; compact <select> picker; per-task reminders (when/sound/repeat); phone sound picker + own volume; widget fonts/size (FontViews), glance widget fix (<View>), list/progress widget previews; status-bar month; Gregorian/Hijri + occasions (Iranian/religious/world) in notification, day and month views, toggles in Settings; app icon redone (adaptive foreground with safe zone, green background), status icon calendar-check.
+Not yet tested on a real device: widgets, fonts in widgets, ongoing notification, tiles, custom sound/volume.
