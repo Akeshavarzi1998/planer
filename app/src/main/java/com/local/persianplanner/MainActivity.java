@@ -486,6 +486,10 @@ public final class MainActivity extends Activity {
             }
             return;
         }
+        if (requestCode == PICK_ATT) {
+            onAttPicked(resultCode == RESULT_OK && data != null ? data.getData() : null);
+            return;
+        }
         if (requestCode == PICK_BACKUP) {
             onBackupPicked(resultCode == RESULT_OK && data != null ? data.getData() : null);
             return;
@@ -539,6 +543,153 @@ public final class MainActivity extends Activity {
     private static final int PICK_BACKUP = 4712;
     private static final int FILE_CHOOSER = 4713;
     private static final int SPEECH = 4714;
+    private static final int PICK_ATT = 4715;
+    private static final long MAX_ATT_BYTES = 25L * 1024 * 1024;
+    private String attCallback;
+
+    /** Attach a photo or file to a task: the user picks it, a private copy is kept in files/att. */
+    public void pickAttachment(final String callbackId) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                attCallback = callbackId;
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                try {
+                    startActivityForResult(intent, PICK_ATT);
+                } catch (Exception e) {
+                    Intent alt = new Intent(Intent.ACTION_GET_CONTENT);
+                    alt.addCategory(Intent.CATEGORY_OPENABLE);
+                    alt.setType("*/*");
+                    try {
+                        startActivityForResult(alt, PICK_ATT);
+                    } catch (Exception e2) {
+                        finishAtt(false, "no-picker");
+                    }
+                }
+            }
+        });
+    }
+
+    private void onAttPicked(final Uri uri) {
+        if (uri == null) {
+            finishAtt(false, "cancel");
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String name = "file";
+                long size = -1;
+                try {
+                    android.database.Cursor c = getContentResolver().query(uri, null, null, null, null);
+                    if (c != null) {
+                        try {
+                            if (c.moveToFirst()) {
+                                int ni = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                                int si = c.getColumnIndex(android.provider.OpenableColumns.SIZE);
+                                if (ni >= 0 && c.getString(ni) != null) {
+                                    name = c.getString(ni);
+                                }
+                                if (si >= 0 && !c.isNull(si)) {
+                                    size = c.getLong(si);
+                                }
+                            }
+                        } finally {
+                            c.close();
+                        }
+                    }
+                    if (size > MAX_ATT_BYTES) {
+                        finishAtt(false, "too-big");
+                        return;
+                    }
+                    String safe = name.replaceAll("[\\\\/:*?\"<>|\\u0000-\\u001f]", "_");
+                    if (safe.length() > 80) {
+                        safe = safe.substring(safe.length() - 80);
+                    }
+                    String id = Long.toString(System.currentTimeMillis(), 36)
+                            + Integer.toString((int) (Math.random() * 1296), 36);
+                    java.io.File out = new java.io.File(AttProvider.dir(MainActivity.this), id + "-" + safe);
+                    java.io.InputStream in = getContentResolver().openInputStream(uri);
+                    java.io.OutputStream os = new java.io.FileOutputStream(out);
+                    long total = 0;
+                    try {
+                        byte[] buf = new byte[65536];
+                        int n;
+                        while ((n = in.read(buf)) > 0) {
+                            total += n;
+                            if (total > MAX_ATT_BYTES) {
+                                throw new java.io.IOException("too-big");
+                            }
+                            os.write(buf, 0, n);
+                        }
+                    } finally {
+                        in.close();
+                        os.close();
+                    }
+                    String mime = getContentResolver().getType(uri);
+                    org.json.JSONObject r = new org.json.JSONObject();
+                    r.put("id", id);
+                    r.put("file", out.getName());
+                    r.put("name", name);
+                    r.put("mime", mime == null ? "" : mime);
+                    r.put("size", total);
+                    r.put("url", Uri.fromFile(out).toString());
+                    finishAtt(true, r.toString());
+                } catch (Exception e) {
+                    finishAtt(false, "too-big".equals(e.getMessage()) ? "too-big" : "error");
+                }
+            }
+        }).start();
+    }
+
+    private void finishAtt(boolean ok, String payload) {
+        if (attCallback == null || webView == null) {
+            return;
+        }
+        final String script = "window.__PlannerAttPicked && window.__PlannerAttPicked(" + org.json.JSONObject.quote(attCallback) + ","
+                + (ok ? "true" : "false") + "," + org.json.JSONObject.quote(payload) + ");";
+        attCallback = null;
+        webView.post(new Runnable() {
+            @Override
+            public void run() {
+                webView.evaluateJavascript(script, null);
+            }
+        });
+    }
+
+    /** Opens an attachment in the app the user picks (photo viewer, PDF reader, ...). */
+    public boolean openAttachment(String file, String mime) {
+        java.io.File f = new java.io.File(AttProvider.dir(this), file);
+        if (file.contains("/") || !f.isFile()) {
+            return false;
+        }
+        Intent v = new Intent(Intent.ACTION_VIEW);
+        v.setDataAndType(AttProvider.uriFor(file), mime == null || mime.length() == 0 ? "*/*" : mime);
+        v.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(Intent.createChooser(v, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Deletes attachment copies that no task uses any more. */
+    public int cleanAttachments(java.util.Set<String> keep) {
+        java.io.File[] all = AttProvider.dir(this).listFiles();
+        int n = 0;
+        if (all == null) {
+            return 0;
+        }
+        for (java.io.File f : all) {
+            if (!keep.contains(f.getName()) && System.currentTimeMillis() - f.lastModified() > 3600_000L && f.delete()) {
+                n++;
+            }
+        }
+        return n;
+    }
     private static final int MAX_BACKUP_BYTES = 40 * 1024 * 1024;
     private String pendingBackupCallback;
     private android.webkit.ValueCallback<Uri[]> fileCallback;

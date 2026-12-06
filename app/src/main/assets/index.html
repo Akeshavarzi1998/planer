@@ -458,6 +458,33 @@
               border-radius:12px;padding:11px 12px;}
   .qadd input:focus{outline:none;border-color:var(--teal);}
   .qadd button{flex:0 0 auto;font-family:inherit;font-size:13px;font-weight:800;color:#fff;background:var(--teal);border:none;border-radius:12px;padding:0 16px;cursor:pointer;}
+  .tagFRow{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 6px;padding:0 2px 2px;scrollbar-width:none;}
+  .tagFRow:empty{display:none;}
+  .tagFRow .schip{flex:none;padding:4px 10px;font-size:12px;}
+  .chip.tagOut{opacity:.18;}
+  body.simpleMode .tagFRow{display:none;}
+  .wrStats{display:flex;gap:8px;margin:6px 0 10px;}
+  .wrStats div{flex:1;background:var(--olive-soft);border-radius:12px;padding:8px;text-align:center;}
+  .wrStats b{display:block;font-size:15px;color:var(--ink);} .wrStats span{font-size:11px;color:var(--muted);}
+  .wrRow{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px;}
+  .wrRow span{flex:1;min-width:0;} .wrRow small{color:var(--muted);font-size:11px;white-space:nowrap;}
+  .wrRow input{width:18px;height:18px;accent-color:var(--teal);flex:none;}
+  .wrNudge{display:flex;align-items:center;gap:8px;background:var(--olive-soft);border-radius:12px;padding:8px 10px;margin:0 0 10px;font-size:12.5px;}
+  .wrNudge span{flex:1;} .wrX{background:none;border:0;color:var(--muted);font-size:14px;cursor:pointer;}
+  body.dark .wrStats div, body.dark .wrNudge{background:#2A302B;}
+  .goal{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px;}
+  .goal.done{opacity:.6;}
+  .goalHead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;}
+  .goalPct{font-weight:800;color:var(--teal);}
+  .goal small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;}
+  .goalSub{font-size:11.5px;color:var(--muted);margin:4px 0 6px;}
+  .goalActs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .goalActs .schip.del{color:#B23B3B;}
+  .attRow{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line);cursor:pointer;}
+  .attThumb{width:42px;height:42px;border-radius:8px;object-fit:cover;flex:none;}
+  .attIco{width:42px;height:42px;border-radius:8px;background:var(--olive-soft);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;}
+  .attName{flex:1;min-width:0;font-size:13px;overflow:hidden;} .attName bdi{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .attName small{color:var(--muted);font-size:11px;}
   .qaLive{display:flex;flex-wrap:wrap;gap:4px;margin:-2px 0 6px;}
   .qaLive:empty,.qaTagRow:empty{display:none;}
   .qaChip{font-size:11.5px;color:var(--ink);background:var(--olive-soft);border-radius:8px;padding:3px 8px;line-height:1.6;}
@@ -1311,6 +1338,8 @@
     <button class="toolItem" id="openHabitsBtn" type="button">🌿 عادت‌ها</button>
     <button class="toolItem" id="openPomoBtn" type="button">⏱️ تایمر تمرکز</button>
     <button class="toolItem" id="openEveningBtn" type="button">🌙 مرور شب</button>
+    <button class="toolItem" id="openWeekRevBtn" type="button">🗓 مرور هفته</button>
+    <button class="toolItem" id="openGoalsBtn" type="button">🎯 هدف‌ها و پروژه‌ها</button>
     <button class="toolItem" id="openBadgesBtn" type="button">🏅 دستاوردها</button>
     <button class="toolItem" id="openGuideBtn" type="button">📖 راهنما</button>
     <button class="toolItem" id="openSettingsBtn" type="button">⚙️ تنظیمات</button>
@@ -1337,6 +1366,7 @@
     <div class="dsec" data-sec="quick" style="padding-top:12px">
       <div class="qadd"><input id="quickAddInput" type="text" enterkeyhint="done" autocomplete="off" placeholder="مثلاً: ۱۰:۳۰ جلسه ۴۵ دقیقه #کار"><button id="quickAddBtn" type="button">⚡ ثبت سریع</button><button id="quickHelpBtn" class="qHelpBtn" type="button" aria-label="راهنمای ثبت سریع">؟</button></div>
       <div id="welcomeCard"></div>
+      <div id="weekRevNudge"></div>
     </div>
     <div class="dsec" data-sec="add"><div class="addPair">
         <button class="addRow dashed" id="dAdd" type="button">＋ کار با زمان مشخص</button>
@@ -1368,6 +1398,7 @@
     <button class="tbtn wDaysBtn" id="wDaysBtn" type="button"></button>
     <button class="marrow" id="wNext">‹</button>
   </div>
+  <div class="suggest tagFRow" id="weekTagFilter"></div>
   <div class="scroll"><table id="grid"></table></div>
 </div>
 
@@ -1381,6 +1412,7 @@
     <button class="marrow" id="mNext">‹</button>
   </div>
   <div class="scroll">
+    <div class="suggest tagFRow" id="monthTagFilter"></div>
     <div class="mhead" id="mHead"></div>
     <div class="monthgrid" id="monthGrid"></div>
     <div class="mLegend"><span class="mLegRing"></span><span>داخل دایره: انجام‌شده / همهٔ کارهای روز – گوشهٔ خانه: درصد انجام</span></div>
@@ -1514,6 +1546,12 @@
     <div class="fieldLabel">چک‌لیست (زیرکارها)</div>
     <div id="clEdit"></div>
     <div class="clAddRow"><input id="clInput" type="text" placeholder="یک زیرکار بنویس..."><button type="button" class="schip" id="clAdd">افزودن</button></div>
+
+    <div id="attWrap">
+      <div class="fieldLabel">پیوست (عکس یا فایل)</div>
+      <div id="attEdit"></div>
+      <button type="button" class="addRow alt dashed" id="attAdd">📎 افزودن عکس یا فایل</button>
+    </div>
 
     <div class="row stickyActs">
       <button class="btn save" id="mSave">ذخیره</button>
@@ -1672,6 +1710,13 @@
         <button class="toggle" type="button" data-f="shortcuts" data-t="میان‌بُرها با نگه‌داشتن آیکون برنامه">میان‌بُرها با نگه‌داشتن آیکون برنامه</button>
         <div class="setNote">انگشتت را روی آیکون برنامه نگه دار: «کار جدید»، «کارهای امروز» و «گفتن کار با صدا».</div>
         <button class="toggle" type="button" data-f="rate" data-t="درخواست امتیاز (حداکثر دو بار)">درخواست امتیاز (حداکثر دو بار)</button>
+        <div class="fieldLabel">نماها</div>
+        <button class="toggle" type="button" data-f="tagFilter" data-t="فیلتر برچسب در صفحهٔ روز، هفته و ماه">فیلتر برچسب در صفحهٔ روز، هفته و ماه</button>
+        <div class="fieldLabel">برنامه‌ریزی</div>
+        <button class="toggle" type="button" data-f="weekReview" data-t="یادآوری مرور هفته (جمعه عصر و شنبه)">یادآوری مرور هفته (جمعه عصر و شنبه)</button>
+        <button class="toggle" type="button" data-f="goals" data-t="هدف‌ها و پروژه‌ها در منوی ابزارها">هدف‌ها و پروژه‌ها در منوی ابزارها</button>
+        <button class="toggle" type="button" data-f="attach" data-t="پیوست عکس و فایل به کارها">پیوست عکس و فایل به کارها</button>
+        <div class="setNote">فایل‌ها فقط روی همین گوشی نگه داشته می‌شوند و در فایل پشتیبان نمی‌آیند.</div>
         <div class="fieldLabel">پشتیبان</div>
         <button class="toggle" type="button" data-f="encBackup" data-t="گزینهٔ «فایل با رمز» در پشتیبان‌گیری">گزینهٔ «فایل با رمز» در پشتیبان‌گیری</button>
         <div id="featMore"></div>
@@ -1860,6 +1905,36 @@
     <div class="when">اگر به کارت آمده، با یک امتیاز در <span id="rateStore" data-notr>بازار</span> کمک کن دیگران هم پیدایش کنند. فقط یک لحظه طول می‌کشد.</div>
     <div class="row"><button class="btn save" id="rateGo" type="button">امتیاز می‌دهم</button><button class="btn ghost" id="rateLater" type="button">بعداً</button></div>
     <button class="btn ghost" id="rateNever" type="button" style="width:100%;margin-top:6px;font-size:12px">دیگر نپرس</button>
+  </div>
+</div>
+
+<div class="ovl" id="weekRevOvl">
+  <div class="sheet">
+    <h2>🗓 مرور هفته</h2>
+    <div class="when" id="wrWhen"></div>
+    <div class="wrStats" id="wrStats"></div>
+    <div class="fieldLabel">کارهای جامانده</div>
+    <div id="wrList"></div>
+    <div id="wrActs">
+      <button type="button" class="addRow alt" id="wrAll">انتخاب همه / هیچ‌کدام</button>
+      <div class="setNote">کارهای با زمان مشخص اگر همان ساعت خالی باشد با همان ساعت می‌روند؛ وگرنه «بدون زمان مشخص» می‌شوند. با «برگرداندن» در پیام پایین صفحه همه‌چیز برمی‌گردد.</div>
+      <button class="btn save" id="wrMove" type="button" style="width:100%">انتقال به <span id="wrTarget" data-notr></span></button>
+      <button class="btn ghost" id="wrBacklog" type="button" style="width:100%;margin-top:6px">انتقال به «کارهای بی‌تاریخ»</button>
+    </div>
+    <div class="row"><button class="btn ghost" id="wrClose" type="button">بستن</button></div>
+  </div>
+</div>
+
+<div class="ovl" id="goalOvl">
+  <div class="sheet">
+    <h2>🎯 هدف‌ها و پروژه‌ها</h2>
+    <div class="when">هر هدف یک برچسب دارد؛ کارهایی که آن برچسب را بگیرند، همراه مرحله‌ها، در درصد پیشرفت حساب می‌شوند.</div>
+    <div id="goalList"></div>
+    <div class="fieldLabel">هدف یا پروژهٔ تازه</div>
+    <input id="goalTitle" class="recField" type="text" autocomplete="off" placeholder="مثلاً قبولی در کنکور یا راه‌اندازی سایت">
+    <button class="dateField" id="goalDue" type="button"><span id="goalDueText">موعد (اختیاری)</span><span class="dfico">📅</span></button>
+    <button class="btn save" id="goalAdd" type="button" style="width:100%">افزودن هدف</button>
+    <div class="row"><button class="btn ghost" id="goalClose" type="button">بستن</button></div>
   </div>
 </div>
 
@@ -3579,9 +3654,13 @@
   let habits = [], habitLog = {};
   // countdowns: [ {id, text, iso} ] -- exams, deadlines, trips (v2.1)
   let countdowns = [];
+  // goals / projects: [ {id, title, due, milestones:[{id,text,done}], done} ]; tasks point to one with .goal (3.1.3)
+  let goals = [];
+  // attachments: { ref: [ {id, file, name, mime, size, url} ] }, ref like the checklists' ('t|'+firstKey, 'u|'+id); files live in the app's own storage
+  let attach = {};
   function applyData(d){
     const legacy = d.slotStep !== STEP;
-    checklists = d.checklists || {}; habits = d.habits || []; habitLog = d.habitLog || {}; countdowns = d.countdowns || [];
+    checklists = d.checklists || {}; habits = d.habits || []; habitLog = d.habitLog || {}; countdowns = d.countdowns || []; goals = Array.isArray(d.goals) ? d.goals : []; attach = d.attach && typeof d.attach==='object' ? d.attach : {};
     entries = legacy ? expandLegacyEntries(d.entries || {}) : (d.entries || {});
     untimed = d.untimed || {}; backlog = d.backlog || [];
     recurring = d.recurring || []; recurEx = d.recurEx || {}; notes = d.notes || {};
@@ -3683,7 +3762,7 @@
       }catch(e){}
     }
     // migrate from older versions of this planner, best-effort
-    entries = {}; untimed = {}; backlog = []; recurring = []; recurEx = {}; notes = {}; countdowns = [];
+    entries = {}; untimed = {}; backlog = []; recurring = []; recurEx = {}; notes = {}; countdowns = []; goals = []; attach = {};
     try{
       const oldWeek = lsGet('plannerData');
       if(oldWeek){
@@ -3713,7 +3792,7 @@
     await saveAll();
   }
   async function saveAll(){
-    const payload = JSON.stringify({slotStep:STEP, entries, untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns});
+    const payload = JSON.stringify({slotStep:STEP, entries, untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, goals, attach});
     const previous = lsGet('plannerEntries');
     if(previous && previous!==payload) lsSet('plannerEntriesBackup', previous);
     const ok = lsSet('plannerEntries', payload);
@@ -3760,6 +3839,28 @@
     const total = g.length + u.length, done = g.filter(x=>x.done).length + u.filter(x=>x.done).length;
     return { total, done, pct: total ? Math.round(done*100/total) : 0 };
   }
+
+  /* ---- one tag filter shared by the day, week and month views ---- */
+  let TAGF = '';
+  function usedTagList(){ const set = new Set();
+    Object.values(entries).forEach(e=>{ if(e && e.tag) set.add(e.tag); });
+    Object.values(untimed).forEach(l=>(l||[]).forEach(x=>{ if(x.tag) set.add(x.tag); }));
+    recurring.forEach(r=>{ if(r.tag) set.add(r.tag); });
+    return getTags().filter(t=>set.has(t)).concat([...set].filter(t=>getTags().indexOf(t)<0)); }
+  function tagFilterHTML(){
+    if(!feat('tagFilter')){ TAGF = ''; return ''; }
+    const l = usedTagList(); if(!l.length){ TAGF = ''; return ''; }
+    if(TAGF && l.indexOf(TAGF)<0) TAGF = '';
+    return '<button type="button" class="schip'+(TAGF?'':' on')+'" data-tagf="">همه</button>'
+      + l.map(t=>'<button type="button" class="schip'+(t===TAGF?' on':'')+'" data-tagf="'+esc(t)+'">#'+ut(t)+'</button>').join('');
+  }
+  function tagOk(x){ return !TAGF || x.tag===TAGF; }
+  function dayStatsTag(y,mo,da){ if(!TAGF) return dayStats(y,mo,da);
+    const g = groupDayEntries(y,mo,da).filter(tagOk), u = getUntimedAll(y,mo,da).filter(tagOk);
+    const total = g.length + u.length, done = g.filter(x=>x.done).length + u.filter(x=>x.done).length;
+    return { total, done, pct: total ? Math.round(done*100/total) : 0 }; }
+  document.addEventListener('click', e=>{ const b = e.target.closest('[data-tagf]'); if(!b) return; TAGF = b.dataset.tagf; refreshVisibleViews(); try{ renderWeek(); }catch(x){} });
+  document.addEventListener('featchange', ()=>{ try{ renderWeek(); refreshVisibleViews(); }catch(x){} });
 
   /* ===================== WEEKLY VIEW ===================== */
   const SLOTS = [];
@@ -3881,7 +3982,7 @@
       const bar = cc ? (cc[1]<0 ? 'hsl(0,0%,50%)' : 'hsl('+cc[1]+',60%,'+(dark?'62%':'48%')+')') : D.bar;
       const ink = cc ? (dark ? '#EEF1EA' : (cc[1]<0 ? '#2b2b2b' : 'hsl('+cc[1]+',45%,20%)')) : D.ink;
       const showTime = rows>=2 && g.mins>=15 && (g.startMin%15!==0 || g.endMin%15!==0);
-      return '<span class="chip'+(rows!=null && rows<=1 ? ' r1' : '')+(g.done?' done':'')+(g.priority?' p'+g.priority:'')+(showTime?' timed':'')+'" data-gs="'+g.startMin+'" title="'+fa(g.h)+':'+fa(pad2(g.m))+'" style="background:'+bg+';--bar:'+bar+';--ink:'+ink+(extraStyle||'')+'">'
+      return '<span class="chip'+(rows!=null && rows<=1 ? ' r1' : '')+(tagOk(g)?'':' tagOut')+(g.done?' done':'')+(g.priority?' p'+g.priority:'')+(showTime?' timed':'')+'" data-gs="'+g.startMin+'" title="'+fa(g.h)+':'+fa(pad2(g.m))+'" style="background:'+bg+';--bar:'+bar+';--ink:'+ink+(extraStyle||'')+'">'
            + (showTime ? chipTimeHTML(g) : '') + '<span>'+ut(g.text)+'</span></span>';
     }
 
@@ -3916,6 +4017,7 @@
     });
     html += '</tbody>';
     document.getElementById('grid').innerHTML = html;
+    document.getElementById('weekTagFilter').innerHTML = tagFilterHTML();
     fitDayNames();
     placeNowLine();
     [...document.querySelectorAll('#grid thead th:not(.corner)')].forEach(th=>{
@@ -4061,8 +4163,13 @@
     else if(b.dataset.rgap!=null) curRem.gap = +b.dataset.rgap;
     updRemUI();
   });
-  let curTag = '', curChecklist = [], curDoneOrig = false;
+  let curTag = '', curChecklist = [], curDoneOrig = false, curAtt = [];
+  function moveRef(a, b){ if(a===b) return; if(checklists[a]){ checklists[b] = checklists[a]; delete checklists[a]; } if(attach[a]){ attach[b] = attach[a]; delete attach[a]; } }
+  function dropRef(r){ delete checklists[r]; delete attach[r]; }
+  function cloneAtt(ref){ return ref && Array.isArray(attach[ref]) ? attach[ref].map(x=>Object.assign({}, x)) : []; }
   function commitChecklist(oldRef, newRef, keep){
+    if(oldRef && oldRef!==newRef) delete attach[oldRef];
+    if(newRef){ if(keep && curAtt.length) attach[newRef] = curAtt.map(x=>Object.assign({}, x)); else delete attach[newRef]; }
     const list = curChecklist.filter(x=>x.text && x.text.trim());
     if(oldRef && oldRef!==newRef) delete checklists[oldRef];
     if(newRef){ if(keep && list.length) checklists[newRef] = list.map(x=>({id:x.id, text:x.text.trim(), done:!!x.done})); else delete checklists[newRef]; }
@@ -4187,13 +4294,13 @@
       mInput.value = prefill.text; curDone = !!prefill.done;
       hourSel.value = prefill.h; minSel.value = prefill.m;
       curDur = prefill.mins || 15; keysToClear = prefill.keys || []; curPriority = prefill.priority||0; curColor = prefill.color||'';
-      curTag = prefill.tag||''; curChecklist = cloneChecklist(keysToClear.length ? 't|'+keysToClear[0] : null);
+      curTag = prefill.tag||''; curChecklist = cloneChecklist(keysToClear.length ? 't|'+keysToClear[0] : null); curAtt = cloneAtt(keysToClear.length ? 't|'+keysToClear[0] : null);
       curRem = (keysToClear.length && entries[keysToClear[0]] && entries[keysToClear[0]].rem) ? JSON.parse(JSON.stringify(entries[keysToClear[0]].rem)) : null;
     } else {
       mInput.value = ''; curDone = false; hourSel.value = 9; minSel.value = 0; curDur = 15; keysToClear = []; curPriority = 0; curColor = '';
-      curTag = ''; curChecklist = []; curRem = null;
+      curTag = ''; curChecklist = []; curAtt = []; curRem = null;
     }
-    curDoneOrig = curDone; updTagUI(); renderChecklistEdit(); updRemUI(true);
+    curDoneOrig = curDone; updTagUI(); renderChecklistEdit(); renderAttEdit(); updRemUI(true);
     updDone(); updDurUI(); updPrioUI(prioBox, curPriority); updColorUI(); setColorVisible(true);
     durBox.style.display=''; document.getElementById('durLabel').style.display='';
     timeRow.style.display = ''; timeLabel.style.display = '';
@@ -4207,9 +4314,9 @@
     mInput.value = item ? item.text : '';
     curDone = item ? !!item.done : false;
     curPriority = item ? (item.priority||0) : 0; curColor = '';
-    curTag = item ? (item.tag||'') : ''; curChecklist = cloneChecklist(item ? 'u|'+item.id : null); curDoneOrig = curDone;
+    curTag = item ? (item.tag||'') : ''; curChecklist = cloneChecklist(item ? 'u|'+item.id : null); curAtt = cloneAtt(item ? 'u|'+item.id : null); curDoneOrig = curDone;
     curRem = item && item.rem ? JSON.parse(JSON.stringify(item.rem)) : null;
-    updDone(); updPrioUI(prioBox, curPriority); updColorUI(); updTagUI(); renderChecklistEdit();
+    updDone(); updPrioUI(prioBox, curPriority); updColorUI(); updTagUI(); renderChecklistEdit(); renderAttEdit();
     mSetTimeToggle.style.display = '';
     setUntimedWantsTime(false); // also calls renderMWhen()
     updRemUI(false);
@@ -4326,7 +4433,7 @@
     if(editMode==='untimed'){
       const k = untimedKey(origY,origMo,origDa);
       if(untimed[k] && curUntimedId){
-        delete checklists['u|'+curUntimedId];
+        dropRef('u|'+curUntimedId);
         untimed[k] = untimed[k].filter(x=>x.id!==curUntimedId);
         if(untimed[k].length===0) delete untimed[k];
       }
@@ -4336,7 +4443,7 @@
       else { closeEdit(); if(document.getElementById('viewDay').classList.contains('active')) renderDay(); }
       return;
     }
-    if(keysToClear.length) delete checklists['t|'+keysToClear[0]];
+    if(keysToClear.length) dropRef('t|'+keysToClear[0]);
     keysToClear.forEach(k=> delete entries[k]);
     await saveAll();
     refreshVisibleViews();
@@ -4557,12 +4664,11 @@
     const dow = (dayCur.getDay()+1)%7;
     document.getElementById('dLabel').innerHTML = DAYS_FULL[dow]+' '+fa(jd)+' '+JALALI_MONTHS[jm-1]+' <span class="dfico">📅</span>';
     { const a = isoDate(y,mo,da), t = todayISOStr(); placeNowBtn('dTodayBtn', a===t ? 0 : (t>a ? 1 : -1)); }
-    const tagF = window.__dayTagFilter || '';
+    const tagF = TAGF;
     const groups = groupDayEntries(y,mo,da).filter(g=>!tagF || g.tag===tagF);
     const list = document.getElementById('dayList');
     const usedTags = [...new Set(groupDayEntries(y,mo,da).concat(getUntimedAll(y,mo,da)).map(x=>x.tag).filter(Boolean))];
-    document.getElementById('dayTagFilter').innerHTML = usedTags.length ? '<button type="button" class="schip'+(tagF?'':' on')+'" data-dtag="">همه</button>'
-      + usedTags.map(t=>'<button type="button" class="schip'+(t===tagF?' on':'')+'" data-dtag="'+esc(t)+'">#'+ut(t)+'</button>').join('') : '';
+    document.getElementById('dayTagFilter').innerHTML = tagFilterHTML();
     if(groups.length===0){ list.innerHTML = '<div class="agempty">کاری برای این روز ثبت نشده.</div>'; }
     else {
       list.innerHTML = groups.map((g,i)=>
@@ -4589,6 +4695,7 @@
         + dayFocusHTML(y,mo,da); }
     try{ renderCountdowns(); }catch(e){}
     try{ renderWelcome(); }catch(e){}
+    try{ document.getElementById('weekRevNudge').innerHTML = weekRevNudgeHTML(); }catch(e){}
     document.getElementById('dayNoteWrap').innerHTML = noteBoxHTML(y,mo,da);
     try{ document.getElementById('dayGame').innerHTML = gameCardHTML(y,mo,da); }catch(e){}
     const st = dayStats(y,mo,da), isToday = isoDate(y,mo,da)===todayISOStr();
@@ -4608,7 +4715,7 @@
       dayCur = new Date(y, mo-1, da); renderDay();
     });
   };
-  document.getElementById('dayTagFilter').addEventListener('click', e=>{ const b = e.target.closest('[data-dtag]'); if(!b) return; window.__dayTagFilter = b.dataset.dtag; renderDay(); });
+
   document.getElementById('dAdd').onclick = ()=>{
     const y = dayCur.getFullYear(), mo = dayCur.getMonth()+1, da = dayCur.getDate();
     openEditFromDay(y,mo,da,null,false);
@@ -4647,7 +4754,7 @@
     for(let d=1; d<=len; d++){
       const [gy,gm,gd] = toGregorian(curJY, curJM, d);
       const iso = isoDate(gy,gm,gd);
-      const st = dayStats(gy,gm,gd), tIso = todayISOStr();
+      const st = dayStatsTag(gy,gm,gd), tIso = todayISOStr();
       const isToday = iso === tIso, isPast = iso < tIso;
       const hol = holidaysOf(gy,gm,gd).length>0, off = hol || new Date(gy,gm-1,gd).getDay()===5;
       html += '<div class="mday'+(isToday?' today':'')+(isPast?' past':'')+(isPast && st.done<st.total?' late':'')+(off?' off':'')+(hol?' holi':'')+'" data-y="'+gy+'" data-mo="'+gm+'" data-da="'+gd+'" title="'+(hol?holiTitle(gy,gm,gd)+' — ':'')+fa(st.done)+' از '+fa(st.total)+' کار">';
@@ -4663,6 +4770,7 @@
     for(let d=1; d<=len; d++){ const [gy,gm,gd] = toGregorian(curJY, curJM, d); holidaysOf(gy,gm,gd).forEach(h=>hl.push({ d, name:h.name, approx:h.approx })); }
     const ol = [];
     for(let d=1; d<=len; d++){ const [gy,gm,gd] = toGregorian(curJY, curJM, d); occasionsOf(gy,gm,gd).forEach(o=>ol.push({ d, name:o.name, kind:o.kind })); }
+    document.getElementById('monthTagFilter').innerHTML = tagFilterHTML();
     document.getElementById('monthGrid').innerHTML = '<div class="mrow">'+html+'</div>'
       + (hl.length ? '<div class="holiList"><div class="holiHead">تعطیلات رسمی این ماه</div>'
         + hl.map(h=>'<div class="holiRow"><b>'+fa(h.d)+' '+JALALI_MONTHS[curJM-1]+'</b><span>'+esc(h.name)+'</span>'+(h.approx?'<small>تقریبی</small>':'')+'</div>').join('')
@@ -5307,7 +5415,7 @@
     let sys = null; try{ const n = window.PlannerNative; if(n && typeof n.sysConfigJson==='function'){ sys = JSON.parse(n.sysConfigJson('')||'{}');
       ['sdk','tiles','canAddTile','error'].forEach(k=> delete sys[k]); } }catch(e){ sys = null; }
     return { app:'barnameriz', format:2, exportedAt:new Date().toISOString(), slotStep:STEP,
-      entries, untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, settings, sys };
+      entries, untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, goals, attach, settings, sys };
   }
   window.__plannerBackupObject = backupObject;
   function stampName(prefix){ const n = new Date();
@@ -5398,7 +5506,7 @@
     if(d.app==null && d.entries==null && d.untimed==null && d.backlog==null) return { err:'در این فایل اطلاعات برنامه‌ریز پیدا نشد.' };
     const obj = x => x && typeof x==='object' && !Array.isArray(x) ? x : {}, arr = x => Array.isArray(x) ? x : [];
     return { d:{ slotStep:d.slotStep, entries:obj(d.entries), untimed:obj(d.untimed), backlog:arr(d.backlog), recurring:arr(d.recurring), recurEx:obj(d.recurEx),
-      notes:obj(d.notes), checklists:obj(d.checklists), habits:arr(d.habits), habitLog:obj(d.habitLog), countdowns:arr(d.countdowns),
+      notes:obj(d.notes), checklists:obj(d.checklists), habits:arr(d.habits), habitLog:obj(d.habitLog), countdowns:arr(d.countdowns), goals:arr(d.goals), attach:obj(d.attach),
       settings:obj(d.settings), sys:d.sys && typeof d.sys==='object' ? d.sys : null, exportedAt:d.exportedAt||'' } };
   }
   function countTimed(ent){ let n = 0, prev = ''; Object.keys(ent).sort().forEach(k=>{ const e = ent[k]; if(!e || !e.text) { prev=''; return; } const id = k.slice(0,10)+e.text; if(id!==prev) n++; prev = id; }); return n; }
@@ -5418,7 +5526,7 @@
     document.getElementById('restoreInfo').textContent = (name ? name+' – ' : '') + (when ? 'ساخته‌شده در '+when : 'تاریخ ساخت نامعلوم');
     const nu = Object.values(d.untimed).reduce((a,v)=>a+(Array.isArray(v)?v.length:0),0);
     const rows = [['کار با زمان مشخص', countTimed(d.slotStep!==STEP ? expandLegacyEntries(d.entries) : d.entries)], ['کار بدون زمان مشخص', nu], ['کار بی‌تاریخ', d.backlog.length],
-      ['کار تکرارشونده', d.recurring.length], ['عادت', d.habits.length], ['شمارش معکوس', d.countdowns.length], ['یادداشت روز', Object.keys(d.notes).length]];
+      ['کار تکرارشونده', d.recurring.length], ['عادت', d.habits.length], ['شمارش معکوس', d.countdowns.length], ['هدف و پروژه', d.goals.length], ['یادداشت روز', Object.keys(d.notes).length]];
     document.getElementById('restoreSum').innerHTML = rows.map(r=>'<div><span>'+r[0]+'</span><b>'+fa(r[1])+'</b></div>').join('');
     const st = document.getElementById('restoreSettings'); const hasSet = Object.keys(d.settings).length>0 || !!d.sys;
     st.hidden = !hasSet; st.classList.toggle('on', hasSet);
@@ -5448,6 +5556,8 @@
     backlog = mergeById(backlog, d.backlog, x=> x.id || x.text);
     recurring = mergeById(recurring, d.recurring, x=> x.id || (x.text+'|'+x.startISO));
     countdowns = mergeById(countdowns, d.countdowns, x=> x.id || (x.text+'|'+x.iso));
+    goals = mergeById(goals, d.goals||[], x=> x.id || x.title);
+    Object.keys(d.attach||{}).forEach(r=>{ if(!attach[r]) attach[r] = d.attach[r]; });
     habits = mergeById(habits, d.habits, x=> x.id || x.name);
     Object.keys(d.habitLog).forEach(id=>{ habitLog[id] = Object.assign({}, d.habitLog[id]||{}, habitLog[id]||{}); });
     Object.keys(d.recurEx).forEach(k=>{ if(recurEx[k]==null) recurEx[k] = d.recurEx[k]; });
@@ -5818,11 +5928,42 @@
     curTag = b.dataset.tag; updTagUI();
   });
 
+
+  /* ---- task attachments ---- */
+  function attOn(){ return feat('attach') && !!(window.PlannerNative && window.PlannerNative.pickAttachJson); }
+  function attSize(n){ return n>=1048576 ? fa((n/1048576).toFixed(1))+' مگابایت' : fa(Math.max(1,Math.round(n/1024)))+' کیلوبایت'; }
+  function renderAttEdit(){
+    const w = document.getElementById('attWrap'); w.style.display = attOn() || curAtt.length ? '' : 'none';
+    document.getElementById('attAdd').style.display = attOn() ? '' : 'none';
+    document.getElementById('attEdit').innerHTML = curAtt.map((a,i)=>'<div class="attRow" data-atti="'+i+'">'
+      + (/^image\//.test(a.mime||'') && a.url ? '<img class="attThumb" src="'+esc(a.url)+'" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'attIco\',textContent:\'🖼\'}))">' : '<span class="attIco">'+(/pdf/.test(a.mime||'') ? '📄' : /audio/.test(a.mime||'') ? '🎵' : /video/.test(a.mime||'') ? '🎬' : '📎')+'</span>')
+      + '<span class="attName"><bdi>'+esc(a.name||'file')+'</bdi><small>'+(a.size ? attSize(a.size) : '')+'</small></span>'
+      + '<button type="button" class="clDel" data-attdel="'+i+'" aria-label="حذف">✕</button></div>').join('');
+  }
+  window.__PlannerAttPicked = function(cb, ok, payload){
+    if(cb!==window.__attCb) return;
+    if(!ok){ if(payload!=='cancel') toast(payload==='too-big' ? 'فایل بزرگ‌تر از ۲۵ مگابایت است' : 'فایل اضافه نشد؛ دوباره امتحان کن', 3000); return; }
+    try{ curAtt.push(JSON.parse(payload)); }catch(e){} renderAttEdit();
+  };
+  document.getElementById('attAdd').onclick = ()=>{
+    if(curAtt.length>=10){ toast('حداکثر ۱۰ پیوست برای هر کار'); return; }
+    window.__attCb = 'att'+Date.now(); try{ window.PlannerNative.pickAttachJson(JSON.stringify({ callback:window.__attCb })); }catch(e){ toast('افزودن فایل در این نسخه ممکن نیست'); }
+  };
+  document.getElementById('attEdit').addEventListener('click', e=>{
+    const d = e.target.closest('[data-attdel]'); if(d){ curAtt.splice(+d.dataset.attdel,1); renderAttEdit(); return; }
+    const r = e.target.closest('[data-atti]'); if(!r) return; const a = curAtt[+r.dataset.atti]; if(!a) return;
+    let ok = false; try{ ok = JSON.parse(window.PlannerNative.openAttachJson(JSON.stringify({ file:a.file, mime:a.mime }))||'{}').ok; }catch(e){}
+    if(!ok) toast('این فایل در این دستگاه نیست (پیوست‌ها در فایل پشتیبان نمی‌آیند)', 3600);
+  });
+  function attCleanup(){ const N = window.PlannerNative; if(!N || !N.attCleanupJson) return;
+    const keep = []; Object.values(attach).forEach(l=>(l||[]).forEach(a=>{ if(a.file) keep.push(a.file); }));
+    try{ N.attCleanupJson(JSON.stringify({ keep })); }catch(e){} }
   function cloneChecklist(ref){ return ref && checklists[ref] ? checklists[ref].map(x=>Object.assign({}, x)) : []; }
   function checklistRefFor(g){ return g.isRecurring ? null : 't|'+g.keys[0]; }
   function checklistBadge(ref){
-    const l = ref && checklists[ref]; if(!l || !l.length) return '';
-    return '<span class="clBadge">☑ '+fa(l.filter(x=>x.done).length)+'/'+fa(l.length)+'</span>';
+    const a = ref && attach[ref], ab = a && a.length && feat('attach') ? '<span class="clBadge">📎 '+fa(a.length)+'</span>' : '';
+    const l = ref && checklists[ref]; if(!l || !l.length) return ab;
+    return '<span class="clBadge">☑ '+fa(l.filter(x=>x.done).length)+'/'+fa(l.length)+'</span>'+ab;
   }
   function renderChecklistEdit(){
     const box = document.getElementById('clEdit');
@@ -5853,7 +5994,7 @@
     clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), ms||2200);
   }
   // undo: keep a copy of the data before a destructive step and offer to put it back for a few seconds
-  function snapshotData(){ return JSON.stringify({ slotStep:STEP, entries, untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns }); }
+  function snapshotData(){ return JSON.stringify({ slotStep:STEP, entries, untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, goals, attach }); }
   function undoToast(msg, snap){
     let t = document.getElementById('toast');
     if(!t){ t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
@@ -6373,8 +6514,8 @@
     askConfirm(msg, async ()=>{
       document.getElementById('qaOvl').classList.remove('open');
       const snap = snapshotData();
-      if(it.kind==='timed'){ it.g.keys.forEach(k=>{ delete entries[k]; }); delete checklists['t|'+it.g.keys[0]]; }
-      else if(it.kind==='untimed'){ deleteUntimed(it.y,it.mo,it.da,it.it.id); delete checklists['u|'+it.it.id]; }
+      if(it.kind==='timed'){ it.g.keys.forEach(k=>{ delete entries[k]; }); dropRef('t|'+it.g.keys[0]); }
+      else if(it.kind==='untimed'){ deleteUntimed(it.y,it.mo,it.da,it.it.id); dropRef('u|'+it.it.id); }
       else if(it.kind==='recurring'){ recurEx[it.g.exKey] = { deleted:true }; }
       await saveAll(); renderWeek(); refreshVisibleViews();
       undoToast('کار حذف شد', snap);
@@ -6952,6 +7093,60 @@
   document.addEventListener('featchange', paintFeat); paintFeat();
   document.getElementById('quickHelpBtn').onclick = ()=> document.getElementById('openQuickBtn').click();
 
+
+  /* ---- goals and projects: milestones + every task that carries the goal's tag ---- */
+  function goalTasks(tag){
+    let t = 0, d = 0, prev = '';
+    Object.keys(entries).sort().forEach(k=>{ const e = entries[k]; if(!e || !e.text || e.tag!==tag){ prev = ''; return; }
+      const id = k.slice(0,10)+'|'+e.text; if(id!==prev){ t++; if(e.done) d++; } prev = id; });
+    Object.values(untimed).forEach(l=>(l||[]).forEach(x=>{ if(x.tag===tag){ t++; if(x.done) d++; } }));
+    return { t, d };
+  }
+  function goalProgress(g){
+    const T = goalTasks(g.tag), ms = g.milestones||[], md = ms.filter(x=>x.done).length;
+    const all = T.t + ms.length, done = T.d + md;
+    return { T, ms:ms.length, md, pct: g.done ? 100 : all ? Math.round(done*100/all) : 0 };
+  }
+  let goalDueISO = null;
+  function renderGoals(){
+    const box = document.getElementById('goalList');
+    if(!goals.length){ box.innerHTML = '<div class="agempty">هنوز هدفی نساختی. یک هدف یا پروژه بنویس؛ مرحله‌ها و کارهایش را بعد اضافه می‌کنی.</div>'; return; }
+    box.innerHTML = goals.map(g=>{ const P = goalProgress(g);
+      let due = ''; if(g.due){ const n = daysUntil(g.due), [jy,jm,jd] = toJalaali(...g.due.split('-').map(Number)); due = '<small>موعد: '+fa(jd)+' '+JALALI_MONTHS[jm-1]+(n>=0 ? ' – '+cdLabel(n)+(n>1?' مانده':'') : ' – گذشته')+'</small>'; }
+      return '<div class="goal'+(g.done?' done':'')+'" data-gid="'+g.id+'"><div class="goalHead"><b>'+ut(g.title)+'</b><span class="goalPct">'+fa(P.pct)+'٪</span></div>'+due
+        + '<div class="hBar"><b style="width:'+Math.max(3,P.pct)+'%"></b></div>'
+        + '<div class="goalSub">'+fa(P.T.d)+' از '+fa(P.T.t)+' کار – '+fa(P.md)+' از '+fa(P.ms)+' مرحله – برچسب '+tagChipHTML(g.tag)+'</div>'
+        + (g.milestones||[]).map(m=>'<div class="clRow"><button type="button" class="clCheck'+(m.done?' on':'')+'" data-gms="'+m.id+'">'+(m.done?'✓':'')+'</button><span class="clTxt'+(m.done?' done':'')+'">'+ut(m.text)+'</span><button type="button" class="clDel" data-gmsdel="'+m.id+'">✕</button></div>').join('')
+        + '<div class="clAddRow"><input type="text" class="gmsIn" placeholder="مرحلهٔ تازه، مثلاً «فصل ۱ تمام شود»"><button type="button" class="schip" data-gmsadd="1">افزودن</button></div>'
+        + '<div class="goalActs"><button type="button" class="schip" data-gtask="1">＋ کار برای این هدف</button><button type="button" class="schip" data-gdone="1">'+(g.done?'برگرداندن':'✓ رسیدم!')+'</button><button type="button" class="schip del" data-gdel="1">حذف</button></div></div>'; }).join('');
+  }
+  document.getElementById('goalDue').onclick = ()=>{ const n = new Date();
+    openDatePicker(n.getFullYear(), n.getMonth()+1, n.getDate(), (y,mo,da)=>{ goalDueISO = isoDate(y,mo,da); const [jy,jm,jd] = toJalaali(y,mo,da);
+      document.getElementById('goalDueText').textContent = fa(jd)+' '+JALALI_MONTHS[jm-1]+' '+fa(jy); }); };
+  document.getElementById('goalAdd').onclick = async ()=>{
+    const v = document.getElementById('goalTitle').value.trim(); if(!v){ toast('اسم هدف را بنویس'); return; }
+    let tag = v.replace(/\s+/g,'_').replace(/[#]/g,'').slice(0,24); const tags = getTags();
+    if(tags.indexOf(tag)<0){ tags.push(tag); setTags(tags); }
+    const g = { id:genId(), title:v, tag, milestones:[], done:false }; if(goalDueISO) g.due = goalDueISO;
+    goals.push(g); goalDueISO = null; document.getElementById('goalTitle').value = ''; document.getElementById('goalDueText').textContent = trText('موعد (اختیاری)');
+    await saveAll(); renderGoals(); toast('🎯 هدف ساخته شد؛ کارهایی که برچسب #'+tag+' بگیرند در پیشرفتش حساب می‌شوند', 3600);
+  };
+  document.getElementById('goalList').addEventListener('click', async e=>{
+    const card = e.target.closest('[data-gid]'); if(!card) return; const g = goals.find(x=>x.id===card.dataset.gid); if(!g) return;
+    const ms = e.target.closest('[data-gms]'); if(ms){ const m = g.milestones.find(x=>x.id===ms.dataset.gms); if(m){ m.done = !m.done; if(m.done && cheersOn()) toast('👏 یک قدم نزدیک‌تر!'); } }
+    else if(e.target.closest('[data-gmsdel]')){ g.milestones = g.milestones.filter(x=>x.id!==e.target.closest('[data-gmsdel]').dataset.gmsdel); }
+    else if(e.target.closest('[data-gmsadd]')){ const inp = card.querySelector('.gmsIn'), v = inp.value.trim(); if(!v) return; g.milestones.push({ id:genId(), text:v, done:false }); }
+    else if(e.target.closest('[data-gdone]')){ g.done = !g.done; if(g.done){ try{ if(cheersOn()) confetti(); }catch(x){} } }
+    else if(e.target.closest('[data-gdel]')){ askConfirm('این هدف و مرحله‌هایش حذف شود؟ کارها و برچسبشان سر جایشان می‌مانند.', async ()=>{ goals = goals.filter(x=>x.id!==g.id); await saveAll(); renderGoals(); }); return; }
+    else if(e.target.closest('[data-gtask]')){ document.getElementById('goalOvl').classList.remove('open'); qaState['quickAddInput2'] = { tag:g.tag };
+      document.getElementById('openQuickBtn').click(); setTimeout(()=>document.getElementById('quickAddInput2').dispatchEvent(new Event('input')), 60); return; }
+    else return;
+    await saveAll(); renderGoals();
+  });
+  document.getElementById('goalList').addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.classList.contains('gmsIn')){ e.preventDefault(); e.target.closest('.goal').querySelector('[data-gmsadd]').click(); } });
+  function paintGoalBtn(){ const b = document.getElementById('openGoalsBtn'); if(b) b.style.display = feat('goals') ? '' : 'none'; }
+  document.addEventListener('featchange', paintGoalBtn); paintGoalBtn();
+
   /* ---- countdowns (exams, deadlines, trips) ---- */
   let cdPickISO = null;
   function daysUntil(iso){ return isoDayNum(iso) - isoDayNum(todayISOStr()); }
@@ -7071,7 +7266,7 @@
           if(x.kind==='timed'){ const ref = 't|'+x.g.keys[0]; x.g.keys.forEach(k=> delete entries[k]);
             const nk = rangeKeys(tm.getFullYear(), tm.getMonth()+1, tm.getDate(), x.g.h, x.g.m, x.g.mins);
             nk.forEach(k=>{ if(!entries[k]) entries[k] = timedEntry(x.g.text, false, x.g.priority, x.g.color, x.g.tag, x.g.rem); });
-            if(checklists[ref] && nk.length){ checklists['t|'+nk[0]] = checklists[ref]; delete checklists[ref]; } }
+            if(nk.length) moveRef(ref, 't|'+nk[0]); }
           else { deleteUntimed(y,mo,da,x.it.id); const k = untimedKey(tm.getFullYear(), tm.getMonth()+1, tm.getDate());
             (untimed[k] = untimed[k]||[]).push(Object.assign({}, x.it, {done:false})); }
           await saveAll();
@@ -7094,10 +7289,10 @@
       g.keys.forEach(k=> delete entries[k]); n++;
       if(nk.length && !nk.some(k=>entries[k] && entries[k].text)){
         nk.forEach(k=>{ entries[k] = timedEntry(g.text, false, g.priority, g.color, g.tag, g.rem); });
-        if(checklists[ref]){ checklists['t|'+nk[0]] = checklists[ref]; delete checklists[ref]; }
+        moveRef(ref, 't|'+nk[0]);
       } else { const it = { id:genId(), text:g.text, done:false, priority:g.priority||0 }; if(g.tag) it.tag = g.tag;
         (untimed[untimedKey(ty,tmo,tda)] = untimed[untimedKey(ty,tmo,tda)]||[]).push(it);
-        if(checklists[ref]){ checklists['u|'+it.id] = checklists[ref]; delete checklists[ref]; } }
+        moveRef(ref, 'u|'+it.id); }
     });
     getUntimed(y,mo,da).filter(it=>!it.done).forEach(it=>{ deleteUntimed(y,mo,da,it.id);
       (untimed[untimedKey(ty,tmo,tda)] = untimed[untimedKey(ty,tmo,tda)]||[]).push(Object.assign({}, it, {done:false})); n++; });
@@ -7106,6 +7301,76 @@
     undoToast('↪ '+fa(n)+' کار به روز بعد رفت', snap);
     return n;
   }
+
+  /* ---- weekly review: what got done this week, and the leftovers rolled into next week in one tap ---- */
+  function wrRange(){
+    const t = new Date(), today = new Date(t.getFullYear(), t.getMonth(), t.getDate()), sow = startOfWeek(today);
+    // on Saturday the week to look back on is the one that just ended
+    const from = (today.getDay()===6) ? addDays(sow,-7) : sow;
+    const to = (today.getDay()===6) ? addDays(sow,-1) : today;
+    return { from, to, target: addDays(from,7) };
+  }
+  function wrCollect(){
+    const R = wrRange(), open = []; let total = 0, done = 0; const byDay = [];
+    for(let d = R.from; d <= R.to; d = addDays(d,1)){
+      const y = d.getFullYear(), mo = d.getMonth()+1, da = d.getDate(), st = dayStats(y,mo,da);
+      total += st.total; done += st.done; byDay.push({ d, st });
+      groupDayEntries(y,mo,da).forEach(g=>{ if(!g.done && !g.isRecurring) open.push({ kind:'t', y,mo,da, g, text:g.text, tag:g.tag }); });
+      getUntimed(y,mo,da).forEach(it=>{ if(!it.done) open.push({ kind:'u', y,mo,da, it, text:it.text, tag:it.tag }); });
+    }
+    return { R, open, total, done, byDay };
+  }
+  let wrData = null;
+  function renderWeekReview(){
+    wrData = wrCollect(); const W = wrData, R = W.R;
+    const best = W.byDay.filter(x=>x.st.total).sort((a,b)=>b.st.done-a.st.done)[0];
+    const pct = W.total ? Math.round(W.done*100/W.total) : 0;
+    document.getElementById('wrWhen').textContent = qaDayText(R.from)+' تا '+qaDayText(R.to);
+    document.getElementById('wrStats').innerHTML = '<div><b>'+fa(W.done)+' / '+fa(W.total)+'</b><span>کار انجام شد</span></div><div><b>'+fa(pct)+'٪</b><span>پیشرفت هفته</span></div>'
+      + (best ? '<div><b>'+DAYS_FULL[(best.d.getDay()+1)%7]+'</b><span>پربارترین روز</span></div>' : '');
+    const tgt = DAYS_FULL[(R.target.getDay()+1)%7]+' '+qaDayText(R.target);
+    document.getElementById('wrTarget').textContent = tgt;
+    document.getElementById('wrList').innerHTML = W.open.length ? W.open.map((x,i)=>'<label class="wrRow"><input type="checkbox" data-wr="'+i+'" checked><span>'+ut(x.text)+tagChipHTML(x.tag)+'</span><small>'+DAYS_SHORT[(new Date(x.y,x.mo-1,x.da).getDay()+1)%7]+(x.kind==='t' ? ' '+fa(x.g.h)+':'+fa(pad2(x.g.m)) : '')+'</small></label>').join('')
+      : '<div class="agempty">هیچ کار جامانده‌ای نیست. هفتهٔ خوبی بود 🌱</div>';
+    document.getElementById('wrActs').hidden = !W.open.length;
+  }
+  async function wrMove(toBacklog){
+    const picked = [...document.querySelectorAll('#wrList [data-wr]')].filter(c=>c.checked).map(c=>wrData.open[+c.dataset.wr]);
+    if(!picked.length){ toast('کاری انتخاب نشده'); return; }
+    const snap = snapshotData(), T = wrData.R.target, ty = T.getFullYear(), tmo = T.getMonth()+1, tda = T.getDate();
+    picked.forEach(x=>{
+      if(x.kind==='t'){ const g = x.g, ref = 't|'+g.keys[0]; g.keys.forEach(k=> delete entries[k]);
+        if(toBacklog){ backlog.push({ id:genId(), text:g.text }); dropRef(ref); return; }
+        const nk = rangeKeys(ty,tmo,tda,g.h,g.m,g.mins);
+        if(nk.length && !nk.some(k=>entries[k] && entries[k].text)){ nk.forEach(k=>{ entries[k] = timedEntry(g.text, false, g.priority, g.color, g.tag, g.rem); });
+          moveRef(ref, 't|'+nk[0]); }
+        else { const it = { id:genId(), text:g.text, done:false, priority:g.priority||0 }; if(g.tag) it.tag = g.tag;
+          (untimed[untimedKey(ty,tmo,tda)] = untimed[untimedKey(ty,tmo,tda)]||[]).push(it);
+          moveRef(ref, 'u|'+it.id); }
+      } else { deleteUntimed(x.y,x.mo,x.da,x.it.id);
+        if(toBacklog) backlog.push({ id:genId(), text:x.it.text });
+        else (untimed[untimedKey(ty,tmo,tda)] = untimed[untimedKey(ty,tmo,tda)]||[]).push(Object.assign({}, x.it, { done:false })); }
+    });
+    lsSet('plannerWeekRevAt', isoDate(wrData.R.from.getFullYear(), wrData.R.from.getMonth()+1, wrData.R.from.getDate()));
+    await saveAll(); renderWeek(); refreshVisibleViews(); try{ updateBacklogBadge(); }catch(e){}
+    document.getElementById('weekRevOvl').classList.remove('open');
+    undoToast(toBacklog ? '📥 '+fa(picked.length)+' کار به «کارهای بی‌تاریخ» رفت' : '↪ '+fa(picked.length)+' کار به '+qaDayText(T)+' رفت', snap);
+  }
+  document.getElementById('wrMove').onclick = ()=> wrMove(false);
+  document.getElementById('wrBacklog').onclick = ()=> wrMove(true);
+  document.getElementById('wrAll').onclick = ()=>{ const cs = [...document.querySelectorAll('#wrList [data-wr]')], on = !cs.every(c=>c.checked); cs.forEach(c=>c.checked = on); };
+  // a gentle nudge on Friday evening and Saturday, once per week
+  function weekRevNudgeHTML(){
+    if(!feat('weekReview')) return '';
+    const n = new Date(), d = n.getDay(); if(!((d===5 && n.getHours()>=17) || d===6)) return '';
+    const R = wrRange(), key = isoDate(R.from.getFullYear(), R.from.getMonth()+1, R.from.getDate());
+    if(lsGet('plannerWeekRevAt')===key || lsGet('plannerWeekRevSkip')===key) return '';
+    return '<div class="wrNudge"><span>🗓 وقت مرور هفته است؛ کارهای جامانده را با یک لمس به هفتهٔ بعد ببر.</span><button type="button" class="schip" data-wropen="1">مرور هفته</button><button type="button" class="wrX" data-wrskip="'+key+'" aria-label="بستن">✕</button></div>';
+  }
+  document.addEventListener('click', e=>{
+    if(e.target.closest('[data-wropen]')) document.getElementById('openWeekRevBtn').click();
+    const x = e.target.closest('[data-wrskip]'); if(x){ lsSet('plannerWeekRevSkip', x.dataset.wrskip); x.closest('.wrNudge').remove(); }
+  });
   /* ---- weekly chart for the report tab ---- */
   /* ---- report chart: the user picks the range (suggested ranges or any two dates) ---- */
   const REP_RANGES = [ ['7','۷ روز اخیر'], ['14','۱۴ روز اخیر'], ['30','۳۰ روز اخیر'], ['week','این هفته'], ['lastweek','هفتهٔ قبل'], ['month','این ماه'], ['lastmonth','ماه قبل'], ['custom','بازهٔ دلخواه'] ];
@@ -7181,7 +7446,7 @@
     const last = +(lsGet('plannerAutoBackupAt')||0);
     if(!force && Date.now()-last < 7*86400000) return null;
     const now = new Date(), name = 'planner-auto-'+isoDate(now.getFullYear(),now.getMonth()+1,now.getDate())+'.json';
-    const data = JSON.stringify({ slotStep:STEP, entries, untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, exportedAt: now.toISOString() });
+    const data = JSON.stringify({ slotStep:STEP, entries, untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, goals, attach, exportedAt: now.toISOString() });
     try{ const r = JSON.parse(n.autoBackupJson(JSON.stringify({ name, data })));
       if(r && r.path){ lsSet('plannerAutoBackupAt', String(Date.now())); lsSet('plannerAutoBackupPath', r.path); return r.path; } }catch(e){}
     return null;
@@ -7232,7 +7497,7 @@
         const tpl = entries[d.g.keys[0]];
         d.g.keys.forEach(k=> delete entries[k]);
         keys.forEach(k=> entries[k] = Object.assign({}, tpl));
-        const oref = 't|'+d.g.keys[0]; if(checklists[oref] && keys.length){ checklists['t|'+keys[0]] = checklists[oref]; delete checklists[oref]; }
+        const oref = 't|'+d.g.keys[0]; if(keys.length) moveRef(oref, 't|'+keys[0]);
         await saveAll(); refreshVisibleViews();
         toast('جابه‌جا شد: '+fa(th)+':'+fa(pad2(tm)));
       };
@@ -7259,6 +7524,8 @@
     wire('openCdBtn','cdOvl','cdClose', renderCountdowns);
     wire('openBadgesBtn','badgeOvl','badgeClose', renderBadges);
     wire('openEveningBtn','eveOvl','eveClose', renderEvening);
+    wire('openGoalsBtn','goalOvl','goalClose', renderGoals);
+    wire('openWeekRevBtn','weekRevOvl','wrClose', renderWeekReview);
     const cb = document.getElementById('prefCheers');
     function paintCheers(){ cb.classList.toggle('on', cheersOn()); cb.textContent = cheersOn() ? '✓ پیام‌های تشویقی و جشن پایان روز روشن است' : 'پیام‌های تشویقی و جشن پایان روز'; }
     cb.onclick = ()=>{ lsSet('plannerCheers', cheersOn() ? '0' : '1'); paintCheers(); };
@@ -7643,7 +7910,7 @@
     updateOverdueBadge();
     setTimeout(scrollToNow, 60);
     try{ if(window.PlannerNotify) window.PlannerNotify.reschedule(); }catch(e){}
-    try{ countUseDay(); syncShortcuts(); window.__plannerTakeAction(); setTimeout(maybeAskRating, 4000); }catch(e){}
+    try{ attCleanup(); countUseDay(); syncShortcuts(); window.__plannerTakeAction(); setTimeout(maybeAskRating, 4000); }catch(e){}
   }
 
 

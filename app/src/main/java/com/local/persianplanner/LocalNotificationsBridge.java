@@ -326,6 +326,51 @@ public final class LocalNotificationsBridge {
         }
     }
 
+    /** Task attachments: pick (answer in window.__PlannerAttPicked), open, clean up unused copies. */
+    @JavascriptInterface
+    public String pickAttachJson(String raw) {
+        try {
+            activity.pickAttachment(new JSONObject(raw).optString("callback"));
+            return "{}";
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    @JavascriptInterface
+    public String openAttachJson(String raw) {
+        try {
+            final JSONObject o = new JSONObject(raw);
+            final boolean[] ok = { false };
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            activity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    ok[0] = activity.openAttachment(o.optString("file"), o.optString("mime"));
+                    done.countDown();
+                }
+            });
+            done.await(2, java.util.concurrent.TimeUnit.SECONDS);
+            return new JSONObject().put("ok", ok[0]).toString();
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    @JavascriptInterface
+    public String attCleanupJson(String raw) {
+        try {
+            org.json.JSONArray a = new JSONObject(raw).optJSONArray("keep");
+            java.util.HashSet<String> keep = new java.util.HashSet<>();
+            for (int i = 0; a != null && i < a.length(); i++) {
+                keep.add(a.optString(i));
+            }
+            return new JSONObject().put("deleted", activity.cleanAttachments(keep)).toString();
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
     /** Opens the phone's file picker for a backup file; see MainActivity.pickBackup. raw: {"callback":"id"} */
     @JavascriptInterface
     public String pickBackupJson(String raw) {
