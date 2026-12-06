@@ -12,8 +12,10 @@ aapt package -f --auto-add-overlay -M "$src/AndroidManifest.xml" -S "$src/res" -
   --min-sdk-version 21 --target-sdk-version 36 --version-code "$vcode" --version-name "$vname" -F "$b/unsigned.apk"
 ( cd "$b" && zip -q unsigned.apk classes.dex )
 zipalign -f -p 4 "$b/unsigned.apk" "$b/aligned.apk"
-apksigner sign --ks "$root/.signing/persian-planner-release.jks" --ks-key-alias androiddebugkey \
-  --ks-pass "file:$root/.signing/password.txt" \
+# default = Bazaar key (never change it). Other stores: KS=<keystore> KS_ALIAS=<alias> KS_PASS=<password file>
+ks="${KS:-$root/.signing/persian-planner-release.jks}"; ks_alias="${KS_ALIAS:-androiddebugkey}"; ks_pass="${KS_PASS:-$root/.signing/password.txt}"
+apksigner sign --ks "$ks" --ks-key-alias "$ks_alias" \
+  --ks-pass "file:$ks_pass" \
   --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
   --min-sdk-version 21 --out "$b/signed.apk" "$b/aligned.apk"
 zipalign -c -p 4 "$b/signed.apk"
