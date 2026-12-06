@@ -1,6 +1,11 @@
-Persian Planner 3.1.2 — verification (2026-12-06)
-package: name='com.local.persianplanner' versionCode='31002' versionName='3.1.2' targetSdkVersion='36' minSdk='21'
-APK (Cafe Bazaar): signed with .signing/persian-planner-release.jks (unchanged), SHA-256 1e08a903…187b5953, v1+v2+v3; apksigner verify OK; APK contract test passed.
-AAB (Google Play): scripts/build_aab_ubuntu.sh, signed with the separate upload key .signing/play-upload.jks (Play refuses "Android Debug" certificates).
-Tests: npm test 29/29 PASS; persona harness 10 users (u1–u5 + v1–v5: Arabic 320px, per-task reminders with native mock, system/calendar settings, calendar edges, tablets 800x1280/1280x800/600x960) clean.
-3.1.2 changes: targetSdk 36 with edge-to-edge insets (status/nav bars, cutout, keyboard) on Android 15+; occasions and Gregorian/Hijri line localized (en/ru/ar); select picker kept on screen; long quick-add toast clipped; dead PWA links removed.
+Persian Planner 3.1.3 — verification (2026-12-06)
+package: name='com.local.persianplanner' versionCode='31003' versionName='3.1.3' targetSdkVersion='36' minSdk='21'
+Bazaar APK cert SHA-256 1e08a903…187b5953 (unchanged key); Myket APK cert SHA-256 d67e4c2b…629840 (Myket key). assets/store.txt = bazaar / myket.
+APK contract test: passed (Bazaar APK). npm test: 29 PASS + quick-add parser 43/43.
+Browser personas: u1–u5, v1–v5, b1, s1, s2, g1, e1, q1, q2 — no issues (u5: expected note).
+3.1.3 changes: backup/restore with file picker, counts, merge or replace; widget from–to time and sub-items; morning/evening notification switch and sound;
+settings reorganised; natural-language quick add (relative weeks, weekdays, 15.5, Persian/Latin digits, ranges, «هر دوشنبه»), review-before-add card, live chips,
+one-tap tags, tag/emoji suggestion; voice input via the phone's speech service; launcher shortcuts; store-aware rating prompt; password-encrypted backup;
+tag filter in day/week/month; weekly review with rollover; goals and projects; task attachments; QR transfer between devices (camera asked only on tap);
+translations en/ru/ar for all new text. New permission: CAMERA (runtime on Android 6+, install-time on Android 5).
+Not yet tested on a real device: voice, camera/QR scanning, shortcuts, rating intents, attachments.
