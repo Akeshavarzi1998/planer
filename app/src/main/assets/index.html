@@ -1672,6 +1672,8 @@
         <button class="toggle" type="button" data-f="shortcuts" data-t="میان‌بُرها با نگه‌داشتن آیکون برنامه">میان‌بُرها با نگه‌داشتن آیکون برنامه</button>
         <div class="setNote">انگشتت را روی آیکون برنامه نگه دار: «کار جدید»، «کارهای امروز» و «گفتن کار با صدا».</div>
         <button class="toggle" type="button" data-f="rate" data-t="درخواست امتیاز (حداکثر دو بار)">درخواست امتیاز (حداکثر دو بار)</button>
+        <div class="fieldLabel">پشتیبان</div>
+        <button class="toggle" type="button" data-f="encBackup" data-t="گزینهٔ «فایل با رمز» در پشتیبان‌گیری">گزینهٔ «فایل با رمز» در پشتیبان‌گیری</button>
         <div id="featMore"></div>
       </div>
     </div>
@@ -2069,10 +2071,26 @@
     <div class="row"><button class="btn ghost" id="restoreClose" type="button">انصراف</button></div>
   </div>
 </div>
+<div class="ovl" id="bkPassOvl">
+  <div class="sheet">
+    <h2>🔐 فایل رمزدار</h2>
+    <div class="when">این پشتیبان با رمز ذخیره شده. رمزی را که موقع خروجی گرفتن گذاشتی وارد کن.</div>
+    <input id="bkPassIn" class="recField" type="password" autocomplete="off" placeholder="رمز فایل">
+    <div class="setNote" id="bkPassMsg" hidden></div>
+    <div class="row"><button class="btn save" id="bkPassOk" type="button">باز کردن</button><button class="btn ghost" id="bkPassCancel" type="button">انصراف</button></div>
+  </div>
+</div>
+
 <div class="ovl" id="backupOvl">
   <div class="sheet">
     <h2>پشتیبان‌گیری</h2>
     <div class="when">کل اطلاعاتِ برنامه‌ریز رو به فایل ذخیره کن یا از یه فایل قبلی برگردون</div>
+    <button class="toggle" id="backupEncToggle" type="button" data-t="فایل با رمز (رمزگذاری‌شده)">فایل با رمز (رمزگذاری‌شده)</button>
+    <div id="backupPassRow" hidden>
+      <input id="backupPass" class="recField" type="password" autocomplete="new-password" placeholder="رمز فایل (حداقل ۴ حرف)">
+      <input id="backupPass2" class="recField" type="password" autocomplete="new-password" placeholder="تکرار رمز">
+      <div class="setNote">این رمز را جایی یادداشت کن؛ بدون آن، فایل در هیچ گوشی‌ای باز نمی‌شود. پشتیبان خودکار هفتگی بدون رمز ذخیره می‌شود.</div>
+    </div>
     <div class="row" style="margin-top:2px;">
       <button class="btn save" id="backupExportBtn" type="button">⬇️ خروجی گرفتن</button>
     </div>
@@ -3536,7 +3554,7 @@
   // no slotStep marker and is expanded once: each old 15-minute key becomes three 5-minute keys.
   const STEP = 5;
   // every new feature can be switched off in Settings › «⚡ ثبت سریع و امکانات»
-  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1 };
+  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1 };
   function feat(k){ try{ const o = JSON.parse(lsGet('plannerFeatures')||'{}'); if(k in o) return !!o[k]; }catch(e){} return !!FEAT_DEF[k]; }
   function setFeat(k, v){ let o = {}; try{ o = JSON.parse(lsGet('plannerFeatures')||'{}'); }catch(e){} o[k] = v ? 1 : 0; lsSet('plannerFeatures', JSON.stringify(o));
     try{ document.dispatchEvent(new Event('featchange')); }catch(e){} }
@@ -5303,8 +5321,38 @@
       await SH.share({ title:'پشتیبان برنامه‌ریز', text:'فایل پشتیبان برنامه‌ریز', url:uri, dialogTitle:'ارسال فایل پشتیبان' }); return true; }
     catch(e){ return false; }
   }
+  /* ---- password-protected backup: PBKDF2-SHA256 → AES-256-GCM (WebCrypto, nothing leaves the phone) ---- */
+  const b64 = buf => { let s = ''; const u = new Uint8Array(buf); for(let i=0;i<u.length;i+=0x8000) s += String.fromCharCode.apply(null, u.subarray(i,i+0x8000)); return btoa(s); };
+  const unb64 = t => Uint8Array.from(atob(t), c=>c.charCodeAt(0));
+  function cryptoOk(){ return !!(window.crypto && crypto.subtle && window.TextEncoder); }
+  async function bkKey(pass, salt, iter){
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name:'PBKDF2', salt, iterations:iter, hash:'SHA-256' }, base, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
+  }
+  async function encryptBackup(json, pass){
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 150000;
+    const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, await bkKey(pass, salt, iter), new TextEncoder().encode(json));
+    return JSON.stringify({ app:'barnameriz', format:2, enc:'aes-256-gcm', kdf:'pbkdf2-sha256', iter, exportedAt:new Date().toISOString(), salt:b64(salt), iv:b64(iv), data:b64(ct) });
+  }
+  async function decryptBackup(o, pass){
+    const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv:unb64(o.iv) }, await bkKey(pass, unb64(o.salt), +o.iter||150000), unb64(o.data));
+    return new TextDecoder().decode(pt);
+  }
+  let bkEnc = false;
+  function paintBkEnc(){ const t = document.getElementById('backupEncToggle'); t.hidden = !feat('encBackup') || !cryptoOk(); if(t.hidden) bkEnc = false;
+    t.classList.toggle('on', bkEnc); t.textContent = (bkEnc ? '✓ ' : '')+trText(t.dataset.t); document.getElementById('backupPassRow').hidden = !bkEnc; }
+  document.getElementById('backupEncToggle').onclick = ()=>{ bkEnc = !bkEnc; paintBkEnc(); };
+  document.getElementById('openBackupBtn').addEventListener('click', paintBkEnc); document.addEventListener('featchange', paintBkEnc);
   document.getElementById('backupExportBtn').onclick = async ()=>{
-    const json = JSON.stringify(backupObject()), name = stampName('planner-backup');
+    let json = JSON.stringify(backupObject()), name = stampName('planner-backup');
+    if(bkEnc){
+      const p1 = document.getElementById('backupPass').value, p2 = document.getElementById('backupPass2').value;
+      if(p1.length<4){ backupMsg('رمز فایل باید حداقل ۴ حرف باشد.', true); return; }
+      if(p1!==p2){ backupMsg('رمز و تکرار آن یکی نیستند.', true); return; }
+      try{ json = await encryptBackup(json, p1); }catch(e){ backupMsg('رمزگذاری روی این گوشی انجام نشد.', true); return; }
+      name = name.replace('planner-backup','planner-backup-locked');
+      document.getElementById('backupPass').value = ''; document.getElementById('backupPass2').value = '';
+    }
     const n = window.PlannerNative;
     if(n && typeof n.autoBackupJson==='function'){
       let r = null; try{ r = JSON.parse(n.autoBackupJson(JSON.stringify({ name, data:json }))); }catch(e){}
@@ -5354,7 +5402,15 @@
       settings:obj(d.settings), sys:d.sys && typeof d.sys==='object' ? d.sys : null, exportedAt:d.exportedAt||'' } };
   }
   function countTimed(ent){ let n = 0, prev = ''; Object.keys(ent).sort().forEach(k=>{ const e = ent[k]; if(!e || !e.text) { prev=''; return; } const id = k.slice(0,10)+e.text; if(id!==prev) n++; prev = id; }); return n; }
+  let bkPending = null;
   function openRestore(text, name){
+    let o = null; try{ o = JSON.parse(String(text).replace(/^\ufeff/,'')); }catch(e){}
+    if(o && o.enc && o.data){
+      if(!cryptoOk()){ backupMsg('این فایل رمزدار است و این گوشی نمی‌تواند بازش کند.', true); return; }
+      bkPending = { o, name }; document.getElementById('bkPassIn').value = ''; document.getElementById('bkPassMsg').hidden = true;
+      backupOvl.classList.remove('open'); document.getElementById('bkPassOvl').classList.add('open');
+      setTimeout(()=>document.getElementById('bkPassIn').focus(), 80); return;
+    }
     const p = parseBackup(text);
     if(p.err){ backupMsg(p.err, true); return; }
     restoreData = p.d; const d = p.d;
@@ -5368,6 +5424,14 @@
     st.hidden = !hasSet; st.classList.toggle('on', hasSet);
     backupOvl.classList.remove('open'); restoreOvl.classList.add('open');
   }
+  document.getElementById('bkPassOk').onclick = async ()=>{
+    if(!bkPending) return; const pass = document.getElementById('bkPassIn').value, msg = document.getElementById('bkPassMsg');
+    try{ const plain = await decryptBackup(bkPending.o, pass); const nm = bkPending.name; bkPending = null;
+      document.getElementById('bkPassOvl').classList.remove('open'); openRestore(plain, nm); }
+    catch(e){ msg.hidden = false; msg.style.color = '#B23B3B'; msg.textContent = trText('رمز درست نیست. دوباره امتحان کن.'); }
+  };
+  document.getElementById('bkPassIn').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); document.getElementById('bkPassOk').click(); } });
+  document.getElementById('bkPassCancel').onclick = ()=>{ bkPending = null; document.getElementById('bkPassOvl').classList.remove('open'); };
   document.getElementById('restoreSettings').onclick = e=> e.currentTarget.classList.toggle('on');
   document.getElementById('restoreClose').onclick = ()=>{ restoreData = null; restoreOvl.classList.remove('open'); };
   function mergeById(local, incoming, keyOf){
