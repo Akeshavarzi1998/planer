@@ -9,7 +9,7 @@ mapfile -t java_sources < <(find "$src/java" -type f -name '*.java' | sort)
 java -jar "$root/tools/ecj-3.40.0.jar" -1.8 -proc:none -nowarn -classpath "$android_jar" -d "$b/classes" "${java_sources[@]}"
 dalvik-exchange --dex --min-sdk-version=21 --output="$b/classes.dex" "$b/classes"
 aapt package -f --auto-add-overlay -M "$src/AndroidManifest.xml" -S "$src/res" -A "$src/assets" -I "$android_jar" \
-  --min-sdk-version 21 --target-sdk-version 34 --version-code "$vcode" --version-name "$vname" -F "$b/unsigned.apk"
+  --min-sdk-version 21 --target-sdk-version 36 --version-code "$vcode" --version-name "$vname" -F "$b/unsigned.apk"
 ( cd "$b" && zip -q unsigned.apk classes.dex )
 zipalign -f -p 4 "$b/unsigned.apk" "$b/aligned.apk"
 apksigner sign --ks "$root/.signing/persian-planner-release.jks" --ks-key-alias androiddebugkey \

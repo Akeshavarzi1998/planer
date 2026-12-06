@@ -36,7 +36,7 @@ public final class MainActivity extends Activity {
         webView = new WebView(this);
         webView.setBackgroundColor(Color.WHITE);
         webView.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        setContentView(webView);
+        setContentView(buildRoot());
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -59,6 +59,54 @@ public final class MainActivity extends Activity {
 
         NotificationPublisher.ensureDefaultChannel(this);
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    /**
+     * Android 15+ (target 35/36) always draws the app edge-to-edge. Keep the page
+     * out from under the status bar, navigation bar, display cutout and keyboard by
+     * padding it with two bars in the old system-bar colours.
+     */
+    private View buildRoot() {
+        if (Build.VERSION.SDK_INT < 35) {
+            return webView;
+        }
+        final android.widget.LinearLayout root = new android.widget.LinearLayout(this);
+        root.setOrientation(android.widget.LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.WHITE);
+        final View top = new View(this);
+        final View bottom = new View(this);
+        top.setBackgroundColor(Res.color(this, "app_status_bar", 0xFFEEE8DC));
+        bottom.setBackgroundColor(Res.color(this, "app_navigation_bar", Color.WHITE));
+        root.addView(top, new android.widget.LinearLayout.LayoutParams(-1, 0));
+        root.addView(webView, new android.widget.LinearLayout.LayoutParams(-1, 0, 1f));
+        root.addView(bottom, new android.widget.LinearLayout.LayoutParams(-1, 0));
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets insets) {
+                int types = android.view.WindowInsets.Type.systemBars()
+                        | android.view.WindowInsets.Type.displayCutout();
+                android.graphics.Insets bars = insets.getInsets(types);
+                android.graphics.Insets ime = insets.getInsets(android.view.WindowInsets.Type.ime());
+                setHeight(top, bars.top);
+                setHeight(bottom, Math.max(bars.bottom, ime.bottom));
+                root.setPadding(bars.left, 0, bars.right, 0);
+                return android.view.WindowInsets.CONSUMED;
+            }
+        });
+        try {
+            getWindow().setNavigationBarContrastEnforced(false);
+        } catch (Throwable ignored) {
+            // cosmetic only
+        }
+        return root;
+    }
+
+    private static void setHeight(View v, int h) {
+        android.view.ViewGroup.LayoutParams lp = v.getLayoutParams();
+        if (lp.height != h) {
+            lp.height = h;
+            v.setLayoutParams(lp);
+        }
     }
 
     public void requestNotificationAccess(final String callbackId) {

@@ -1,13 +1,6 @@
-Persian Planner 3.1.1 — verification (2026-12-06)
-package: name='com.local.persianplanner' versionCode='31001' versionName='3.1.1' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
-Verified using v1 scheme (JAR signing): true
-Verified using v2 scheme (APK Signature Scheme v2): true
-Verified using v3 scheme (APK Signature Scheme v3): true
-Signer #1 certificate SHA-256 digest: 1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953
-Signer #1 certificate SHA-1 digest: 5d08264b44e0e53fbccc70b4f016474cc6c5ab5c
-Signer #1 public key SHA-256 digest: 353a102774907fe76fdc2387261a21cb48d181a864ef125b74816facf0a177df
-Signer #1 public key SHA-1 digest: 67c2a2aece338209c9ee20735fff4252d2c9489b
-sha256(apk): 172939f51e27b591751d34f84b99253807e7f0c6db150c2ca75a646fda9f9ecd
-npm test: 29 PASS; tests/test_apk_contract.sh: passed
-3.1.1: delete-confirm stacking, tools centering, month cell overlap, week now-cell, quick-add ZWNJ, toast over sheet buttons, sheet × close, motion demo, recovery notice; compact <select> picker; per-task reminders (when/sound/repeat); phone sound picker + own volume; widget fonts/size (FontViews), glance widget fix (<View>), list/progress widget previews; status-bar month; Gregorian/Hijri + occasions (Iranian/religious/world) in notification, day and month views, toggles in Settings; app icon redone (adaptive foreground with safe zone, green background), status icon calendar-check.
-Not yet tested on a real device: widgets, fonts in widgets, ongoing notification, tiles, custom sound/volume.
+Persian Planner 3.1.2 — verification (2026-12-06)
+package: name='com.local.persianplanner' versionCode='31002' versionName='3.1.2' targetSdkVersion='36' minSdk='21'
+APK (Cafe Bazaar): signed with .signing/persian-planner-release.jks (unchanged), SHA-256 1e08a903…187b5953, v1+v2+v3; apksigner verify OK; APK contract test passed.
+AAB (Google Play): scripts/build_aab_ubuntu.sh, signed with the separate upload key .signing/play-upload.jks (Play refuses "Android Debug" certificates).
+Tests: npm test 29/29 PASS; persona harness 10 users (u1–u5 + v1–v5: Arabic 320px, per-task reminders with native mock, system/calendar settings, calendar edges, tablets 800x1280/1280x800/600x960) clean.
+3.1.2 changes: targetSdk 36 with edge-to-edge insets (status/nav bars, cutout, keyboard) on Android 15+; occasions and Gregorian/Hijri line localized (en/ru/ar); select picker kept on screen; long quick-add toast clipped; dead PWA links removed.

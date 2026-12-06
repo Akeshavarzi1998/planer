@@ -18,4 +18,16 @@ final class Res {
     static int drawable(Context context, String name) {
         return context.getResources().getIdentifier(name, "drawable", context.getPackageName());
     }
+
+    static int color(Context context, String name, int fallback) {
+        int id = context.getResources().getIdentifier(name, "color", context.getPackageName());
+        if (id == 0) {
+            return fallback;
+        }
+        try {
+            return context.getResources().getColor(id, null);
+        } catch (RuntimeException e) {
+            return fallback;
+        }
+    }
 }
