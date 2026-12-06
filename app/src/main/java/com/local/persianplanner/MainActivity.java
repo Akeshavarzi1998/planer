@@ -134,6 +134,18 @@ public final class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == CAMERA_PERMISSION_REQUEST) {
+            android.webkit.PermissionRequest req = pendingCameraRequest;
+            pendingCameraRequest = null;
+            if (req != null) {
+                if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    req.grant(new String[] { android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+                } else {
+                    req.deny();
+                }
+            }
+            return;
+        }
         if (requestCode != NOTIFICATION_PERMISSION_REQUEST) {
             return;
         }
@@ -714,7 +726,40 @@ public final class MainActivity extends Activity {
                 return false;
             }
         }
+
+        /** The QR receiver asks for the camera; Android asks the user only now, never at install. */
+        @Override
+        public void onPermissionRequest(final android.webkit.PermissionRequest request) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    boolean video = false;
+                    for (String r : request.getResources()) {
+                        if (android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) {
+                            video = true;
+                        }
+                    }
+                    if (!video) {
+                        request.deny();
+                        return;
+                    }
+                    if (Build.VERSION.SDK_INT >= 23
+                            && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                        if (pendingCameraRequest != null) {
+                            pendingCameraRequest.deny();
+                        }
+                        pendingCameraRequest = request;
+                        requestPermissions(new String[] { Manifest.permission.CAMERA }, CAMERA_PERMISSION_REQUEST);
+                        return;
+                    }
+                    request.grant(new String[] { android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+                }
+            });
+        }
     }
+
+    private static final int CAMERA_PERMISSION_REQUEST = 4402;
+    private android.webkit.PermissionRequest pendingCameraRequest;
 
     /**
      * Opens the phone's file picker for a backup (.json, any folder, Download/Barnameriz included).

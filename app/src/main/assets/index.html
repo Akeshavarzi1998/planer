@@ -485,6 +485,19 @@
   .attIco{width:42px;height:42px;border-radius:8px;background:var(--olive-soft);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;}
   .attName{flex:1;min-width:0;font-size:13px;overflow:hidden;} .attName bdi{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .attName small{color:var(--muted);font-size:11px;}
+  .qrTut{background:var(--olive-soft);border-radius:12px;padding:8px 12px;margin:4px 0 10px;font-size:12.5px;line-height:1.9;}
+  .qrTut summary{cursor:pointer;font-weight:700;color:var(--teal);}
+  .qrTut ol{margin:6px 0 4px;padding-inline-start:18px;}
+  .qrBox{width:min(78vw,340px);margin:8px auto 4px;background:#fff;border-radius:12px;padding:6px;box-shadow:0 0 0 1px var(--line);}
+  .qrBox:empty{display:none;} .qrBox svg{display:block;width:100%;height:auto;}
+  .qrMsg{text-align:center;}
+  #qrSpeed{justify-content:center;}
+  #qrVideoWrap{position:relative;margin:8px auto;width:min(84vw,360px);border-radius:14px;overflow:hidden;background:#000;}
+  #qrVideo{display:block;width:100%;height:auto;}
+  .qrFrame{position:absolute;inset:14%;border:3px solid rgba(255,255,255,.85);border-radius:12px;pointer-events:none;}
+  .qrBar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0 2px;} .qrBar b{display:block;height:100%;width:0;background:var(--teal);transition:width .2s;}
+  .qrCount{text-align:center;font-size:12px;color:var(--muted);}
+  body.dark .qrTut{background:#2A302B;}
   .qaLive{display:flex;flex-wrap:wrap;gap:4px;margin:-2px 0 6px;}
   .qaLive:empty,.qaTagRow:empty{display:none;}
   .qaChip{font-size:11.5px;color:var(--ink);background:var(--olive-soft);border-radius:8px;padding:3px 8px;line-height:1.6;}
@@ -1718,6 +1731,7 @@
         <button class="toggle" type="button" data-f="attach" data-t="پیوست عکس و فایل به کارها">پیوست عکس و فایل به کارها</button>
         <div class="setNote">فایل‌ها فقط روی همین گوشی نگه داشته می‌شوند و در فایل پشتیبان نمی‌آیند.</div>
         <div class="fieldLabel">پشتیبان</div>
+        <button class="toggle" type="button" data-f="qrSync" data-t="انتقال با QR بین گوشی و تبلت">انتقال با QR بین گوشی و تبلت</button>
         <button class="toggle" type="button" data-f="encBackup" data-t="گزینهٔ «فایل با رمز» در پشتیبان‌گیری">گزینهٔ «فایل با رمز» در پشتیبان‌گیری</button>
         <div id="featMore"></div>
       </div>
@@ -1777,6 +1791,7 @@
       <button class="accHead" type="button"><span><b>💾 پشتیبان و انتقال به دستگاه دیگر</b><small>ذخیره در فایل، بازیابی، ادغام گوشی و تبلت، پشتیبان خودکار</small></span><span class="accCaret">˅</span></button>
       <div class="accBody">
         <button class="setItem" id="openBackupBtn" type="button"><span>💾</span><span>پشتیبان دستی و بازیابی<small>خروجی گرفتن، بازیابی از فایل و پشتیبان خودکار هفتگی</small></span></button>
+        <button class="setItem" id="openQrBtn2" type="button"><span>📲</span><span>انتقال با QR<small>گوشی و تبلت کنار هم، بدون اینترنت؛ با آموزش قدم‌به‌قدم</small></span></button>
         <button class="toggle" id="backupRemindToggle" type="button">یادآوری پشتیبان‌گیری</button>
         <div class="setNote" id="backupRemindInfo"></div>
       </div>
@@ -2136,7 +2151,7 @@
 <!-- backup / restore sheet -->
 <div class="ovl" id="restoreOvl">
   <div class="sheet">
-    <h2>بازیابی از فایل پشتیبان</h2>
+    <h2 id="restoreTitle">بازیابی از فایل پشتیبان</h2>
     <div class="when" id="restoreInfo"></div>
     <div class="restoreSum" id="restoreSum"></div>
     <div class="setNote">«جایگزینی» همهٔ اطلاعات فعلی را با فایل عوض می‌کند. «ادغام» کارهای فایل را به کارهای فعلی اضافه می‌کند و چیزی پاک نمی‌شود؛ برای یکی کردن گوشی و تبلت مناسب است.</div>
@@ -2146,6 +2161,36 @@
     <div class="row"><button class="btn ghost" id="restoreClose" type="button">انصراف</button></div>
   </div>
 </div>
+<div class="ovl" id="qrOvl">
+  <div class="sheet">
+    <h2>📲 انتقال به گوشی یا تبلت دیگر با QR</h2>
+    <div class="when">بدون اینترنت و بدون حساب کاربری؛ فقط دو دستگاه کنار هم</div>
+    <details class="qrTut" id="qrTut">
+      <summary>چطور کار می‌کند؟</summary>
+      <ol>
+        <li>روی دستگاهی که اطلاعات را دارد «ارسال از این دستگاه» را بزن. چند کد QR پشت سر هم نمایش داده می‌شود.</li>
+        <li>روی دستگاه دیگر همین صفحه را باز کن و «دریافت در این دستگاه» ← «روشن کردن دوربین» را بزن. اجازهٔ دوربین فقط همین لحظه پرسیده می‌شود.</li>
+        <li>دوربین را روبه‌روی صفحهٔ دستگاه اول نگه دار تا نوار پر شود. لازم نیست کدها را به ترتیب ببیند.</li>
+        <li>فهرستی با تعداد کارها، عادت‌ها و … نشان داده می‌شود. «ادغام» اطلاعات دو دستگاه را یکی می‌کند؛ «جایگزینی» اطلاعات این دستگاه را با اطلاعات رسیده عوض می‌کند.</li>
+      </ol>
+      <div class="setNote">برای اینکه دو دستگاه هم‌زمان به‌روز بمانند، هر بار یکی را به دیگری بفرست و «ادغام» را بزن. پیوست‌ها (عکس و فایل) منتقل نمی‌شوند.</div>
+    </details>
+    <div class="suggest" id="qrModes"><button type="button" class="schip" data-qrm="send">ارسال از این دستگاه</button><button type="button" class="schip" data-qrm="recv">دریافت در این دستگاه</button></div>
+    <div id="qrSendPane">
+      <div class="qrBox" id="qrSendBox"></div>
+      <div class="setNote qrMsg" id="qrSendMsg"></div>
+      <div class="suggest" id="qrSpeed"><button type="button" class="schip" data-qrs="700">آهسته</button><button type="button" class="schip on" data-qrs="350">معمولی</button><button type="button" class="schip" data-qrs="200">سریع</button></div>
+    </div>
+    <div id="qrRecvPane" hidden>
+      <button class="btn save" id="qrRecvStart" type="button" style="width:100%">📷 روشن کردن دوربین</button>
+      <div id="qrVideoWrap" hidden><video id="qrVideo" muted playsinline></video><div class="qrFrame"></div></div>
+      <div class="qrBar"><b id="qrBarIn"></b></div><div class="qrCount" id="qrCount"></div>
+      <div class="setNote qrMsg" id="qrRecvMsg"></div>
+    </div>
+    <div class="row"><button class="btn ghost" id="qrClose" type="button">بستن</button></div>
+  </div>
+</div>
+
 <div class="ovl" id="bkPassOvl">
   <div class="sheet">
     <h2>🔐 فایل رمزدار</h2>
@@ -2172,6 +2217,7 @@
     <div class="row">
       <button class="btn ghost" id="backupImportBtn" type="button">⬆️ بازیابی از فایل</button>
     </div>
+    <button class="addRow" id="openQrBtn" type="button">📲 انتقال به گوشی یا تبلت دیگر با QR</button>
     <div class="setNote" id="backupResult" hidden></div>
     <button class="addRow" id="backupShareBtn" type="button" hidden>📤 ارسال فایل (به تبلت، تلگرام، ایمیل…)</button>
     <input type="file" id="backupFileInput" accept=".json,application/json,text/plain,application/octet-stream" style="display:none;">
@@ -5522,6 +5568,7 @@
     const p = parseBackup(text);
     if(p.err){ backupMsg(p.err, true); return; }
     restoreData = p.d; const d = p.d;
+    document.getElementById('restoreTitle').textContent = trText(name===trText('دریافت با QR') ? 'اطلاعات رسیده با QR' : 'بازیابی از فایل پشتیبان');
     let when = ''; if(d.exportedAt){ const t = new Date(d.exportedAt); if(!isNaN(t)){ const [jy,jm,jd] = toJalaali(t.getFullYear(),t.getMonth()+1,t.getDate()); when = fa(jd)+' '+JALALI_MONTHS[jm-1]+' '+fa(jy)+' ساعت '+fa(t.getHours())+':'+fa(pad2(t.getMinutes())); } }
     document.getElementById('restoreInfo').textContent = (name ? name+' – ' : '') + (when ? 'ساخته‌شده در '+when : 'تاریخ ساخت نامعلوم');
     const nu = Object.values(d.untimed).reduce((a,v)=>a+(Array.isArray(v)?v.length:0),0);
@@ -5541,6 +5588,133 @@
   document.getElementById('bkPassIn').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); document.getElementById('bkPassOk').click(); } });
   document.getElementById('bkPassCancel').onclick = ()=>{ bkPending = null; document.getElementById('bkPassOvl').classList.remove('open'); };
   document.getElementById('restoreSettings').onclick = e=> e.currentTarget.classList.toggle('on');
+  /* ===================== phone ↔ tablet by QR codes (no internet, no account) =====================
+     sender: the backup is packed (runs of 5-minute slots → one item), deflated and shown as a loop of QR codes;
+     receiver: the camera reads them in any order, then the usual summary → «ادغام» or «جایگزینی». */
+  function loadVendor(src){ return new Promise((ok,no)=>{ if(document.querySelector('script[data-vendor="'+src+'"]')) return ok();
+    const sc = document.createElement('script'); sc.src = './vendor/'+src; sc.dataset.vendor = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
+  function packEntries(ent){
+    const out = []; let run = null;
+    Object.keys(ent).filter(k=>ent[k] && ent[k].text).sort((a,b)=>{ const pa = a.split('-').map(Number), pb = b.split('-').map(Number);
+      for(let i=0;i<5;i++){ if(pa[i]!==pb[i]) return pa[i]-pb[i]; } return 0; }).forEach(k=>{
+      const p = k.split('-').map(Number), t = p[3]*60+p[4], day = k.slice(0,10), js = JSON.stringify(ent[k]);
+      if(run && run.day===day && run.js===js && run.t+run.n*STEP===t) run.n++;
+      else { if(run) out.push([run.k, run.n, run.e]); run = { k, day, js, t, n:1, e:ent[k] }; } });
+    if(run) out.push([run.k, run.n, run.e]);
+    return out;
+  }
+  function unpackEntries(list){
+    const ent = {};
+    (list||[]).forEach(([k,n,e])=>{ const p = String(k).split('-').map(Number), t0 = p[3]*60+p[4];
+      for(let i=0;i<Math.min(+n||1, 288);i++){ const t = t0+i*STEP; if(t>=1440) break; ent[dtKey(p[0],p[1],p[2],Math.floor(t/60),t%60)] = Object.assign({}, e); } });
+    return ent;
+  }
+  async function zipText(text){
+    const bytes = new TextEncoder().encode(text);
+    if(!window.CompressionStream) return { z:0, b:bytes };
+    const st = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return { z:1, b:new Uint8Array(await new Response(st).arrayBuffer()) };
+  }
+  async function unzipBytes(z, bytes){
+    if(!+z) return new TextDecoder().decode(bytes);
+    const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new TextDecoder().decode(await new Response(st).arrayBuffer());
+  }
+  const QR_CHUNK = 480;
+  async function qrFrames(){
+    const o = backupObject(); const ep = packEntries(o.entries); delete o.entries; o.ep = ep; o.via = 'qr';
+    // the tick history is long and belongs to this device; the codes stay fewer without it
+    if(o.settings) delete o.settings.plannerAudit;
+    const { z, b } = await zipText(JSON.stringify(o)), data = b64(b), sid = Date.now().toString(36).slice(-5);
+    const n = Math.max(1, Math.ceil(data.length/QR_CHUNK)), frames = [];
+    for(let i=0;i<n;i++) frames.push('BRZ1|'+sid+'|'+z+'|'+(i+1)+'|'+n+'|'+data.slice(i*QR_CHUNK, (i+1)*QR_CHUNK));
+    return frames;
+  }
+  function qrSVG(text){
+    const q = qrcode(0, 'L'); q.addData(text, 'Byte'); q.make();
+    const c = q.getModuleCount(), m = 2; let d = '';
+    for(let r=0;r<c;r++) for(let k=0;k<c;k++) if(q.isDark(r,k)) d += 'M'+(k+m)+' '+(r+m)+'h1v1h-1z';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(c+2*m)+' '+(c+2*m)+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+  }
+  const qrOvl = document.getElementById('qrOvl');
+  let qrTimer = null, qrStream = null, qrScanT = null, qrGot = null, qrSpeed = 350;
+  function qrStop(){
+    clearInterval(qrTimer); qrTimer = null; clearTimeout(qrScanT); qrScanT = null;
+    if(qrStream){ try{ qrStream.getTracks().forEach(t=>t.stop()); }catch(e){} qrStream = null; }
+    const v = document.getElementById('qrVideo'); if(v) v.srcObject = null;
+  }
+  function qrMode(m){
+    qrStop();
+    document.querySelectorAll('#qrModes [data-qrm]').forEach(b=>b.classList.toggle('on', b.dataset.qrm===m));
+    document.getElementById('qrSendPane').hidden = m!=='send'; document.getElementById('qrRecvPane').hidden = m!=='recv';
+    document.getElementById('qrRecvStart').hidden = false; document.getElementById('qrVideoWrap').hidden = true;
+    document.getElementById('qrRecvMsg').textContent = ''; document.getElementById('qrSendBox').innerHTML = ''; document.getElementById('qrSendMsg').textContent = '';
+    if(m==='send') qrSend();
+  }
+  async function qrSend(){
+    const box = document.getElementById('qrSendBox'), msg = document.getElementById('qrSendMsg');
+    msg.textContent = trText('در حال آماده کردن کدها…');
+    try{ await loadVendor('qrcode.js'); }catch(e){ msg.textContent = trText('ساخت کد QR ممکن نشد.'); return; }
+    const frames = await qrFrames(); let i = 0;
+    const show = ()=>{ box.innerHTML = qrSVG(frames[i]); msg.textContent = 'کد '+fa(i+1)+' از '+fa(frames.length)+' – گوشی دیگر را روبه‌روی صفحه نگه دار'; i = (i+1)%frames.length; };
+    show(); if(frames.length>1) qrTimer = setInterval(show, qrSpeed);
+    try{ if(window.PlannerNative && window.PlannerNative.keepScreenOnJson) window.PlannerNative.keepScreenOnJson('{"on":true}'); }catch(e){}
+  }
+  async function qrRecvStart(){
+    const msg = document.getElementById('qrRecvMsg');
+    if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ msg.textContent = trText('این گوشی اجازهٔ استفاده از دوربین را به برنامه نمی‌دهد؛ از «پشتیبان دستی» و فرستادن فایل استفاده کن.'); return; }
+    try{ await loadVendor('jsQR.js'); }catch(e){ msg.textContent = trText('خواندن کد QR ممکن نشد.'); return; }
+    try{ qrStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment', width:{ ideal:1280 }, height:{ ideal:720 } }, audio:false }); }
+    catch(e){ msg.textContent = trText(/NotAllowed|Permission/i.test(e && e.name || '') ? 'اجازهٔ دوربین داده نشد. اگر اشتباهی «نه» زدی، از تنظیمات گوشی › برنامه‌ها › برنامه‌ریز › مجوزها، دوربین را روشن کن.' : 'دوربین باز نشد.'); return; }
+    const v = document.getElementById('qrVideo'); v.srcObject = qrStream; v.setAttribute('playsinline',''); try{ await v.play(); }catch(e){}
+    document.getElementById('qrRecvStart').hidden = true; document.getElementById('qrVideoWrap').hidden = false;
+    qrGot = null; qrBar(0,0); msg.textContent = trText('دوربین را روبه‌روی کدهای گوشی دیگر نگه دار.');
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently:true });
+    const tick = ()=>{
+      if(!qrStream) return;
+      if(v.readyState>=2 && v.videoWidth){
+        const s = Math.min(1, 720/Math.max(v.videoWidth, v.videoHeight)); cv.width = Math.round(v.videoWidth*s); cv.height = Math.round(v.videoHeight*s);
+        cx.drawImage(v, 0, 0, cv.width, cv.height);
+        const img = cx.getImageData(0, 0, cv.width, cv.height), r = window.jsQR(img.data, cv.width, cv.height, { inversionAttempts:'dontInvert' });
+        if(r && r.data) qrTake(r.data);
+      }
+      if(qrStream) qrScanT = setTimeout(tick, 90);
+    };
+    tick();
+  }
+  window.__qrTake = qrTake; window.__qrFrames = qrFrames; window.__qrSVG = qrSVG; window.__loadVendor = loadVendor;   // also used by the tests
+  function qrBar(a, n){ document.getElementById('qrBarIn').style.width = (n ? Math.round(a*100/n) : 0)+'%';
+    document.getElementById('qrCount').textContent = n ? fa(a)+' از '+fa(n)+' کد' : ''; }
+  async function qrTake(text){
+    const p = String(text).split('|'); if(p[0]!=='BRZ1' || p.length<6) return;
+    const sid = p[1], z = p[2], i = +p[3], n = +p[4], chunk = p.slice(5).join('|');
+    if(!qrGot || qrGot.sid!==sid) qrGot = { sid, z, n, parts:{} };
+    if(qrGot.parts[i]) return;
+    qrGot.parts[i] = chunk; const have = Object.keys(qrGot.parts).length; qrBar(have, n);
+    try{ if(navigator.vibrate) navigator.vibrate(15); }catch(e){}
+    if(have<n) return;
+    const G = qrGot; qrGot = null; qrStop();
+    let obj = null;
+    try{ let data = ''; for(let k=1;k<=G.n;k++) data += G.parts[k]; obj = JSON.parse(await unzipBytes(G.z, unb64(data))); }catch(e){}
+    if(!obj){ document.getElementById('qrRecvMsg').textContent = trText('اطلاعات کامل خوانده نشد؛ دوباره «دریافت» را بزن.'); document.getElementById('qrRecvStart').hidden = false; document.getElementById('qrVideoWrap').hidden = true; return; }
+    if(obj.ep){ obj.entries = unpackEntries(obj.ep); delete obj.ep; }
+    qrOvl.classList.remove('open');
+    openRestore(JSON.stringify(obj), trText('دریافت با QR'));
+  }
+  document.getElementById('qrModes').addEventListener('click', e=>{ const b = e.target.closest('[data-qrm]'); if(b) qrMode(b.dataset.qrm); });
+  document.getElementById('qrSpeed').addEventListener('click', e=>{ const b = e.target.closest('[data-qrs]'); if(!b) return; qrSpeed = +b.dataset.qrs;
+    document.querySelectorAll('#qrSpeed [data-qrs]').forEach(x=>x.classList.toggle('on', x===b)); if(qrTimer) qrSend(); });
+  document.getElementById('qrRecvStart').onclick = qrRecvStart;
+  function openQr(){ backupOvl.classList.remove('open'); qrOvl.classList.add('open');
+    const tut = document.getElementById('qrTut'); tut.open = lsGet('plannerQrTutSeen')!=='1'; lsSet('plannerQrTutSeen','1'); qrMode('send'); }
+  document.getElementById('openQrBtn').onclick = openQr;
+  document.getElementById('openQrBtn2').onclick = openQr;
+  document.getElementById('qrClose').onclick = ()=>{ qrStop(); qrOvl.classList.remove('open'); };
+  qrOvl.addEventListener('click', e=>{ if(e.target===qrOvl){ qrStop(); qrOvl.classList.remove('open'); } });
+  function paintQrBtns(){ ['openQrBtn','openQrBtn2'].forEach(id=>{ const b = document.getElementById(id); if(b) b.style.display = feat('qrSync') ? '' : 'none'; }); }
+  document.addEventListener('featchange', paintQrBtns); paintQrBtns();
+  new MutationObserver(()=>{ if(!qrOvl.classList.contains('open')) qrStop(); }).observe(qrOvl, { attributes:true, attributeFilter:['class'] });
+
   document.getElementById('restoreClose').onclick = ()=>{ restoreData = null; restoreOvl.classList.remove('open'); };
   function mergeById(local, incoming, keyOf){
     const out = local.slice(), seen = new Set(local.map(keyOf));
