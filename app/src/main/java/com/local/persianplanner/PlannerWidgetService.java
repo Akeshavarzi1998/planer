@@ -67,7 +67,30 @@ public final class PlannerWidgetService extends RemoteViewsService {
             row.setTextColor(Res.id(context, "item_time"), dark ? 0xFFB5C46A : 0xFF6B7A2E);
 
             String time = item.optString("time");
+            String end = item.optString("end");
+            if (time.length() > 0 && end.length() > 0) {
+                time = time + "\n" + end;
+            }
             row.setTextViewText(Res.id(context, "item_time"), time);
+
+            // the task's checklist under its title (Settings can turn this off)
+            JSONArray sub = item.optJSONArray("sub");
+            StringBuilder lines = new StringBuilder();
+            if (sub != null && SysConfig.get(context).optBoolean("widgetSubs", true)) {
+                for (int i = 0; i < sub.length(); i++) {
+                    JSONObject s = sub.optJSONObject(i);
+                    if (s == null || s.optString("t").trim().length() == 0) {
+                        continue;
+                    }
+                    if (lines.length() > 0) {
+                        lines.append('\n');
+                    }
+                    lines.append(s.optBoolean("d") ? "✓ " : "○ ").append(s.optString("t").trim());
+                }
+            }
+            row.setTextViewText(Res.id(context, "item_sub"), lines.toString());
+            row.setTextColor(Res.id(context, "item_sub"), dark ? 0xFFAEB5AF : 0xFF5F6B63);
+            row.setViewVisibility(Res.id(context, "item_sub"), lines.length() > 0 ? android.view.View.VISIBLE : android.view.View.GONE);
             row.setViewVisibility(Res.id(context, "item_time"), time.length() > 0 ? android.view.View.VISIBLE : android.view.View.GONE);
 
             row.setTextViewText(Res.id(context, "item_check"), done ? "✓" : "");

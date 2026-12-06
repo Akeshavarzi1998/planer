@@ -38,6 +38,7 @@ final class SysConfig {
             d.put("widgetTheme", "light"); // light | dark
             d.put("widgetFont", "system"); // system | vazirmatn | sahel | samim | shabnam
             d.put("widgetTextScale", 1.0); // 0.85 | 1 | 1.15 | 1.3
+            d.put("widgetSubs", true); // show each task's checklist in the list widget
             d.put("widgetGreg", true);     // date widgets also show the Gregorian date
             d.put("widgetCheck", true);    // "today at a glance" widget shows a ✓ button
         } catch (JSONException ignored) {

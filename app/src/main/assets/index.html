@@ -693,6 +693,11 @@
   .mday.holi::after{content:"";position:absolute;top:6px;left:6px;width:5px;height:5px;border-radius:50%;background:#D8402F;}
   thead th.off{color:#D8402F;}
   .occLine{font-size:12.5px;background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:14px;padding:7px 12px;margin-bottom:8px;line-height:1.8;}
+  .setGroup{border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin:12px 0 0}
+  .setGroupHead{font-weight:700;font-size:14px;margin-bottom:4px}
+  #ntfAll.off .setGroup{opacity:.5}
+  .restoreSum{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:10px 0;font-size:13px}
+  .restoreSum div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
   .occCal{color:var(--muted);font-size:12px;}
   .occName{color:var(--teal);font-weight:600;}
   .occList .holiRow b{color:var(--teal);}
@@ -1520,43 +1525,61 @@
 <!-- notification / reminder settings sheet -->
 <div class="ovl" id="notifOvl">
   <div class="sheet">
-    <h2>🔔 یادآوری‌ها</h2>
-    <div class="when">برای کارهای زمان‌دار روی گوشیت اعلان می‌فرسته</div>
-
+    <h2>🔔 یادآوری‌ها و اعلان‌ها</h2>
+    <div class="when">همهٔ تنظیمات اعلان در یک‌جا</div>
     <div id="notifWebNote" style="display:none;background:#FBF4E6;border:1px solid #E6D6A8;border-radius:12px;padding:11px 12px;font-size:12.5px;color:#6b5a1e;line-height:1.6;margin-bottom:10px;">
       در این خروجی APK، اعلانِ واقعیِ پس‌زمینه فعال نیست؛ سایر بخش‌های برنامه به‌صورت عادی قابل استفاده‌اند.
     </div>
 
     <button class="toggle" id="ntfEnabled" type="button">فعال‌سازی یادآوری‌ها</button>
-
-    <div class="fieldLabel">یادآوری کارهای زمان‌دار</div>
-    <div class="suggest" id="ntfLeadBox"></div>
-
-    <div class="fieldLabel">صدای اعلان</div>
-    <div class="suggest" id="ntfSoundBox"></div>
-    <button class="addRow" id="ntfPickSound" type="button" style="margin-top:8px;">🎵 انتخاب صدا از گوشی</button>
-    <button class="toggle" id="ntfVolOn" type="button" data-t="بلندی صدای یادآوری را خودم تعیین می‌کنم">بلندی صدای یادآوری را خودم تعیین می‌کنم</button>
-    <div id="ntfVolRow" class="timeRow" style="align-items:center;gap:10px;"><span class="recInline">🔈</span><input type="range" id="ntfVol" min="10" max="100" step="5" style="flex:1;accent-color:var(--teal);"><span class="recInline" id="ntfVolVal"></span><button class="schip" type="button" id="ntfVolTry">▶ امتحان</button></div>
-    <div class="setNote" id="ntfVolNote">با روشن بودن این گزینه، صدای یادآوری با بلندی انتخاب‌شده از بلندگوی «زنگ هشدار» پخش می‌شود؛ حتی وقتی گوشی روی بی‌صداست.</div>
-    <button class="toggle" id="ntfTaskRem" type="button" data-t="تنظیم یادآوری جداگانه در صفحهٔ هر کار">تنظیم یادآوری جداگانه در صفحهٔ هر کار</button>
-    <button class="addRow" id="ntfSystemSound" type="button" style="margin-top:8px;">⚙️ تنظیمات اعلان در گوشی</button>
-
-    <button class="toggle" id="ntfMorning" type="button">خلاصه‌ی صبحگاهی</button>
-    <div class="fieldLabel" id="ntfMorningLabel">ساعت خلاصه‌ی صبحگاهی</div>
-    <div class="timeRow" id="ntfMorningRow">
-      <select id="ntfMh"></select>
-      <select id="ntfMm"></select>
+    <div id="ntfAll">
+    <div class="setGroup">
+      <div class="setGroupHead">⏰ یادآوری کارها</div>
+      <div class="fieldLabel">چه زمانی یادآوری شود؟</div>
+      <div class="suggest" id="ntfLeadBox"></div>
+      <div class="fieldLabel">صدا</div>
+      <div class="suggest" id="ntfSoundBox"></div>
+      <button class="addRow" id="ntfPickSound" type="button" style="margin-top:8px;">🎵 انتخاب صدا از گوشی</button>
+      <button class="toggle" id="ntfVolOn" type="button" data-t="بلندی صدا را خودم تعیین می‌کنم">بلندی صدا را خودم تعیین می‌کنم</button>
+      <div id="ntfVolRow" class="timeRow" style="align-items:center;gap:10px;"><span class="recInline">🔈</span><input type="range" id="ntfVol" min="10" max="100" step="5" style="flex:1;accent-color:var(--teal);"><span class="recInline" id="ntfVolVal"></span><button class="schip" type="button" id="ntfVolTry">▶ امتحان</button></div>
+      <div class="setNote" id="ntfVolNote">با روشن بودن این گزینه، صدای یادآوری با بلندی انتخاب‌شده از بلندگوی «زنگ هشدار» پخش می‌شود؛ حتی وقتی گوشی روی بی‌صداست.</div>
+      <button class="toggle" id="ntfTaskRem" type="button" data-t="تنظیم یادآوری جداگانه در صفحهٔ هر کار">تنظیم یادآوری جداگانه در صفحهٔ هر کار</button>
     </div>
-
-    <button class="toggle" id="ntfEvening" type="button">یادآوری مرور شبانه</button>
-    <div class="timeRow" id="ntfEveningRow">
-      <select id="ntfEh"></select>
-      <select id="ntfEm"></select>
+    <div class="setGroup">
+      <div class="setGroupHead">☀️ خلاصهٔ اول روز</div>
+      <button class="toggle" id="ntfMorning" type="button">خلاصهٔ اول روز</button>
+      <div id="ntfMorningBox">
+        <div class="fieldLabel" id="ntfMorningLabel">ساعت</div>
+        <div class="timeRow" id="ntfMorningRow"><select id="ntfMh"></select><select id="ntfMm"></select></div>
+        <div class="fieldLabel">صدا</div>
+        <div class="suggest" id="ntfMorningSnd"><button class="schip" type="button" data-s="">مثل یادآوری کارها</button><button class="schip" type="button" data-s="default">پیش‌فرض</button><button class="schip" type="button" data-s="soft">آرام</button><button class="schip" type="button" data-s="bright">روشن</button><button class="schip" type="button" data-s="alert">هشدار</button><button class="schip" type="button" data-s="silent">بی‌صدا</button></div>
+        <div class="setNote">صبح‌ها تعداد کارهای امروز را خبر می‌دهد (فقط روزهایی که کار دارید).</div>
+      </div>
     </div>
-
-    <button class="addRow" id="ntfTest" type="button" style="margin-top:14px;">🔔 ارسال نوتیفیکیشن آزمایشی</button>
-    <div id="ntfTestMsg" style="font-size:12px;color:var(--muted);text-align:center;margin-top:6px;min-height:16px;"></div>
-
+    <div class="setGroup">
+      <div class="setGroupHead">🌙 مرور آخر شب</div>
+      <button class="toggle" id="ntfEvening" type="button">یادآوری مرور آخر شب</button>
+      <div id="ntfEveningBox">
+        <div class="fieldLabel">ساعت</div>
+        <div class="timeRow" id="ntfEveningRow"><select id="ntfEh"></select><select id="ntfEm"></select></div>
+        <div class="fieldLabel">صدا</div>
+        <div class="suggest" id="ntfEveningSnd"><button class="schip" type="button" data-s="">مثل یادآوری کارها</button><button class="schip" type="button" data-s="default">پیش‌فرض</button><button class="schip" type="button" data-s="soft">آرام</button><button class="schip" type="button" data-s="bright">روشن</button><button class="schip" type="button" data-s="alert">هشدار</button><button class="schip" type="button" data-s="silent">بی‌صدا</button></div>
+        <div class="setNote">شب‌ها یادآوری می‌کند روز را مرور کنید و برنامهٔ فردا را بچینید.</div>
+      </div>
+    </div>
+    <div class="setGroup">
+      <div class="setGroupHead">🤫 ساعات سکوت</div>
+      <button class="toggle" id="quietToggle" type="button">ساعات سکوت</button>
+      <div class="setNote">در این ساعت‌ها هیچ یادآوری‌ای فرستاده نمی‌شود. اگر ساعت پایان کمتر از شروع باشد، سکوت تا صبح روز بعد ادامه دارد.</div>
+      <div id="quietDays"></div>
+    </div>
+    <div class="setGroup">
+      <div class="setGroupHead">🛠 بیشتر</div>
+      <button class="addRow" id="ntfTest" type="button">🔔 ارسال اعلان آزمایشی</button>
+      <div id="ntfTestMsg" style="font-size:12px;color:var(--muted);text-align:center;margin-top:6px;min-height:16px;"></div>
+      <button class="addRow" id="ntfSystemSound" type="button">⚙️ تنظیمات اعلان در خود گوشی</button>
+    </div>
+    </div>
     <div class="row"><button class="btn ghost" id="ntfClose">بستن</button></div>
   </div>
 </div>
@@ -1565,19 +1588,18 @@
 <div class="ovl" id="settingsOvl">
   <div class="sheet">
     <h2>تنظیمات</h2>
-    <div class="setIntro">تنظیمات اصلی برنامه در پنج بخش؛ ابزارهای روزمره از دکمهٔ «ابزارها» در دسترس‌اند.</div>
+    <div class="setIntro">روی هر بخش بزنید تا باز شود. ابزارهای روزمره در دکمهٔ «ابزارها» هستند.</div>
 
-    <div class="acc" id="accSecurity">
-      <button class="accHead" type="button"><span><b>امنیت و ورود</b><small>رمز، قفل و بازیابی دسترسی</small></span><span class="accCaret">˅</span></button>
+    <div class="acc" id="accNotif">
+      <button class="accHead" type="button"><span><b>🔔 یادآوری‌ها و اعلان‌ها</b><small>روشن/خاموش، زمان و صدای یادآوری، خلاصهٔ صبح، مرور شب، ساعات سکوت</small></span><span class="accCaret">˅</span></button>
       <div class="accBody">
-        <button class="setItem" id="lockChangeBtn" type="button"><span>🔒</span><span>رمز و قفل برنامه<small>گذاشتن، تغییر یا برداشتن رمز، سؤال امنیتی و نمایش کارها در ابزارک</small></span></button>
+        <button class="setItem soft" id="openNotifBtn" type="button"><span>🔔</span><span><b>باز کردن تنظیمات یادآوری‌ها</b><small>همهٔ تنظیمات اعلان در یک صفحه</small></span></button>
       </div>
     </div>
 
     <div class="acc" id="accDisplay">
-      <button class="accHead" type="button" id="openPersonalizeBtn"><span><b>نمایش و خوانایی</b><small>فونت، اندازه، رنگ و ظاهر زمان‌های گذشته</small></span><span class="accCaret">˅</span></button>
+      <button class="accHead" type="button" id="openPersonalizeBtn"><span><b>🎨 ظاهر برنامه</b><small>زبان، سبک، حالت تیره، رنگ، فونت و اندازهٔ متن</small></span><span class="accCaret">˅</span></button>
       <div class="accBody" id="prefPanel">
-        <button class="setItem" id="openLayoutBtn" type="button"><span>⇅</span><span>چیدمان صفحهٔ روزانه<small>جابه‌جا کردن یا پنهان کردن بخش‌ها (فهرست کارها، عادت‌ها، یادداشت، خلاصه و …)</small></span></button>
         <div class="fieldLabel" data-notr>🌐 زبان برنامه – Language</div>
         <div class="suggest" id="prefLangBox" data-notr></div>
         <div class="fieldLabel">سبک ظاهر</div>
@@ -1590,13 +1612,21 @@
         <div class="suggest" id="prefFontBox"></div>
         <div class="fieldLabel">اندازهٔ متن</div>
         <div class="suggest" id="prefSizeBox"></div>
-        <div class="fieldLabel">رنگ ستون روزها در نمای هفتگی</div>
-        <div class="suggest" id="prefDaysBox"></div>
-        <div class="fieldLabel">نشانهٔ کارهای عقب‌افتاده در نمای هفتگی</div>
-        <div class="suggest" id="prefOdBox"></div>
         <div class="fieldLabel">حرکت باز و بسته شدن پنجره‌ها</div>
         <div class="suggest" id="prefMotionBox"></div>
         <div class="setNote">با لمس هر گزینه یک نمونه نشانت می‌دهم.</div>
+        <div class="fieldLabel">حالت صفحه</div>
+        <div class="suggest" id="prefSimpleBox"></div>
+        <div class="setNote">«ساده و خلوت» زنجیره، دستاوردها، عادت‌ها و برچسب‌ها را از صفحهٔ روز و منوی ابزار پنهان می‌کند؛ داده‌ها پاک نمی‌شوند.</div>
+        <button class="toggle" id="prefCheers" type="button">پیام‌های تشویقی و جشن پایان روز</button>
+        <button class="btn ghost" id="prefReset" type="button" style="width:100%;margin-top:10px;">بازگشت به ظاهر پیش‌فرض</button>
+      </div>
+    </div>
+
+    <div class="acc" id="accGrid">
+      <button class="accHead" type="button"><span><b>🗓 جدول و صفحهٔ روز</b><small>ساعت‌های برنامه‌ریزی، ردیف‌ها، روزهای من، رنگ روزها و چیدمان صفحهٔ روزانه</small></span><span class="accCaret">˅</span></button>
+      <div class="accBody">
+        <button class="setItem" id="openLayoutBtn" type="button"><span>⇅</span><span>چیدمان صفحهٔ روزانه<small>جابه‌جا کردن یا پنهان کردن بخش‌ها (فهرست کارها، عادت‌ها، یادداشت، خلاصه و …)</small></span></button>
         <div class="fieldLabel">ظاهر زمان‌های گذشته</div>
         <div class="timeRow" style="align-items:center;"><span class="recInline">روشن</span><input type="range" class="pastRange" id="prefPastRange" min="0" max="100" step="5"><span class="recInline">تیره</span></div>
         <div class="pastPrev"><span class="p">گذشته</span><span>آینده</span></div>
@@ -1609,44 +1639,15 @@
         <div class="fieldLabel">روزهای من در نمای هفتگی</div>
         <div class="suggest" id="prefWeekDays"></div>
         <div class="setNote">با دکمهٔ بالای جدول هفتگی بین «همهٔ روزها» و «روزهای من» جابه‌جا شو.</div>
-        <div class="fieldLabel">حالت صفحه</div>
-        <div class="suggest" id="prefSimpleBox"></div>
-        <div class="setNote">«ساده و خلوت» زنجیره، دستاوردها، عادت‌ها و برچسب‌ها را از صفحهٔ روز و منوی ابزار پنهان می‌کند؛ داده‌ها پاک نمی‌شوند.</div>
-        <button class="toggle" id="prefCheers" type="button">پیام‌های تشویقی و جشن پایان روز</button>
-        <button class="btn ghost" id="prefReset" type="button" style="width:100%;margin-top:10px;">بازگشت به ظاهر پیش‌فرض</button>
-      </div>
-    </div>
-
-    <div class="acc" id="accBackup">
-      <button class="accHead" type="button"><span><b>پشتیبان‌گیری و بازیابی</b><small>نسخهٔ دستی، خودکار و یادآوری پشتیبان</small></span><span class="accCaret">˅</span></button>
-      <div class="accBody">
-        <button class="setItem" id="openBackupBtn" type="button"><span>💾</span><span>پشتیبان دستی و بازیابی<small>خروجی گرفتن، بازیابی از فایل و پشتیبان خودکار هفتگی</small></span></button>
-        <button class="toggle" id="backupRemindToggle" type="button">یادآوری پشتیبان‌گیری</button>
-        <div class="setNote" id="backupRemindInfo"></div>
-      </div>
-    </div>
-
-    <div class="acc" id="accNotif">
-      <button class="accHead" type="button"><span><b>اعلان‌ها و ساعات سکوت</b><small>فعال‌سازی، صدا، آزمایش و زمان‌های بدون اعلان</small></span><span class="accCaret">˅</span></button>
-      <div class="accBody">
-        <button class="setItem soft" id="openNotifBtn" type="button"><span>🔔</span><span><b>تنظیم اصلی اعلان‌ها</b><small>روشن/خاموش کردن، مجوز اندروید، فاصلهٔ یادآوری، مرور شبانه و آزمایش اعلان</small></span></button>
-        <div class="acc inner" id="accSound">
-          <button class="accHead" type="button"><span><b>صدای اعلان</b></span><span class="accHint">انتخاب و پیش‌شنوی <span class="accCaret">˅</span></span></button>
-          <div class="accBody"><div id="soundPick"></div></div>
-        </div>
-        <div class="acc inner" id="accQuiet">
-          <button class="accHead" type="button"><span><b>ساعات سکوت</b></span><span class="accHint">برنامهٔ هفتگی <span class="accCaret">˅</span></span></button>
-          <div class="accBody">
-            <button class="toggle" id="quietToggle" type="button">ساعات سکوت</button>
-            <div class="setNote">در این ساعت‌ها هیچ یادآوری‌ای فرستاده نمی‌شود. اگر ساعت پایان کمتر از شروع باشد، سکوت تا صبح روز بعد ادامه دارد.</div>
-            <div id="quietDays"></div>
-          </div>
-        </div>
+        <div class="fieldLabel">رنگ ستون روزها در نمای هفتگی</div>
+        <div class="suggest" id="prefDaysBox"></div>
+        <div class="fieldLabel">نشانهٔ کارهای عقب‌افتاده در نمای هفتگی</div>
+        <div class="suggest" id="prefOdBox"></div>
       </div>
     </div>
 
     <div class="acc" id="accCal">
-      <button class="accHead" type="button"><span><b>تقویم و مناسبت‌ها</b><small>مناسبت‌های ایرانی، مذهبی و جهانی، تاریخ میلادی و قمری</small></span></button>
+      <button class="accHead" type="button"><span><b>📅 تقویم و مناسبت‌ها</b><small>مناسبت‌های ایرانی، مذهبی و جهانی، تاریخ میلادی و قمری</small></span><span class="accCaret">˅</span></button>
       <div class="accBody">
         <button class="toggle" type="button" data-k="occIr" data-t="مناسبت‌های ملی و فرهنگی ایران (مثل روز معلم و شب یلدا)">مناسبت‌های ملی و فرهنگی ایران (مثل روز معلم و شب یلدا)</button>
         <button class="toggle" type="button" data-k="occRel" data-t="مناسبت‌های مذهبی (مثل روز دختر و روز پدر)">مناسبت‌های مذهبی (مثل روز دختر و روز پدر)</button>
@@ -1659,7 +1660,7 @@
       </div>
     </div>
     <div class="acc" id="accSystem">
-      <button class="accHead" type="button"><span><b>اعلان ثابت، کاشی‌ها و ابزارک‌ها</b><small>کار امروز در نوار اعلان، تاریخ در تنظیمات سریع، ظاهر ابزارک‌ها</small></span><span class="accCaret">˅</span></button>
+      <button class="accHead" type="button"><span><b>📱 ابزارک‌ها، اعلان ثابت و کاشی‌ها</b><small>کار امروز در نوار اعلان، تاریخ در تنظیمات سریع، ظاهر ابزارک‌ها</small></span><span class="accCaret">˅</span></button>
       <div class="accBody">
         <div class="setNote" id="sysWebNote" style="display:none">این بخش فقط در اپ نصب‌شدهٔ اندروید کار می‌کند.</div>
         <div class="fieldLabel">اعلان ثابتِ امروز</div>
@@ -1687,14 +1688,34 @@
         <div class="suggest" id="sysWidgetFont"><button class="schip" type="button" data-wfont="system">فونت گوشی</button><button class="schip" type="button" data-wfont="vazirmatn" style="font-family:'Vazirmatn'">وزیرمتن</button><button class="schip" type="button" data-wfont="sahel" style="font-family:'Sahel'">ساحل</button><button class="schip" type="button" data-wfont="samim" style="font-family:'Samim'">صمیم</button><button class="schip" type="button" data-wfont="shabnam" style="font-family:'Shabnam'">شبنم</button></div>
         <div class="fieldLabel">اندازهٔ متن ابزارک‌ها</div>
         <div class="suggest" id="sysWidgetScale"><button class="schip" type="button" data-wscale="0.85">ریز</button><button class="schip" type="button" data-wscale="1">معمولی</button><button class="schip" type="button" data-wscale="1.15">درشت</button><button class="schip" type="button" data-wscale="1.3">خیلی درشت</button></div>
+        <button class="toggle" type="button" data-k="widgetSubs" data-t="زیرکارها (چک‌لیست) هر کار در ابزارک «کارهای امروز»">زیرکارها (چک‌لیست) هر کار در ابزارک «کارهای امروز»</button>
         <button class="toggle" type="button" data-k="widgetGreg" data-t="تاریخ میلادی در ابزارک تاریخ">تاریخ میلادی در ابزارک تاریخ</button>
         <button class="toggle" type="button" data-k="widgetCheck" data-t="دکمهٔ تیک در ابزارک «امروز در یک نگاه»">دکمهٔ تیک در ابزارک «امروز در یک نگاه»</button>
         <div class="setNote">ابزارک‌ها: کارهای امروز، پیشرفت امروز، تاریخ امروز، امروز در یک نگاه، این هفته. برای افزودن، جای خالی صفحهٔ اصلی را نگه دارید و «ابزارک‌ها» ← «برنامه‌ریز» را بزنید. اگر گوشی اجازه بدهد، ابزارک تاریخ و «امروز در یک نگاه» روی صفحهٔ قفل هم قرار می‌گیرند.</div>
       </div>
     </div>
 
+
+    <div class="acc" id="accBackup">
+      <button class="accHead" type="button"><span><b>💾 پشتیبان و انتقال به دستگاه دیگر</b><small>ذخیره در فایل، بازیابی، ادغام گوشی و تبلت، پشتیبان خودکار</small></span><span class="accCaret">˅</span></button>
+      <div class="accBody">
+        <button class="setItem" id="openBackupBtn" type="button"><span>💾</span><span>پشتیبان دستی و بازیابی<small>خروجی گرفتن، بازیابی از فایل و پشتیبان خودکار هفتگی</small></span></button>
+        <button class="toggle" id="backupRemindToggle" type="button">یادآوری پشتیبان‌گیری</button>
+        <div class="setNote" id="backupRemindInfo"></div>
+      </div>
+    </div>
+
+
+    <div class="acc" id="accSecurity">
+      <button class="accHead" type="button"><span><b>🔒 امنیت و ورود</b><small>رمز، قفل و بازیابی دسترسی</small></span><span class="accCaret">˅</span></button>
+      <div class="accBody">
+        <button class="setItem" id="lockChangeBtn" type="button"><span>🔒</span><span>رمز و قفل برنامه<small>گذاشتن، تغییر یا برداشتن رمز، سؤال امنیتی و نمایش کارها در ابزارک</small></span></button>
+      </div>
+    </div>
+
+
     <div class="acc" id="accAbout">
-      <button class="accHead" type="button"><span><b>دربارهٔ نرم‌افزار</b><small>اطلاعات برنامه و ارتباط با طراح</small></span><span class="accCaret">˅</span></button>
+      <button class="accHead" type="button"><span><b>ℹ️ دربارهٔ نرم‌افزار</b><small>اطلاعات برنامه و ارتباط با طراح</small></span><span class="accCaret">˅</span></button>
       <div class="accBody">
         <div class="aboutCard"><div class="aboutIcon">📅</div><div><b>برنامه‌ریز فارسی</b><div class="setNote" style="margin:4px 0 0">برنامه‌ریزی روزانه، هفتگی، ماهانه و سالانه با ذخیرهٔ اطلاعات روی همین دستگاه. نسخهٔ ۳.۱.۲</div></div></div>
         <div class="setNote aboutAsk">🙏 اگر از این برنامه استفاده می‌کنید، حتماً نظرتان را برای ما بفرستید تا بتوانیم بهترش کنیم؛ و ما را هم از دعای خیرتان بی‌نصیب نگذارید 🙂</div>
@@ -1703,6 +1724,7 @@
         <button class="setItem" id="installAppBtn" type="button" style="display:none;"><span>📲</span><span>نصب روی گوشی</span></button>
       </div>
     </div>
+
 
     <button class="btn ghost bigClose" id="settingsClose" type="button">بستن تنظیمات</button>
   </div>
@@ -1975,6 +1997,18 @@
 </div>
 
 <!-- backup / restore sheet -->
+<div class="ovl" id="restoreOvl">
+  <div class="sheet">
+    <h2>بازیابی از فایل پشتیبان</h2>
+    <div class="when" id="restoreInfo"></div>
+    <div class="restoreSum" id="restoreSum"></div>
+    <div class="setNote">«جایگزینی» همهٔ اطلاعات فعلی را با فایل عوض می‌کند. «ادغام» کارهای فایل را به کارهای فعلی اضافه می‌کند و چیزی پاک نمی‌شود؛ برای یکی کردن گوشی و تبلت مناسب است.</div>
+    <button class="toggle on" id="restoreSettings" type="button">تنظیمات برنامه هم بازیابی شود</button>
+    <div class="row"><button class="btn save" id="restoreMerge" type="button">➕ ادغام با اطلاعات فعلی</button></div>
+    <div class="row"><button class="btn ghost" id="restoreReplace" type="button">♻️ جایگزینی کامل</button></div>
+    <div class="row"><button class="btn ghost" id="restoreClose" type="button">انصراف</button></div>
+  </div>
+</div>
 <div class="ovl" id="backupOvl">
   <div class="sheet">
     <h2>پشتیبان‌گیری</h2>
@@ -1985,7 +2019,9 @@
     <div class="row">
       <button class="btn ghost" id="backupImportBtn" type="button">⬆️ بازیابی از فایل</button>
     </div>
-    <input type="file" id="backupFileInput" accept="application/json" style="display:none;">
+    <div class="setNote" id="backupResult" hidden></div>
+    <button class="addRow" id="backupShareBtn" type="button" hidden>📤 ارسال فایل (به تبلت، تلگرام، ایمیل…)</button>
+    <input type="file" id="backupFileInput" accept=".json,application/json,text/plain,application/octet-stream" style="display:none;">
     <button class="toggle" id="autoBackupToggle" type="button">پشتیبان خودکار هفتگی</button>
     <div class="setNote" id="autoBackupInfo"></div>
     <button class="addRow" id="autoBackupNow" type="button">💾 همین حالا یک پشتیبان خودکار بگیر</button>
@@ -5180,50 +5216,142 @@
   document.getElementById('openBackupBtn').onclick = ()=> backupOvl.classList.add('open');
   document.getElementById('backupClose').onclick = ()=> backupOvl.classList.remove('open');
   backupOvl.addEventListener('click', e=>{ if(e.target===backupOvl) backupOvl.classList.remove('open'); });
+  /* backup file: all data + app settings (never the lock code); format 2, older files still load */
+  const BK_SETTINGS = ['plannerPrefs','plannerNotify','plannerCalPrefs','plannerDayLayout','plannerTags','plannerGame','plannerBestStreak',
+    'plannerBadgesSeen','plannerCheers','plannerReport','plannerRepRange','plannerAutoBackup','plannerBackupRemind','plannerWidgetShowLocked','plannerFirstUseAt','plannerAudit'];
+  function backupObject(){
+    const settings = {}; BK_SETTINGS.forEach(k=>{ const v = lsGet(k); if(v!=null) settings[k] = v; });
+    let sys = null; try{ const n = window.PlannerNative; if(n && typeof n.sysConfigJson==='function'){ sys = JSON.parse(n.sysConfigJson('')||'{}');
+      ['sdk','tiles','canAddTile','error'].forEach(k=> delete sys[k]); } }catch(e){ sys = null; }
+    return { app:'barnameriz', format:2, exportedAt:new Date().toISOString(), slotStep:STEP,
+      entries, untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, settings, sys };
+  }
+  window.__plannerBackupObject = backupObject;
+  function stampName(prefix){ const n = new Date();
+    return prefix+'-'+isoDate(n.getFullYear(),n.getMonth()+1,n.getDate())+'-'+pad2(n.getHours())+pad2(n.getMinutes())+'.json'; }
+  function backupMsg(t, bad){ const el = document.getElementById('backupResult'); el.hidden = !t; el.textContent = t||''; el.style.color = bad ? '#B23B3B' : ''; }
+  async function shareBackup(name, json){
+    const cap = window.Capacitor, FS = cap && cap.Plugins && cap.Plugins.Filesystem, SH = cap && cap.Plugins && cap.Plugins.Share;
+    if(!(cap && cap.isNativePlatform && cap.isNativePlatform() && FS && SH)) return false;
+    try{ await FS.writeFile({ path:name, data:json, directory:'CACHE', encoding:'utf8' });
+      const { uri } = await FS.getUri({ path:name, directory:'CACHE' });
+      await SH.share({ title:'پشتیبان برنامه‌ریز', text:'فایل پشتیبان برنامه‌ریز', url:uri, dialogTitle:'ارسال فایل پشتیبان' }); return true; }
+    catch(e){ return false; }
+  }
   document.getElementById('backupExportBtn').onclick = async ()=>{
-    const data = { slotStep:STEP, entries, untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, exportedAt: new Date().toISOString() };
-    const json = JSON.stringify(data, null, 2);
-    const now = new Date();
-    const name = 'planner-backup-'+isoDate(now.getFullYear(),now.getMonth()+1,now.getDate())+'.json';
-    const cap = window.Capacitor;
-    const native = !!(cap && typeof cap.isNativePlatform==='function' && cap.isNativePlatform());
-    const FS = cap && cap.Plugins && cap.Plugins.Filesystem;
-    const SH = cap && cap.Plugins && cap.Plugins.Share;
-    if(native && FS){
-      try{
-        await FS.writeFile({ path:name, data:json, directory:'CACHE', encoding:'utf8' });
-        const { uri } = await FS.getUri({ path:name, directory:'CACHE' });
-        if(SH){
-          await SH.share({ title:'پشتیبان برنامه‌ریز', text:'فایل پشتیبان کارها', url:uri, dialogTitle:'ذخیره یا ارسال فایل پشتیبان' });
-        }
+    const json = JSON.stringify(backupObject()), name = stampName('planner-backup');
+    const n = window.PlannerNative;
+    if(n && typeof n.autoBackupJson==='function'){
+      let r = null; try{ r = JSON.parse(n.autoBackupJson(JSON.stringify({ name, data:json }))); }catch(e){}
+      if(r && r.path){
+        lsSet('plannerLastBackupAt', String(Date.now()));
+        backupMsg('✓ ذخیره شد در: '+r.path+' – برای فرستادن به گوشی یا تبلت دیگر، دکمهٔ «ارسال فایل» را بزنید.');
+        document.getElementById('backupShareBtn').hidden = false; document.getElementById('backupShareBtn').onclick = ()=> shareBackup(name, json);
         return;
-      }catch(err){ /* falls back to browser download below */ }
+      }
+      if(await shareBackup(name, json)){ lsSet('plannerLastBackupAt', String(Date.now())); return; }
+      backupMsg('ذخیرهٔ فایل انجام نشد. فضای خالی گوشی را بررسی کنید.', true); return;
     }
-    const blob = new Blob([json], {type:'application/json'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    const blob = new Blob([json], {type:'application/json'}), url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    lsSet('plannerLastBackupAt', String(Date.now())); backupMsg('✓ فایل '+name+' دانلود شد.');
   };
-  document.getElementById('backupImportBtn').onclick = ()=> backupFileInput.click();
+  document.getElementById('backupImportBtn').onclick = ()=>{
+    backupMsg('');
+    const n = window.PlannerNative;
+    if(n && typeof n.pickBackupJson==='function'){
+      const id = 'bk'+Date.now();
+      window.__PlannerBackupPicked = (cb, ok, text, name)=>{ if(cb!==id) return;
+        if(!ok){ if(text!=='cancel') backupMsg(text==='too-big' ? 'فایل خیلی بزرگ است.' : 'فایل باز نشد. دوباره امتحان کنید.', true); return; }
+        openRestore(text, name); };
+      try{ n.pickBackupJson(JSON.stringify({ callback:id })); return; }catch(e){}
+    }
+    backupFileInput.click();
+  };
   backupFileInput.addEventListener('change', e=>{
     const file = e.target.files[0]; if(!file) return;
     const reader = new FileReader();
-    reader.onload = ()=>{
-      let d;
-      try{ d = JSON.parse(reader.result); }
-      catch(err){ document.getElementById('confirmMsg').textContent=''; askConfirm('فایل معتبر نیست.', ()=>{}); return; }
-      askConfirm('اطلاعات فعلی با فایل پشتیبان جایگزین بشه؟ این کار قابل بازگشت نیست.', async ()=>{
-        applyData(d);
-        await saveAll();
-        backupOvl.classList.remove('open');
-        refreshVisibleViews(); renderBacklog(); updateBacklogBadge(); updateOverdueBadge();
-      });
-    };
-    reader.readAsText(file);
-    e.target.value = '';
+    reader.onload = ()=> openRestore(String(reader.result||''), file.name);
+    reader.onerror = ()=> backupMsg('فایل خوانده نشد.', true);
+    reader.readAsText(file); e.target.value = '';
   });
+
+  /* ---- restore: check the file, show what is in it, then replace or merge ---- */
+  const restoreOvl = document.getElementById('restoreOvl');
+  let restoreData = null;
+  function parseBackup(text){
+    let d; try{ d = JSON.parse(String(text).replace(/^﻿/,'')); }catch(e){ return { err:'این فایل، فایل پشتیبان برنامه‌ریز نیست (قالب آن خراب یا متفاوت است).' }; }
+    if(!d || typeof d!=='object' || Array.isArray(d)) return { err:'این فایل، فایل پشتیبان برنامه‌ریز نیست.' };
+    if(d.app==null && d.entries==null && d.untimed==null && d.backlog==null) return { err:'در این فایل اطلاعات برنامه‌ریز پیدا نشد.' };
+    const obj = x => x && typeof x==='object' && !Array.isArray(x) ? x : {}, arr = x => Array.isArray(x) ? x : [];
+    return { d:{ slotStep:d.slotStep, entries:obj(d.entries), untimed:obj(d.untimed), backlog:arr(d.backlog), recurring:arr(d.recurring), recurEx:obj(d.recurEx),
+      notes:obj(d.notes), checklists:obj(d.checklists), habits:arr(d.habits), habitLog:obj(d.habitLog), countdowns:arr(d.countdowns),
+      settings:obj(d.settings), sys:d.sys && typeof d.sys==='object' ? d.sys : null, exportedAt:d.exportedAt||'' } };
+  }
+  function countTimed(ent){ let n = 0, prev = ''; Object.keys(ent).sort().forEach(k=>{ const e = ent[k]; if(!e || !e.text) { prev=''; return; } const id = k.slice(0,10)+e.text; if(id!==prev) n++; prev = id; }); return n; }
+  function openRestore(text, name){
+    const p = parseBackup(text);
+    if(p.err){ backupMsg(p.err, true); return; }
+    restoreData = p.d; const d = p.d;
+    let when = ''; if(d.exportedAt){ const t = new Date(d.exportedAt); if(!isNaN(t)){ const [jy,jm,jd] = toJalaali(t.getFullYear(),t.getMonth()+1,t.getDate()); when = fa(jd)+' '+JALALI_MONTHS[jm-1]+' '+fa(jy)+' ساعت '+fa(t.getHours())+':'+fa(pad2(t.getMinutes())); } }
+    document.getElementById('restoreInfo').textContent = (name ? name+' – ' : '') + (when ? 'ساخته‌شده در '+when : 'تاریخ ساخت نامعلوم');
+    const nu = Object.values(d.untimed).reduce((a,v)=>a+(Array.isArray(v)?v.length:0),0);
+    const rows = [['کار با زمان مشخص', countTimed(d.slotStep!==STEP ? expandLegacyEntries(d.entries) : d.entries)], ['کار بدون زمان مشخص', nu], ['کار بی‌تاریخ', d.backlog.length],
+      ['کار تکرارشونده', d.recurring.length], ['عادت', d.habits.length], ['شمارش معکوس', d.countdowns.length], ['یادداشت روز', Object.keys(d.notes).length]];
+    document.getElementById('restoreSum').innerHTML = rows.map(r=>'<div><span>'+r[0]+'</span><b>'+fa(r[1])+'</b></div>').join('');
+    const st = document.getElementById('restoreSettings'); const hasSet = Object.keys(d.settings).length>0 || !!d.sys;
+    st.hidden = !hasSet; st.classList.toggle('on', hasSet);
+    backupOvl.classList.remove('open'); restoreOvl.classList.add('open');
+  }
+  document.getElementById('restoreSettings').onclick = e=> e.currentTarget.classList.toggle('on');
+  document.getElementById('restoreClose').onclick = ()=>{ restoreData = null; restoreOvl.classList.remove('open'); };
+  function mergeById(local, incoming, keyOf){
+    const out = local.slice(), seen = new Set(local.map(keyOf));
+    incoming.forEach(x=>{ const k = keyOf(x); if(!seen.has(k)){ out.push(x); seen.add(k); } }); return out;
+  }
+  function mergeData(d){
+    const inc = d.slotStep!==STEP ? expandLegacyEntries(d.entries) : d.entries;
+    Object.keys(inc).forEach(k=>{ const a = entries[k], b = inc[k]; if(!b) return;
+      if(!a || !a.text) entries[k] = b; else if(a.text===b.text && b.done && !a.done) a.done = true; });
+    Object.keys(d.untimed).forEach(day=>{ const loc = untimed[day] || [], add = Array.isArray(d.untimed[day]) ? d.untimed[day] : [];
+      add.forEach(it=>{ const m = loc.find(x=> x.id===it.id || x.text===it.text); if(!m) loc.push(it); else if(it.done && !m.done) m.done = true; });
+      if(loc.length) untimed[day] = loc; });
+    backlog = mergeById(backlog, d.backlog, x=> x.id || x.text);
+    recurring = mergeById(recurring, d.recurring, x=> x.id || (x.text+'|'+x.startISO));
+    countdowns = mergeById(countdowns, d.countdowns, x=> x.id || (x.text+'|'+x.iso));
+    habits = mergeById(habits, d.habits, x=> x.id || x.name);
+    Object.keys(d.habitLog).forEach(id=>{ habitLog[id] = Object.assign({}, d.habitLog[id]||{}, habitLog[id]||{}); });
+    Object.keys(d.recurEx).forEach(k=>{ if(recurEx[k]==null) recurEx[k] = d.recurEx[k]; });
+    Object.keys(d.notes).forEach(k=>{ const a = notes[k]||'', b = d.notes[k]||''; if(!a) notes[k] = b; else if(b && a.indexOf(b)<0) notes[k] = a+'\n'+b; });
+    Object.keys(d.checklists).forEach(k=>{ const a = checklists[k]; const b = Array.isArray(d.checklists[k]) ? d.checklists[k] : [];
+      if(!a) checklists[k] = b; else b.forEach(it=>{ const m = a.find(x=> x.id===it.id || x.text===it.text); if(!m) a.push(it); else if(it.done) m.done = true; }); });
+  }
+  function applySettings(d){
+    Object.keys(d.settings).forEach(k=>{ if(BK_SETTINGS.indexOf(k)<0) return; let v = d.settings[k];
+      if(k==='plannerNotify'){ try{ const c = JSON.parse(v); if(c.sound==='custom'){ c.sound = 'default'; } delete c.customUri; delete c.customName;
+        const cur = JSON.parse(lsGet('plannerNotify')||'{}'); if(cur.customUri){ c.customUri = cur.customUri; c.customName = cur.customName; } v = JSON.stringify(c); }catch(e){ return; } }
+      if(typeof v==='string') lsSet(k, v); });
+    if(d.sys){ try{ const n = window.PlannerNative; if(n && typeof n.sysConfigJson==='function') n.sysConfigJson(JSON.stringify(d.sys)); }catch(e){} }
+  }
+  async function doRestore(mode){
+    const d = restoreData; if(!d) return;
+    // saveAll keeps the data from before the restore in plannerEntriesBackup; the toast after reload offers it back
+    if(mode==='replace'){ applyData(d); } else { mergeData(d); }
+    const withSettings = !document.getElementById('restoreSettings').hidden && document.getElementById('restoreSettings').classList.contains('on');
+    if(withSettings) applySettings(d);
+    await saveAll();
+    restoreData = null; restoreOvl.classList.remove('open');
+    try{ sessionStorage.setItem('plannerRestored', mode); }catch(e){}
+    // reload so every view and setting is drawn from the restored data
+    setTimeout(()=>{ try{ location.reload(); }catch(e){} }, 150);
+  }
+  document.getElementById('restoreMerge').onclick = ()=> doRestore('merge');
+  document.getElementById('restoreReplace').onclick = ()=> askConfirm('همهٔ اطلاعات فعلی با فایل پشتیبان جایگزین شود؟ یک نسخه از اطلاعات فعلی نگه داشته می‌شود و تا چند ثانیه بعد می‌شود برگرداند.', ()=> doRestore('replace'));
+  (function(){ let m = null; try{ m = sessionStorage.getItem('plannerRestored'); sessionStorage.removeItem('plannerRestored'); }catch(e){}
+    if(!m) return;
+    setTimeout(()=>{ const prev = lsGet('plannerEntriesBackup');
+      const msg = m==='merge' ? '✓ اطلاعات فایل با اطلاعات فعلی ادغام شد' : '✓ بازیابی انجام شد';
+      if(prev) undoToast(msg, prev); else toast(msg, 4000); }, 400); })();
 
   /* ===================== scheduling sheet: give a backlog item a day/time ===================== */
   const schedOvl = document.getElementById('schedOvl'), schedDateField = document.getElementById('schedDateField'),
@@ -6734,11 +6862,12 @@
     let audio = null;
     function paintSounds(){
       const cur = window.PlannerNotify.getCfg().sound;
+      if(!document.getElementById('soundPick')) return;
       document.getElementById('soundPick').innerHTML = SOUND_LIST.map(x=>'<div class="soundRow'+(x[0]===cur?' on':'')+'">'
         + '<button type="button" class="soundSel" data-snd="'+x[0]+'">'+(x[0]===cur?'◉':'○')+' '+x[1]+'</button>'
         + (x[2] ? '<button type="button" class="schip" data-play="'+x[2]+'">▶️ پخش</button>' : '') + '</div>').join('');
     }
-    document.getElementById('soundPick').addEventListener('click', e=>{
+    if(document.getElementById('soundPick')) document.getElementById('soundPick').addEventListener('click', e=>{
       const pl = e.target.closest('[data-play]');
       if(pl){ try{ if(audio) audio.pause(); audio = new Audio(pl.dataset.play); audio.play().catch(()=>toast('پخش در این مرورگر ممکن نیست')); }catch(err){} return; }
       const b = e.target.closest('[data-snd]'); if(!b) return;
@@ -6754,6 +6883,7 @@
         + '<button type="button" class="qDay'+(q[i].on?' on':'')+'" data-qday="'+i+'">'+(q[i].on?'✓ ':'')+d+'</button>'
         + '<span>از</span><select data-qfrom="'+i+'">'+opts(norm(q[i].from))+'</select><span>تا</span><select data-qto="'+i+'">'+opts(norm(q[i].to))+'</select></div>').join('');
     }
+    window.__paintQuiet = ()=>{ try{ paintQuiet(); }catch(e){} };
     function setQuiet(fn){ const c = window.PlannerNotify.getCfg(); const q = JSON.parse(JSON.stringify(c.quiet)); fn(q); window.PlannerNotify.setCfg({ quiet:q }); paintQuiet(); }
     document.getElementById('quietToggle').onclick = ()=>{ const c = window.PlannerNotify.getCfg(); window.PlannerNotify.setCfg({ quietOn: !c.quietOn }); paintQuiet(); };
     document.getElementById('quietDays').addEventListener('click', e=>{ const b = e.target.closest('[data-qday]'); if(!b) return; setQuiet(q=>{ q[+b.dataset.qday].on = !q[+b.dataset.qday].on; }); });
@@ -6772,7 +6902,6 @@
     }
     remind.onclick = ()=>{ lsSet('plannerBackupRemind', lsGet('plannerBackupRemind')==='0' ? '1' : '0'); paintRemind(); };
     document.getElementById('openSettingsBtn').addEventListener('click', ()=>{ paintSounds(); paintQuiet(); paintRemind(); });
-    document.getElementById('backupExportBtn').addEventListener('click', ()=> lsSet('plannerLastBackupAt', String(Date.now())));
   })();
   function backupReminderCheck(){
     if(lsGet('plannerBackupRemind')==='0') return;
@@ -7130,7 +7259,7 @@
       silent:{ channelId:'planner-reminders-silent-v2', nativeSound:'silent', label:'بی‌صدا' }
     };
     let cfg = { enabled:false, lead:0, morningOn:true, mh:8, mm:0, sound:'default', eveningOn:true, eh:21, em:30,
-      customUri:'', customName:'', volOn:false, vol:80, taskRemUI:true,
+      customUri:'', customName:'', volOn:false, vol:80, taskRemUI:true, morningSnd:'', eveningSnd:'',
       quietOn:false, quiet:[0,1,2,3,4,5,6].map(()=>({ on:true, from:'23:00', to:'07:00' })) };
     try{ const r = lsGet(KEY); if(r) cfg = Object.assign(cfg, JSON.parse(r)); }catch(e){}
     // the sound chosen in Settings, or the one a task asks for; "custom" is a sound picked from the phone
@@ -7235,14 +7364,14 @@
           const base = new Date(); base.setHours(cfg.mh, cfg.mm, 0, 0); base.setDate(base.getDate()+d);
           if(base.getTime() <= now+30000) continue;
           const cnt = countForDay(base);
-          if(cnt>0) out.push({ id:1800000001+d, title:'📋 برنامه‌ی امروز', body:'امروز '+fa(cnt)+' کار داری. موفق باشی!', at:base });
+          if(cnt>0) out.push({ id:1800000001+d, title:'📋 برنامه‌ی امروز', body:'امروز '+fa(cnt)+' کار داری. موفق باشی!', at:base, snd:cfg.morningSnd||'' });
         }
       }
       if(cfg.eveningOn){
         for(let d=0; d<14; d++){
           const base = new Date(); base.setHours(cfg.eh, cfg.em, 0, 0); base.setDate(base.getDate()+d);
           if(base.getTime() <= now+30000) continue;
-          out.push({ id:1800000101+d, title:'🌙 وقت مرور روزه', body:'ببین امروز چطور گذشت و برنامهٔ فردا رو بچین.', at:base });
+          out.push({ id:1800000101+d, title:'🌙 وقت مرور روزه', body:'ببین امروز چطور گذشت و برنامهٔ فردا رو بچین.', at:base, snd:cfg.eveningSnd||'' });
         }
       }
       // a friendly nudge two days from now; it is pushed back every time the app is opened, so it only arrives after two days away
@@ -7356,17 +7485,21 @@
       if(c) return c[1]<0 ? '#9E9E9E' : hslHex(c[1], 58, 58);
       return hslHex(DAY_HUES[dow], 58, 58);
     }
+    // a task's checklist (its sub-items), at most 6, for the list widget
+    function subOf(ref){ const l = checklists[ref]; return Array.isArray(l) ? l.slice(0,6).map(x=>({ t:String(x.text||''), d:!!x.done })) : []; }
     function dayPayload(dt){
       const y=dt.getFullYear(), mo=dt.getMonth()+1, da=dt.getDate(), iso=isoDate(y,mo,da);
       const dow = (dt.getDay()+1)%7, [jy,jm,jd] = toJalaali(y,mo,da);
       const items = [];
       groupDayEntries(y,mo,da).forEach(g=>{
+        const st = g.h*60+g.m, en = st + (+g.mins||0);
         items.push({ ref: g.isRecurring ? 'r|'+g.exKey : 't|'+g.keys[0], text:g.text,
-          time: fa(g.h)+':'+fa(pad2(g.m)), min: g.h*60+g.m, done:!!g.done, priority:g.priority||0, color:itemColor(g.color, dow) });
+          time: fa(g.h)+':'+fa(pad2(g.m)), end: g.mins ? fa(Math.floor(en/60)%24)+':'+fa(pad2(en%60)) : '', min: st, done:!!g.done, priority:g.priority||0, color:itemColor(g.color, dow),
+          sub: g.isRecurring ? [] : subOf('t|'+g.keys[0]) });
       });
       getUntimedAll(y,mo,da).forEach(it=>{
         items.push({ ref: it.isRecurring ? 'r|'+it.exKey : 'u|'+iso+'|'+it.id, text:it.text,
-          time:'', done:!!it.done, priority:it.priority||0, color:itemColor(it.color, dow) });
+          time:'', done:!!it.done, priority:it.priority||0, color:itemColor(it.color, dow), sub: it.isRecurring ? [] : subOf('u|'+it.id) });
       });
       return { iso, label: DAYS_FULL[dow]+' '+fa(jd)+' '+JALALI_MONTHS[jm-1], items };
     }
@@ -7543,12 +7676,12 @@
       document.getElementById('ntfVol').value = c.vol||80; document.getElementById('ntfVolVal').textContent = fa(c.vol||80)+'٪';
       document.getElementById('ntfTaskRem').classList.toggle('on', c.taskRemUI!==false);
       mBtn.classList.toggle('on', c.morningOn);
-      mBtn.textContent = c.morningOn ? '✓ خلاصه‌ی صبحگاهی روشن' : 'خلاصه‌ی صبحگاهی';
-      mLabel.style.display = c.morningOn ? '' : 'none';
-      mRow.style.display = c.morningOn ? '' : 'none';
+      mBtn.textContent = c.morningOn ? '✓ خلاصهٔ اول روز روشن است' : 'خلاصهٔ اول روز (خاموش)';
+      document.getElementById('ntfMorningBox').style.display = c.morningOn ? '' : 'none';
       mh.value = c.mh; mm.value = c.mm;
-      const dim = c.enabled ? '1' : '.5';
-      leadBox.style.opacity = dim; soundBox.style.opacity = dim; mBtn.style.opacity = dim; mLabel.style.opacity = dim; mRow.style.opacity = dim;
+      [['ntfMorningSnd', c.morningSnd],['ntfEveningSnd', c.eveningSnd]].forEach(([id,v])=>{ [...document.getElementById(id).children].forEach(b=> b.classList.toggle('on', b.dataset.s===(v||''))); });
+      document.getElementById('ntfAll').classList.toggle('off', !c.enabled);
+      if(window.__paintQuiet) window.__paintQuiet();
       webNote.style.display = window.PlannerNotify.isNative() ? 'none' : '';
     }
 
@@ -7580,12 +7713,15 @@
     for(let h=0;h<24;h++){ const o=document.createElement('option'); o.value=h; o.textContent=fa(pad2(h)); eh.appendChild(o); }
     [0,15,30,45].forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=fa(pad2(v)); em.appendChild(o); });
     function paintEve(){ const c = window.PlannerNotify.getCfg(); eBtn.classList.toggle('on', c.eveningOn);
-      eBtn.textContent = c.eveningOn ? '✓ یادآوری مرور شبانه روشن' : 'یادآوری مرور شبانه';
-      document.getElementById('ntfEveningRow').style.display = c.eveningOn ? '' : 'none'; eh.value = c.eh; em.value = c.em; }
+      eBtn.textContent = c.eveningOn ? '✓ مرور آخر شب روشن است' : 'مرور آخر شب (خاموش)';
+      document.getElementById('ntfEveningBox').style.display = c.eveningOn ? '' : 'none'; eh.value = c.eh; em.value = c.em; }
     eBtn.onclick = ()=>{ const c = window.PlannerNotify.getCfg(); window.PlannerNotify.setCfg({ eveningOn: !c.eveningOn }); paintEve(); };
     eh.onchange = ()=> window.PlannerNotify.setCfg({ eh:+eh.value });
     em.onchange = ()=> window.PlannerNotify.setCfg({ em:+em.value });
     document.getElementById('openNotifBtn').addEventListener('click', paintEve);
+    ['ntfMorningSnd','ntfEveningSnd'].forEach(id=> document.getElementById(id).addEventListener('click', e=>{ const b = e.target.closest('[data-s]'); if(!b) return;
+      const patch = {}; patch[id==='ntfMorningSnd' ? 'morningSnd' : 'eveningSnd'] = b.dataset.s; window.PlannerNotify.setCfg(patch); paint();
+      window.PlannerNotify.preview(b.dataset.s || undefined); }));
     testBtn.onclick = async ()=>{
       testMsg.textContent = 'در حال ارسال...';
       const r = await window.PlannerNotify.test();

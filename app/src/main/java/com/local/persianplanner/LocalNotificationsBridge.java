@@ -245,6 +245,18 @@ public final class LocalNotificationsBridge {
         }
     }
 
+    /** Opens the phone's file picker for a backup file; see MainActivity.pickBackup. raw: {"callback":"id"} */
+    @JavascriptInterface
+    public String pickBackupJson(String raw) {
+        try {
+            JSONObject o = new JSONObject(raw);
+            activity.pickBackup(o.optString("callback"));
+            return "{}";
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
     /** Weekly automatic backup: Download/Barnameriz on Android 10+, the app's own folder before that. */
     @JavascriptInterface
     public String autoBackupJson(String raw) {

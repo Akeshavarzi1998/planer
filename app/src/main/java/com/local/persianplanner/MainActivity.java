@@ -52,7 +52,7 @@ public final class MainActivity extends Activity {
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         }
 
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new FileChromeClient());
         webView.setWebViewClient(new LocalOnlyWebViewClient());
         bridge = new LocalNotificationsBridge(this, webView);
         webView.addJavascriptInterface(bridge, "PlannerNative");
@@ -325,6 +325,19 @@ public final class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PICK_BACKUP) {
+            onBackupPicked(resultCode == RESULT_OK && data != null ? data.getData() : null);
+            return;
+        }
+        if (requestCode == FILE_CHOOSER) {
+            android.webkit.ValueCallback<Uri[]> cb = fileCallback;
+            fileCallback = null;
+            if (cb != null) {
+                Uri u = resultCode == RESULT_OK && data != null ? data.getData() : null;
+                cb.onReceiveValue(u == null ? null : new Uri[] { u });
+            }
+            return;
+        }
         if (requestCode != PICK_SOUND) {
             return;
         }
@@ -354,6 +367,135 @@ public final class MainActivity extends Activity {
                 + org.json.JSONObject.quote(pendingSoundCallback) + "," + org.json.JSONObject.quote(uri) + ","
                 + org.json.JSONObject.quote(title) + ");";
         pendingSoundCallback = null;
+        webView.post(new Runnable() {
+            @Override
+            public void run() {
+                webView.evaluateJavascript(script, null);
+            }
+        });
+    }
+
+    private static final int PICK_BACKUP = 4712;
+    private static final int FILE_CHOOSER = 4713;
+    private static final int MAX_BACKUP_BYTES = 40 * 1024 * 1024;
+    private String pendingBackupCallback;
+    private android.webkit.ValueCallback<Uri[]> fileCallback;
+
+    /** Any <input type=file> in the page: the phone's own file picker, every file type allowed. */
+    private final class FileChromeClient extends WebChromeClient {
+        @Override
+        public boolean onShowFileChooser(WebView view, android.webkit.ValueCallback<Uri[]> callback,
+                FileChooserParams params) {
+            if (fileCallback != null) {
+                fileCallback.onReceiveValue(null);
+            }
+            fileCallback = callback;
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("*/*");
+            try {
+                startActivityForResult(intent, FILE_CHOOSER);
+                return true;
+            } catch (Exception e) {
+                fileCallback = null;
+                return false;
+            }
+        }
+    }
+
+    /**
+     * Opens the phone's file picker for a backup (.json, any folder, Download/Barnameriz included).
+     * The text goes to window.__PlannerBackupPicked(callbackId, ok, text, name).
+     */
+    public void pickBackup(final String callbackId) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                pendingBackupCallback = callbackId;
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                // backups often show up as "octet-stream" or "text": allow all, the page checks the content
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {
+                        "application/json", "application/octet-stream", "text/plain", "text/json", "*/*" });
+                try {
+                    startActivityForResult(intent, PICK_BACKUP);
+                } catch (Exception e) {
+                    try {
+                        Intent alt = new Intent(Intent.ACTION_GET_CONTENT);
+                        alt.addCategory(Intent.CATEGORY_OPENABLE);
+                        alt.setType("*/*");
+                        startActivityForResult(alt, PICK_BACKUP);
+                    } catch (Exception e2) {
+                        finishBackupPick(false, "no-picker", "");
+                    }
+                }
+            }
+        });
+    }
+
+    private void onBackupPicked(final Uri uri) {
+        if (uri == null) {
+            finishBackupPick(false, "cancel", "");
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String name = "";
+                try {
+                    android.database.Cursor c = getContentResolver().query(uri,
+                            new String[] { android.provider.OpenableColumns.DISPLAY_NAME }, null, null, null);
+                    if (c != null) {
+                        try {
+                            if (c.moveToFirst()) {
+                                name = c.getString(0);
+                            }
+                        } finally {
+                            c.close();
+                        }
+                    }
+                } catch (Exception ignored) {
+                    // name is optional
+                }
+                try {
+                    java.io.InputStream in = getContentResolver().openInputStream(uri);
+                    if (in == null) {
+                        throw new java.io.IOException("open");
+                    }
+                    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                    try {
+                        byte[] buf = new byte[65536];
+                        int n;
+                        while ((n = in.read(buf)) > 0) {
+                            out.write(buf, 0, n);
+                            if (out.size() > MAX_BACKUP_BYTES) {
+                                throw new java.io.IOException("too-big");
+                            }
+                        }
+                    } finally {
+                        in.close();
+                    }
+                    String text = new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+                    if (text.length() > 0 && text.charAt(0) == '\uFEFF') {
+                        text = text.substring(1);
+                    }
+                    finishBackupPick(true, text, name == null ? "" : name);
+                } catch (Exception e) {
+                    finishBackupPick(false, String.valueOf(e.getMessage()), name == null ? "" : name);
+                }
+            }
+        }).start();
+    }
+
+    private void finishBackupPick(boolean ok, String text, String name) {
+        if (pendingBackupCallback == null || webView == null) {
+            return;
+        }
+        final String script = "window.__PlannerBackupPicked && window.__PlannerBackupPicked("
+                + org.json.JSONObject.quote(pendingBackupCallback) + "," + ok + ","
+                + org.json.JSONObject.quote(text) + "," + org.json.JSONObject.quote(name) + ");";
+        pendingBackupCallback = null;
         webView.post(new Runnable() {
             @Override
             public void run() {
