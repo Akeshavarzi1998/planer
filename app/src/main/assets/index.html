@@ -1789,6 +1789,10 @@
           </div>
           <button class="toggle" type="button" data-f="prayerAdd" data-t="افزودن خودکار نماز به برنامهٔ روز">افزودن خودکار نماز به برنامهٔ روز</button>
           <div id="prayerAddOpts">
+            <div class="fieldLabel">ظهر و عصر</div>
+            <div class="suggest" id="prayerJoinZ"></div>
+            <div class="fieldLabel">مغرب و عشا</div>
+            <div class="suggest" id="prayerJoinM"></div>
             <div class="fieldLabel">نمازهایی که اضافه شود</div>
             <div class="suggest" id="prayerAddPick"></div>
             <div class="fieldLabel">مدت هر نماز</div>
@@ -3656,7 +3660,16 @@
 نماز مغرب و عشا	Maghrib and Isha prayers	Намазы магриб и иша	صلاتا المغرب والعشاء
 🕌 {0} به افق {1}	🕌 {0} – {1}	🕌 {0} – {1}	🕌 {0} بتوقيت {1}
 🕌 {0} دقیقه تا {1}	🕌 {0} min until {1}	🕌 {0} мин до: {1}	🕌 {0} دقيقة حتى {1}
-ساعت {0} به افق {1}	At {0}, {1} time	В {0} по времени: {1}	الساعة {0} بتوقيت {1}`;
+ساعت {0} به افق {1}	At {0}, {1} time	В {0} по времени: {1}	الساعة {0} بتوقيت {1}
+نماز مغرب	Maghrib prayer	Намаз магриб	صلاة المغرب
+نماز عشا	Isha prayer	Намаз иша	صلاة العشاء
+وقت عصر	Asr	Аср	العصر
+نماز ظهر	Dhuhr prayer	Намаз зухр	صلاة الظهر
+نماز عصر	Asr prayer	Намаз аср	صلاة العصر
+ظهر و عصر	Dhuhr and Asr	Зухр и аср	الظهر والعصر
+مغرب و عشا	Maghrib and Isha	Магриб и иша	المغرب والعشاء
+با هم	Together	Вместе	معًا
+جدا	Separately	Отдельно	منفصلة`;
   /* ===================== v2.1: language (fa / en / ru / ar) ===================== */
   // The app is written in Persian. For other languages the screen text is translated as it is drawn:
   // whole strings first, then "{0}" templates, then known phrases inside longer strings.
@@ -7907,8 +7920,9 @@
     const angleTime = (a, t, ccw)=>{ const s = sun(jd0+t), n = fixH(12 - s.eqt);
       const c = (-Math.sin(rad(a)) - Math.sin(rad(s.decl))*Math.sin(rad(lat))) / (Math.cos(rad(s.decl))*Math.cos(rad(lat)));
       const T = deg(Math.acos(Math.max(-1, Math.min(1, c))))/15; return n + (ccw ? -T : T); };
-    let t = { fajr:5, sunrise:6, dhuhr:12, sunset:18, maghrib:18, isha:18 };
-    for(let k=0;k<2;k++){ t = { fajr:angleTime(17.7, t.fajr/24, true), sunrise:angleTime(0.833, t.sunrise/24, true), dhuhr:noon(t.dhuhr/24),
+    const asrTime = t=>{ const s = sun(jd0+t), h = deg(Math.atan(1/(1+Math.tan(rad(Math.abs(lat-s.decl)))))); return angleTime(-h, t, false); };
+    let t = { fajr:5, sunrise:6, dhuhr:12, asr:15, sunset:18, maghrib:18, isha:18 };
+    for(let k=0;k<2;k++){ t = { fajr:angleTime(17.7, t.fajr/24, true), sunrise:angleTime(0.833, t.sunrise/24, true), dhuhr:noon(t.dhuhr/24), asr:asrTime(t.asr/24),
       sunset:angleTime(0.833, t.sunset/24, false), maghrib:angleTime(4.5, t.maghrib/24, false), isha:angleTime(14, t.isha/24, false) }; }
     const adj = h=> h + tz - lng/15;
     const out = {}; Object.keys(t).forEach(k=> out[k] = adj(t[k]));
@@ -7917,32 +7931,38 @@
     return out;
   }
 
-  const PT_NAMES = { fajr:'اذان صبح', sunrise:'طلوع آفتاب', dhuhr:'اذان ظهر', sunset:'غروب آفتاب', maghrib:'اذان مغرب', isha:'عشا', midnight:'نیمه‌شب شرعی' };
-  const PT_SHORT = { fajr:'صبح', sunrise:'طلوع', dhuhr:'ظهر', sunset:'غروب', maghrib:'مغرب', isha:'عشا', midnight:'نیمه‌شب' };
-  const PT_ORDER = ['fajr','sunrise','dhuhr','sunset','maghrib','isha','midnight'];
+  const PT_NAMES = { fajr:'اذان صبح', sunrise:'طلوع آفتاب', dhuhr:'اذان ظهر', asr:'وقت عصر', sunset:'غروب آفتاب', maghrib:'اذان مغرب', isha:'عشا', midnight:'نیمه‌شب شرعی' };
+  const PT_SHORT = { fajr:'صبح', sunrise:'طلوع', dhuhr:'ظهر', asr:'وقت عصر', sunset:'غروب', maghrib:'مغرب', isha:'عشا', midnight:'نیمه‌شب' };
+  const PT_ORDER = ['fajr','sunrise','dhuhr','asr','sunset','maghrib','isha','midnight'];
   function prayerPrefs(){ let o = {}; try{ o = JSON.parse(lsGet('plannerPrayer')||'{}'); }catch(e){}
     const arr = (v,d)=> Array.isArray(v) ? v : d;
     return { city: o.city || 'tehran', show: arr(o.show, ['fajr','sunrise','dhuhr','maghrib']),
       nKeys: arr(o.nKeys, ['fajr','dhuhr','maghrib']), nOffs: arr(o.nOffs, [0]), nSnd: o.nSnd || '', nQuiet: o.nQuiet!==false,
-      aKeys: arr(o.aKeys, ['fajr','dhuhr','maghrib']), aMins: [10,15,20,30].includes(+o.aMins) ? +o.aMins : 15 }; }
+      aKeys: arr(o.aKeys, ['fajr','dhuhr','asr','maghrib','isha']), zJoin: o.zJoin!==false, mJoin: o.mJoin!==false, aMins: [10,15,20,30].includes(+o.aMins) ? +o.aMins : 15 }; }
   function setPrayerPrefs(p){ lsSet('plannerPrayer', JSON.stringify(p)); try{ window.PlannerNotify && window.PlannerNotify.scheduleDebounced(); }catch(e){} }
   // prayer times of one day for the chosen city, in minutes after midnight
   function prayerDay(y,mo,da){ const c = PT_CITIES.find(x=>x[0]===prayerPrefs().city) || PT_CITIES[0];
     return { city:c, t: prayerTimes(new Date(y, mo-1, da), c[2], c[3], 3.5) }; }
   /* ---- prayers added to the plan: one daily recurring rule per prayer, its clock time follows the day's call to prayer ---- */
-  const PT_ADD = { fajr:'نماز صبح', dhuhr:'نماز ظهر و عصر', maghrib:'نماز مغرب و عشا' };
+  // Shia practice: noon and afternoon prayers, and sunset and night prayers, may be said together; the user chooses
+  function ptAddList(P){ P = P || prayerPrefs(); const l = [['fajr','نماز صبح']];
+    if(P.zJoin) l.push(['dhuhr','نماز ظهر و عصر']); else l.push(['dhuhr','نماز ظهر'],['asr','نماز عصر']);
+    if(P.mJoin) l.push(['maghrib','نماز مغرب و عشا']); else l.push(['maghrib','نماز مغرب'],['isha','نماز عشا']);
+    return l; }
   function ptRuleTime(r, y,mo,da){ const v = prayerDay(y,mo,da).t[r.pt]; if(v==null) return null;
     const m = Math.min(23*60+55, Math.ceil(v/STEP)*STEP); return { h:Math.floor(m/60), m:m%60 }; }
   function ptSyncRules(){
     if(typeof recurring==='undefined' || !Array.isArray(recurring)) return false;
-    const P = prayerPrefs(), on = feat('prayer') && feat('prayerAdd'), want = on ? Object.keys(PT_ADD).filter(k=>P.aKeys.includes(k)) : [];
+    const P = prayerPrefs(), on = feat('prayer') && feat('prayerAdd'), list = ptAddList(P), lbl = Object.fromEntries(list),
+          want = on ? list.map(x=>x[0]).filter(k=>P.aKeys.includes(k)) : [];
     let changed = false;
     recurring = recurring.filter(r=>{ if(!r.pt) return true; if(want.includes(r.pt)) return true; changed = true; return false; });
     want.forEach(k=>{ let r = recurring.find(x=>x.pt===k);
       if(!r){ const t = ptRuleTime({pt:k}, ...todayISOStr().split('-').map(Number)) || {h:12,m:0};
-        recurring.push({ id:'pt-'+k, pt:k, text:'🕌 '+trText(PT_ADD[k]), freq:'daily', dows:[], dow:0, priority:0, startISO:todayISOStr(), remN:0, h:t.h, m:t.m, mins:P.aMins, color:'teal', tag:'' });
+        recurring.push({ id:'pt-'+k, pt:k, ptLabel:lbl[k], text:'🕌 '+trText(lbl[k]), freq:'daily', dows:[], dow:0, priority:0, startISO:todayISOStr(), remN:0, h:t.h, m:t.m, mins:P.aMins, color:'teal', tag:'' });
         changed = true; }
-      else if((r.mins||15)!==P.aMins){ r.mins = P.aMins; changed = true; } });
+      else { if((r.mins||15)!==P.aMins){ r.mins = P.aMins; changed = true; }
+        if(r.ptLabel!==lbl[k]){ r.ptLabel = lbl[k]; r.text = '🕌 '+trText(lbl[k]); changed = true; } } });
     return changed; }
   async function ptSyncAndSave(){ if(ptSyncRules()){ try{ await saveAll(); }catch(e){} try{ renderRecurList(); }catch(e){} } try{ refreshVisibleViews(); }catch(e){} }
   function prayerLineHTML(y,mo,da){
@@ -7968,7 +7988,7 @@
     const nOpts = document.getElementById('prayerNotifOpts'), aOpts = document.getElementById('prayerAddOpts'); if(!nOpts) return;
     const pick = document.getElementById('prayerNotifPick'), offs = document.getElementById('prayerNotifOffs'), snd = document.getElementById('prayerNotifSnd'),
           qBtn = document.getElementById('prayerNotifQuiet'), aPick = document.getElementById('prayerAddPick'), aMins = document.getElementById('prayerAddMins');
-    const N_KEYS = ['fajr','sunrise','dhuhr','maghrib','isha','midnight'];
+    const N_KEYS = ['fajr','sunrise','dhuhr','asr','maghrib','isha','midnight'];
     const OFFS = [[0,'سرِ وقت'],[5,'۵ دقیقه قبل'],[10,'۱۰ دقیقه قبل'],[15,'۱۵ دقیقه قبل'],[30,'۳۰ دقیقه قبل']];
     const SNDS = [['','مثل یادآوری کارها'],['default','پیش‌فرض'],['soft','آرام'],['bright','روشن'],['alert','هشدار']];
     const chip = (on, attr, v, label)=> '<button type="button" class="schip'+(on?' on':'')+'" '+attr+'="'+v+'">'+label+'</button>';
@@ -7980,7 +8000,9 @@
       offs.innerHTML = OFFS.map(([v,l])=>chip(P.nOffs.includes(v),'data-po',v,l)).join('');
       snd.innerHTML = SNDS.map(([v,l])=>chip(P.nSnd===v,'data-ps',v,l)).join('');
       qBtn.classList.toggle('on', P.nQuiet);
-      aPick.innerHTML = Object.keys(PT_ADD).map(k=>chip(P.aKeys.includes(k),'data-pa',k,PT_ADD[k])).join('');
+      document.getElementById('prayerJoinZ').innerHTML = chip(P.zJoin,'data-pz',1,'با هم')+chip(!P.zJoin,'data-pz',0,'جدا');
+      document.getElementById('prayerJoinM').innerHTML = chip(P.mJoin,'data-pj',1,'با هم')+chip(!P.mJoin,'data-pj',0,'جدا');
+      aPick.innerHTML = ptAddList(P).map(([k,l])=>chip(P.aKeys.includes(k),'data-pa',k,l)).join('');
       aMins.innerHTML = [10,15,20,30].map(v=>chip(P.aMins===v,'data-pm',v,fa(v)+' دقیقه')).join('');
       try{ trTree(nOpts); trTree(aOpts); }catch(e){} };
     const upd = fn=>{ const P = prayerPrefs(); fn(P); setPrayerPrefs(P); paint(); };
@@ -7993,6 +8015,8 @@
     aOpts.addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return;
       if(b.dataset.pa) upd(P=>{ P.aKeys = toggleIn(P.aKeys, b.dataset.pa); });
       else if(b.dataset.pm) upd(P=>{ P.aMins = +b.dataset.pm; });
+      else if(b.dataset.pz) upd(P=>{ P.zJoin = b.dataset.pz==='1'; });
+      else if(b.dataset.pj) upd(P=>{ P.mJoin = b.dataset.pj==='1'; });
       ptSyncAndSave(); });
     document.addEventListener('featchange', ()=>{ paint(); ptSyncAndSave();
       try{ if(feat('prayer') && feat('prayerNotif') && window.PlannerNotify && !window.PlannerNotify.getCfg().enabled) window.PlannerNotify.setCfg({ enabled:true }); }catch(e){}
