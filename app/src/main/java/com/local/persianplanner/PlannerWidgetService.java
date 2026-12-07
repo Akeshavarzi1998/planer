@@ -69,7 +69,7 @@ public final class PlannerWidgetService extends RemoteViewsService {
             String time = item.optString("time");
             String end = item.optString("end");
             if (time.length() > 0 && end.length() > 0) {
-                time = time + "\n" + end;
+                time = time + " الی " + end;
             }
             row.setTextViewText(Res.id(context, "item_time"), time);
 
