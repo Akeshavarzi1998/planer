@@ -14,7 +14,7 @@ compiled_res="$build_dir/compiled-res.zip"
 unsigned_apk="$build_dir/persian-planner-unsigned.apk"
 aligned_apk="$build_dir/persian-planner-aligned.apk"
 signed_apk="$build_dir/persian-planner-signed.apk"
-final_apk="$project_root/dist/persian-planner-v3.1.3.apk"
+final_apk="$project_root/dist/persian-planner-v3.3.1.apk"
 signing_dir="$project_root/.signing"
 keystore="$signing_dir/persian-planner-release.jks"
 password_file="$signing_dir/password.txt"
@@ -63,8 +63,8 @@ java -jar "$ecj" -1.8 -proc:none -classpath "$android_jar" -d "$classes_dir" "${
   --manifest "$source_root/AndroidManifest.xml" \
   --min-sdk-version 21 \
   --target-sdk-version 36 \
-  --version-code 31003 \
-  --version-name 3.1.3 \
+  --version-code 33001 \
+  --version-name 3.3.1 \
   -A "$source_root/assets" \
   "$compiled_res"
 

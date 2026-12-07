@@ -56,6 +56,15 @@ final class SmallWidgets {
                 Res.drawable(context, SysConfig.dark(context) ? "widget_bg_dark" : "widget_bg"));
     }
 
+    /** Opens the app straight into quick add ("new") or quick add with the microphone listening ("voice"). */
+    static PendingIntent quick(Context context, String action, int code) {
+        Intent it = new Intent(context, MainActivity.class);
+        it.setAction("com.local.persianplanner.WIDGET_" + action.toUpperCase(java.util.Locale.ROOT));
+        it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        it.putExtra("plannerAction", action);
+        return PendingIntent.getActivity(context, code, it, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
+    }
+
     static PendingIntent openApp(Context context, int code) {
         Intent launch = new Intent(context, MainActivity.class);
         launch.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
@@ -154,6 +163,17 @@ final class SmallWidgets {
                     7600 + (widgetId % 1000), tick, PendingIntent.FLAG_UPDATE_CURRENT | immutable()));
         }
         v.setOnClickPendingIntent(Res.id(context, "gl_root"), openApp(context, 7502));
+        boolean quick = SysConfig.bool(context, "widgetQuick");
+        // a glance widget shrunk below about three cells has no room for the two buttons
+        try {
+            int minW = manager.getAppWidgetOptions(widgetId).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+            if (minW > 0 && minW < 200) quick = false;
+        } catch (RuntimeException ignored) { }
+        v.setViewVisibility(Res.id(context, "gl_quick"), quick ? android.view.View.VISIBLE : android.view.View.GONE);
+        if (quick) {
+            v.setOnClickPendingIntent(Res.id(context, "gl_add"), quick(context, "new", 7520));
+            v.setOnClickPendingIntent(Res.id(context, "gl_mic"), quick(context, "voice", 7521));
+        }
         manager.updateAppWidget(widgetId, FontViews.done(v));
     }
 
@@ -192,6 +212,14 @@ final class SmallWidgets {
             cal.add(Calendar.DAY_OF_MONTH, 1);
         }
         v.setOnClickPendingIntent(Res.id(context, "wk_root"), openApp(context, 7503));
+        boolean quick = SysConfig.bool(context, "widgetQuick");
+        int vis = quick ? android.view.View.VISIBLE : android.view.View.GONE;
+        v.setViewVisibility(Res.id(context, "wk_add"), vis);
+        v.setViewVisibility(Res.id(context, "wk_mic"), vis);
+        if (quick) {
+            v.setOnClickPendingIntent(Res.id(context, "wk_add"), quick(context, "new", 7522));
+            v.setOnClickPendingIntent(Res.id(context, "wk_mic"), quick(context, "voice", 7523));
+        }
         manager.updateAppWidget(widgetId, FontViews.done(v));
     }
 

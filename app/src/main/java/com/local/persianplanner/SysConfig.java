@@ -41,6 +41,7 @@ final class SysConfig {
             d.put("widgetSubs", true); // show each task's checklist in the list widget
             d.put("widgetGreg", true);     // date widgets also show the Gregorian date
             d.put("widgetCheck", true);    // "today at a glance" widget shows a ✓ button
+            d.put("widgetQuick", true);    // widgets show "quick add" and "add by voice" buttons
         } catch (JSONException ignored) {
             // constant keys
         }

@@ -151,4 +151,29 @@
         android:textColor="#6B7A2E"
         android:textSize="18sp"
         android:textStyle="bold" />
+
+    <LinearLayout
+        android:id="@+id/gl_quick"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/gl_add"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:contentDescription="ثبت سریع"
+            android:src="@drawable/sc_new" />
+
+        <ImageView
+            android:id="@+id/gl_mic"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="6dp"
+            android:contentDescription="ثبت با صدا"
+            android:src="@drawable/sc_voice" />
+    </LinearLayout>
 </LinearLayout>

@@ -1759,6 +1759,8 @@
         <button class="toggle" type="button" data-f="shortcuts" data-t="میان‌بُرها با نگه‌داشتن آیکون برنامه">میان‌بُرها با نگه‌داشتن آیکون برنامه</button>
         <div class="setNote">انگشتت را روی آیکون برنامه نگه دار: «کار جدید»، «کارهای امروز» و «گفتن کار با صدا».</div>
         <button class="toggle" type="button" data-f="rate" data-t="درخواست امتیاز (حداکثر دو بار)">درخواست امتیاز (حداکثر دو بار)</button>
+        <button class="toggle" type="button" data-f="widgetQuick" data-t="دکمه‌های «ثبت سریع» و «ثبت با صدا» در ابزارک‌ها">دکمه‌های «ثبت سریع» و «ثبت با صدا» در ابزارک‌ها</button>
+        <div class="setNote">روی ابزارک‌های صفحهٔ اصلی گوشی، دکمهٔ «+» کادر ثبت سریع را باز می‌کند و دکمهٔ میکروفون مستقیم ثبت با صدا را شروع می‌کند.</div>
         <div class="fieldLabel">نماها</div>
         <button class="toggle" type="button" data-f="tagFilter" data-t="فیلتر برچسب در صفحهٔ روز، هفته و ماه">فیلتر برچسب در صفحهٔ روز، هفته و ماه</button>
         <div class="fieldLabel">برنامه‌ریزی</div>
@@ -3669,7 +3671,9 @@
 ظهر و عصر	Dhuhr and Asr	Зухр и аср	الظهر والعصر
 مغرب و عشا	Maghrib and Isha	Магриб и иша	المغرب والعشاء
 با هم	Together	Вместе	معًا
-جدا	Separately	Отдельно	منفصلة`;
+جدا	Separately	Отдельно	منفصلة
+دکمه‌های «ثبت سریع» و «ثبت با صدا» در ابزارک‌ها	“Quick add” and “Add by voice” buttons on widgets	Кнопки «Быстрое добавление» и «Голосом» на виджетах	زرّا «إضافة سريعة» و«إضافة بالصوت» في الأدوات
+روی ابزارک‌های صفحهٔ اصلی گوشی، دکمهٔ «+» کادر ثبت سریع را باز می‌کند و دکمهٔ میکروفون مستقیم ثبت با صدا را شروع می‌کند.	On home-screen widgets, the “+” button opens quick add and the microphone button starts adding by voice right away.	На виджетах главного экрана кнопка «+» открывает быстрое добавление, а кнопка микрофона сразу запускает голосовой ввод.	في أدوات الشاشة الرئيسية، يفتح زر «+» الإضافة السريعة ويبدأ زر الميكروفون الإضافة بالصوت مباشرة.`;
   /* ===================== v2.1: language (fa / en / ru / ar) ===================== */
   // The app is written in Persian. For other languages the screen text is translated as it is drawn:
   // whole strings first, then "{0}" templates, then known phrases inside longer strings.
@@ -4030,10 +4034,15 @@
   // no slotStep marker and is expanded once: each old 15-minute key becomes three 5-minute keys.
   const STEP = 5;
   // every new feature can be switched off in Settings › «⚡ ثبت سریع و امکانات»
-  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1 };
+  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1 };
   function feat(k){ try{ const o = JSON.parse(lsGet('plannerFeatures')||'{}'); if(k in o) return !!o[k]; }catch(e){} return !!FEAT_DEF[k]; }
   function setFeat(k, v){ let o = {}; try{ o = JSON.parse(lsGet('plannerFeatures')||'{}'); }catch(e){} o[k] = v ? 1 : 0; lsSet('plannerFeatures', JSON.stringify(o));
+    if(k==='widgetQuick') syncWidgetQuick();
     try{ document.dispatchEvent(new Event('featchange')); }catch(e){} }
+  // home-screen widgets read this flag from native settings, so keep both in step
+  function syncWidgetQuick(){ try{ const n = window.PlannerNative; if(!n || typeof n.sysConfigJson!=='function') return;
+    const want = feat('widgetQuick'); const c = JSON.parse(n.sysConfigJson('')||'{}');
+    if(('widgetQuick' in c) && !!c.widgetQuick !== want) n.sysConfigJson(JSON.stringify({ widgetQuick: want })); }catch(e){} }
   const MINUTES = []; for(let m=0; m<60; m+=STEP) MINUTES.push(m);
   function expandLegacyEntries(src){
     const out = {};
@@ -8615,6 +8624,7 @@
     try{ updateGreeting(); }catch(e){}
     await loadAll();
     try{ if(ptSyncRules()) await saveAll(); }catch(e){}
+    syncWidgetQuick();
     try{ auditPrev = auditState(); }catch(e){}
     try{ if(window.PlannerWidget && window.PlannerWidget.takePending()) await saveAll(); }catch(e){}
     try{ if(window.PlannerWidget) window.PlannerWidget.sync(); }catch(e){}
