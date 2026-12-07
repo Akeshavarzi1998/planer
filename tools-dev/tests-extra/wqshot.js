@@ -1,0 +1,12 @@
+const puppeteer=require('/tmp/work/pt/node_modules/puppeteer-core'); const fs=require('fs');
+const APP='file:///tmp/work/planner/app/src/main/assets/index.html';
+const DEMO=fs.readFileSync('/tmp/work/demo/demo-seed.js','utf8'), NATIVE=fs.readFileSync('/tmp/work/h5/native_mock.js','utf8');
+const W=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{ const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox'],headless:'new'});
+ const p=await b.newPage(); await p.setViewport({width:390,height:820,deviceScaleFactor:2});
+ await p.evaluateOnNewDocument((demo)=>{ eval(demo); localStorage.setItem('plannerWelcomeDone','1'); localStorage.setItem('plannerRate','{"never":1}'); }, DEMO);
+ await p.evaluateOnNewDocument(NATIVE); await p.goto(APP); await W(6000);
+ await p.evaluate(()=>document.getElementById('openSettingsBtn').click()); await W(400); await p.evaluate(()=>document.querySelector('#accFeatures .accHead').click()); await W(400);
+ await p.evaluate(()=>{ const t=document.querySelector('#settingsOvl [data-f=shortcuts]').previousElementSibling; t.scrollIntoView({block:'start'}); }); await W(400);
+ const r=await p.evaluate(()=>{ const a=document.querySelector('#settingsOvl [data-f=shortcuts]').previousElementSibling.getBoundingClientRect(); const z=document.querySelector('#settingsOvl [data-f=widgetQuick]').nextElementSibling.getBoundingClientRect(); return {x:0,y:Math.max(0,a.top-8),width:390,height:z.bottom-a.top+16}; });
+ await p.screenshot({path:'/tmp/b331/settings.png',clip:r}); await b.close(); })();
