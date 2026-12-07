@@ -508,10 +508,11 @@
   .qrCount{text-align:center;font-size:12px;color:var(--muted);}
   body.dark .qrTut{background:#2A302B;}
   #rateOvl{align-items:center;justify-content:center;padding:20px;}
+  .rateCard > h2:first-of-type{padding-inline:0;}
   .sheet.rateCard{max-width:340px;border-radius:24px;text-align:center;padding:26px 22px 16px;margin:auto;}
   body.glass .sheet.rateCard::before{display:none;}
   .rateX{position:absolute;top:10px;left:10px;width:32px;height:32px;border:0;border-radius:50%;background:var(--olive-soft);color:var(--muted);font-size:14px;cursor:pointer;}
-  .rateIcon{width:64px;height:64px;margin:0 auto 10px;border-radius:16px;box-shadow:0 6px 18px rgba(14,124,102,.25);}
+  .rateIcon{width:64px;height:64px;margin:0 auto 10px;}
   .rateIcon svg{display:block;width:100%;height:100%;}
   .rateCard h2{margin:0 0 4px;font-size:18px;}
   .rateDone{font-size:12.5px;color:var(--teal);font-weight:700;min-height:18px;}
@@ -1255,17 +1256,17 @@
   body.dark #grid th.rail{background:#1E2624 !important;color:#E6EAE5;}
   body.dark #grid td.cell{border-color:rgba(255,255,255,.09);}
   /* settings: compact switch rows (notification / tiles / widgets) */
-  #accSystem .toggle[data-k], #accCal .toggle[data-k], .toggle[data-f]{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0;padding:11px 4px;
+  #accSystem .toggle[data-k], #accCal .toggle[data-k], .toggle[data-f], #prayerNotifQuiet{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0;padding:11px 4px;
     background:none !important;border:0 !important;border-bottom:1px solid var(--line) !important;border-radius:0 !important;box-shadow:none !important;
     color:var(--text,#20302A) !important;font-weight:500;font-size:13.5px;text-align:right;}
-  #accSystem .toggle[data-k]::after, #accCal .toggle[data-k]::after, .toggle[data-f]::after{content:"";flex:none;width:36px;height:20px;border-radius:10px;background:#D5D9D3;
+  #accSystem .toggle[data-k]::after, #accCal .toggle[data-k]::after, .toggle[data-f]::after, #prayerNotifQuiet::after{content:"";flex:none;width:36px;height:20px;border-radius:10px;background:#D5D9D3;
     box-shadow:inset 0 0 0 2px #D5D9D3;background-image:radial-gradient(circle at 10px 10px,#fff 7px,transparent 7.5px);transition:none;}
-  #accSystem .toggle[data-k].on::after, #accCal .toggle[data-k].on::after, .toggle[data-f].on::after{background-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal);background-image:radial-gradient(circle at 26px 10px,#fff 7px,transparent 7.5px);}
+  #accSystem .toggle[data-k].on::after, #accCal .toggle[data-k].on::after, .toggle[data-f].on::after, #prayerNotifQuiet.on::after{background-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal);background-image:radial-gradient(circle at 26px 10px,#fff 7px,transparent 7.5px);}
   #accSystem #sysOngoingOpts .toggle{padding-right:14px;font-size:13px;}
   #accSystem .sysAddTile{background:none;border:0;box-shadow:none;color:var(--teal);font-size:12.5px;padding:6px 4px;margin:0;text-align:right;width:auto;}
   #accSystem .setNote{margin:6px 0 4px;}
-  body.dark #accSystem .toggle[data-k], body.dark #accCal .toggle[data-k], body.dark .toggle[data-f]{color:#E6EAE4 !important;}
-  body.dark #accSystem .toggle[data-k]::after, body.dark #accCal .toggle[data-k]::after, body.dark .toggle[data-f]::after{background-color:#4A524C;box-shadow:inset 0 0 0 2px #4A524C;}
+  body.dark #accSystem .toggle[data-k], body.dark #accCal .toggle[data-k], body.dark .toggle[data-f], body.dark #prayerNotifQuiet{color:#E6EAE4 !important;}
+  body.dark #accSystem .toggle[data-k]::after, body.dark #accCal .toggle[data-k]::after, body.dark .toggle[data-f]::after, body.dark #prayerNotifQuiet::after{background-color:#4A524C;box-shadow:inset 0 0 0 2px #4A524C;}
   /* ---- illustrated guide ---- */
   .guide [hidden]{display:none !important;}
   #gView:not([hidden]), .guide .gCh:not([hidden]){display:block !important;width:100%;}
@@ -1775,6 +1776,25 @@
           <div class="fieldLabel">زمان‌هایی که نشان داده شود</div>
           <div class="suggest" id="prayerPick"></div>
           <div class="setNote">با روش مؤسسهٔ ژئوفیزیک دانشگاه تهران روی خود گوشی حساب می‌شود و اینترنت نمی‌خواهد. ممکن است یکی دو دقیقه با تقویم رسمی فرق داشته باشد.</div>
+          <button class="toggle" type="button" data-f="prayerNotif" data-t="اعلان اذان">اعلان اذان</button>
+          <div id="prayerNotifOpts">
+            <div class="fieldLabel">اعلان برای</div>
+            <div class="suggest" id="prayerNotifPick"></div>
+            <div class="fieldLabel">زمان اعلان</div>
+            <div class="suggest" id="prayerNotifOffs"></div>
+            <div class="fieldLabel">صدای اعلان اذان</div>
+            <div class="suggest" id="prayerNotifSnd"></div>
+            <button class="toggle" type="button" id="prayerNotifQuiet" data-t="در ساعت‌های سکوت هم اعلان بیاید">در ساعت‌های سکوت هم اعلان بیاید</button>
+            <div class="setNote">اعلان‌ها برای دو هفتهٔ پیش رو چیده می‌شوند و با هر بار باز کردن برنامه تازه می‌شوند. اگر یادآوری‌ها خاموش باشد، با روشن کردن این گزینه روشن می‌شود.</div>
+          </div>
+          <button class="toggle" type="button" data-f="prayerAdd" data-t="افزودن خودکار نماز به برنامهٔ روز">افزودن خودکار نماز به برنامهٔ روز</button>
+          <div id="prayerAddOpts">
+            <div class="fieldLabel">نمازهایی که اضافه شود</div>
+            <div class="suggest" id="prayerAddPick"></div>
+            <div class="fieldLabel">مدت هر نماز</div>
+            <div class="suggest" id="prayerAddMins"></div>
+            <div class="setNote">هر روز در وقت اذان یک کار با زمان مشخص ساخته می‌شود که می‌توانی تیکش بزنی؛ با عوض کردن شهر، ساعتش هم عوض می‌شود. نمازهای تیک‌نخورده در فهرست کارهای جامانده نمی‌آیند.</div>
+          </div>
         </div>
         <div class="fieldLabel">پشتیبان</div>
         <button class="toggle" type="button" data-f="qrSync" data-t="انتقال با QR بین گوشی و تبلت">انتقال با QR بین گوشی و تبلت</button>
@@ -1963,7 +1983,7 @@
 <div class="ovl" id="rateOvl">
   <div class="sheet rateCard">
     <button class="rateX" id="rateLaterX" type="button" aria-label="بستن">✕</button>
-    <div class="rateIcon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0E7C66"/><rect x="15" y="18" width="34" height="30" rx="5" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M15 27h34M24 13v9M40 13v9" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="37" r="2.6" fill="#fff"/><circle cx="32" cy="37" r="2.6" fill="#fff"/><circle cx="40" cy="37" r="2.6" fill="#fff"/></svg></div>
+    <div class="rateIcon" aria-hidden="true"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0E7C66"/><rect x="64" y="92" width="384" height="356" rx="56" fill="#fff"/><path d="M120 92h272a56 56 0 0 1 56 56v44H64v-44a56 56 0 0 1 56-56z" fill="#DDEFEA"/><rect x="142" y="50" width="43" height="92" rx="21.5" fill="#fff"/><rect x="327" y="50" width="43" height="92" rx="21.5" fill="#fff"/><circle cx="163" cy="313" r="42" fill="#4C9F70"/><circle cx="256" cy="313" r="42" fill="#D8A93B"/><circle cx="348" cy="313" r="42" fill="#D8402F"/></svg></div>
     <h2>از برنامه‌ریز راضی هستی؟</h2>
     <div class="rateDone" id="rateDone"></div>
     <div class="rateStars" id="rateStars" role="group" aria-label="امتیاز">
@@ -3620,7 +3640,23 @@
 کیش	Kish	Киш	كيش
 آبادان	Abadan	Абадан	عبادان
 کاشان	Kashan	Кашан	كاشان
-نجف‌آباد	Najafabad	Наджафабад	نجف آباد`;
+نجف‌آباد	Najafabad	Наджафабад	نجف آباد
+اعلان اذان	Prayer-time notifications	Уведомления о времени намаза	إشعارات أوقات الصلاة
+اعلان برای	Notify for	Уведомлять о	التنبيه لـ
+زمان اعلان	When to notify	Когда уведомлять	وقت التنبيه
+صدای اعلان اذان	Prayer notification sound	Звук уведомления о намазе	صوت إشعار الصلاة
+در ساعت‌های سکوت هم اعلان بیاید	Notify during quiet hours too	Уведомлять и в тихие часы	التنبيه حتى في ساعات الهدوء
+اعلان‌ها برای دو هفتهٔ پیش رو چیده می‌شوند و با هر بار باز کردن برنامه تازه می‌شوند. اگر یادآوری‌ها خاموش باشد، با روشن کردن این گزینه روشن می‌شود.	Notifications are set for the next two weeks and refreshed each time you open the app. If reminders are off, turning this on switches them on.	Уведомления ставятся на две недели вперёд и обновляются при каждом открытии приложения. Если напоминания выключены, этот переключатель их включит.	تُجدول الإشعارات لأسبوعين قادمين وتتجدد كلما فتحت التطبيق. إذا كانت التذكيرات متوقفة فسيشغّلها هذا الخيار.
+افزودن خودکار نماز به برنامهٔ روز	Add prayers to the day plan automatically	Автоматически добавлять намазы в план дня	إضافة الصلوات تلقائيًا إلى خطة اليوم
+نمازهایی که اضافه شود	Prayers to add	Какие намазы добавлять	الصلوات التي تُضاف
+مدت هر نماز	Length of each prayer	Длительность каждого намаза	مدة كل صلاة
+هر روز در وقت اذان یک کار با زمان مشخص ساخته می‌شود که می‌توانی تیکش بزنی؛ با عوض کردن شهر، ساعتش هم عوض می‌شود. نمازهای تیک‌نخورده در فهرست کارهای جامانده نمی‌آیند.	Each day a task with a set time is created at the call to prayer, and you can tick it off; changing the city changes its time. Unticked prayers do not appear among overdue tasks.	Каждый день во время азана создаётся задача со временем, которую можно отметить; при смене города меняется и время. Неотмеченные намазы не попадают в просроченные задачи.	كل يوم تُنشأ مهمة بوقت محدد عند الأذان ويمكنك وضع علامة عليها؛ وعند تغيير المدينة يتغير وقتها. الصلوات غير المعلَّمة لا تظهر في المهام الفائتة.
+نماز صبح	Fajr prayer	Намаз фаджр	صلاة الفجر
+نماز ظهر و عصر	Dhuhr and Asr prayers	Намазы зухр и аср	صلاتا الظهر والعصر
+نماز مغرب و عشا	Maghrib and Isha prayers	Намазы магриб и иша	صلاتا المغرب والعشاء
+🕌 {0} به افق {1}	🕌 {0} – {1}	🕌 {0} – {1}	🕌 {0} بتوقيت {1}
+🕌 {0} دقیقه تا {1}	🕌 {0} min until {1}	🕌 {0} мин до: {1}	🕌 {0} دقيقة حتى {1}
+ساعت {0} به افق {1}	At {0}, {1} time	В {0} по времени: {1}	الساعة {0} بتوقيت {1}`;
   /* ===================== v2.1: language (fa / en / ru / ar) ===================== */
   // The app is written in Persian. For other languages the screen text is translated as it is drawn:
   // whole strings first, then "{0}" templates, then known phrases inside longer strings.
@@ -3981,7 +4017,7 @@
   // no slotStep marker and is expanded once: each old 15-minute key becomes three 5-minute keys.
   const STEP = 5;
   // every new feature can be switched off in Settings › «⚡ ثبت سریع و امکانات»
-  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, busyWarn:1 };
+  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1 };
   function feat(k){ try{ const o = JSON.parse(lsGet('plannerFeatures')||'{}'); if(k in o) return !!o[k]; }catch(e){} return !!FEAT_DEF[k]; }
   function setFeat(k, v){ let o = {}; try{ o = JSON.parse(lsGet('plannerFeatures')||'{}'); }catch(e){} o[k] = v ? 1 : 0; lsSet('plannerFeatures', JSON.stringify(o));
     try{ document.dispatchEvent(new Event('featchange')); }catch(e){} }
@@ -4055,8 +4091,10 @@
       if(!ruleOnDay(r, iso, dow)) return;
       const exK = r.id+'|'+iso, ex = recurEx[exK] || {};
       if(ex.deleted) return;
+      let h = (r.h!=null?r.h:null), m = (r.m!=null?r.m:null);
+      if(r.pt){ try{ const t = ptRuleTime(r, y,mo,da); if(t){ h = t.h; m = t.m; } }catch(e){} }
       out.push({ id:r.id, text:r.text, priority:r.priority||0, color:r.color||'', tag:r.tag||'', done:!!ex.done, isRecurring:true, iso, exKey:exK,
-                 h:(r.h!=null?r.h:null), m:(r.m!=null?r.m:null), mins:(r.mins||15) });
+                 h, m, mins:(r.mins||15), pt:r.pt||'' });
     });
     return out;
   }
@@ -4875,6 +4913,7 @@
   function getRecurringOverdue(){
     const list = [], t0 = new Date(); t0.setHours(0,0,0,0);
     recurring.forEach(r=>{
+      if(r.pt) return;   // a missed prayer is not a task to carry over
       for(let i=1; i<=14; i++){
         const d = addDays(t0,-i), y=d.getFullYear(), mo=d.getMonth()+1, da=d.getDate(), iso = isoDate(y,mo,da);
         if(iso < r.startISO) break;
@@ -5607,6 +5646,7 @@
     const desc = recDescEl.value.trim(); if(desc) rule.desc = desc;
     if(recRemN){ if(recHasTime) rule.remOff = recRemOff.slice(0,recRemN); else rule.remT = recRemT.slice(0,recRemN); }
     if(old && old.tag) rule.tag = old.tag;
+    if(old && old.pt) rule.pt = old.pt;
     if(recHasTime){ rule.h = +document.getElementById('recHourSel').value; rule.m = +document.getElementById('recMinSel').value;
       const dur = +document.getElementById('recDurSel').value; if(dur && dur!==15) rule.mins = dur; }
     if(recFreq==='interval'){ rule.every = +document.getElementById('recEverySel').value || 2; }
@@ -5623,6 +5663,8 @@
     const b = e.target.closest('[data-recdel]'); if(!b) return;
     const id = b.dataset.recdel;
     askConfirm('این کارِ تکرارشونده کاملاً حذف بشه؟', async ()=>{
+      const gone = recurring.find(r=>r.id===id);
+      if(gone && gone.pt){ const P = prayerPrefs(); P.aKeys = P.aKeys.filter(k=>k!==gone.pt); setPrayerPrefs(P); }
       recurring = recurring.filter(r=>r.id!==id);
       Object.keys(recurEx).forEach(k=>{ if(k.startsWith(id+'|')) delete recurEx[k]; });
       await saveAll();
@@ -7879,8 +7921,30 @@
   const PT_SHORT = { fajr:'صبح', sunrise:'طلوع', dhuhr:'ظهر', sunset:'غروب', maghrib:'مغرب', isha:'عشا', midnight:'نیمه‌شب' };
   const PT_ORDER = ['fajr','sunrise','dhuhr','sunset','maghrib','isha','midnight'];
   function prayerPrefs(){ let o = {}; try{ o = JSON.parse(lsGet('plannerPrayer')||'{}'); }catch(e){}
-    return { city: o.city || 'tehran', show: Array.isArray(o.show) ? o.show : ['fajr','sunrise','dhuhr','maghrib'] }; }
-  function setPrayerPrefs(p){ lsSet('plannerPrayer', JSON.stringify(p)); }
+    const arr = (v,d)=> Array.isArray(v) ? v : d;
+    return { city: o.city || 'tehran', show: arr(o.show, ['fajr','sunrise','dhuhr','maghrib']),
+      nKeys: arr(o.nKeys, ['fajr','dhuhr','maghrib']), nOffs: arr(o.nOffs, [0]), nSnd: o.nSnd || '', nQuiet: o.nQuiet!==false,
+      aKeys: arr(o.aKeys, ['fajr','dhuhr','maghrib']), aMins: [10,15,20,30].includes(+o.aMins) ? +o.aMins : 15 }; }
+  function setPrayerPrefs(p){ lsSet('plannerPrayer', JSON.stringify(p)); try{ window.PlannerNotify && window.PlannerNotify.scheduleDebounced(); }catch(e){} }
+  // prayer times of one day for the chosen city, in minutes after midnight
+  function prayerDay(y,mo,da){ const c = PT_CITIES.find(x=>x[0]===prayerPrefs().city) || PT_CITIES[0];
+    return { city:c, t: prayerTimes(new Date(y, mo-1, da), c[2], c[3], 3.5) }; }
+  /* ---- prayers added to the plan: one daily recurring rule per prayer, its clock time follows the day's call to prayer ---- */
+  const PT_ADD = { fajr:'نماز صبح', dhuhr:'نماز ظهر و عصر', maghrib:'نماز مغرب و عشا' };
+  function ptRuleTime(r, y,mo,da){ const v = prayerDay(y,mo,da).t[r.pt]; if(v==null) return null;
+    const m = Math.min(23*60+55, Math.ceil(v/STEP)*STEP); return { h:Math.floor(m/60), m:m%60 }; }
+  function ptSyncRules(){
+    if(typeof recurring==='undefined' || !Array.isArray(recurring)) return false;
+    const P = prayerPrefs(), on = feat('prayer') && feat('prayerAdd'), want = on ? Object.keys(PT_ADD).filter(k=>P.aKeys.includes(k)) : [];
+    let changed = false;
+    recurring = recurring.filter(r=>{ if(!r.pt) return true; if(want.includes(r.pt)) return true; changed = true; return false; });
+    want.forEach(k=>{ let r = recurring.find(x=>x.pt===k);
+      if(!r){ const t = ptRuleTime({pt:k}, ...todayISOStr().split('-').map(Number)) || {h:12,m:0};
+        recurring.push({ id:'pt-'+k, pt:k, text:'🕌 '+trText(PT_ADD[k]), freq:'daily', dows:[], dow:0, priority:0, startISO:todayISOStr(), remN:0, h:t.h, m:t.m, mins:P.aMins, color:'teal', tag:'' });
+        changed = true; }
+      else if((r.mins||15)!==P.aMins){ r.mins = P.aMins; changed = true; } });
+    return changed; }
+  async function ptSyncAndSave(){ if(ptSyncRules()){ try{ await saveAll(); }catch(e){} try{ renderRecurList(); }catch(e){} } try{ refreshVisibleViews(); }catch(e){} }
   function prayerLineHTML(y,mo,da){
     if(!feat('prayer')) return '';
     const P = prayerPrefs(), c = PT_CITIES.find(x=>x[0]===P.city) || PT_CITIES[0];
@@ -7899,6 +7963,41 @@
     pick.addEventListener('click', e=>{ const b = e.target.closest('[data-pt]'); if(!b || !pick.contains(b)) return;
       const P = prayerPrefs(), k = b.dataset.pt; P.show = P.show.includes(k) ? P.show.filter(x=>x!==k) : P.show.concat(k); setPrayerPrefs(P); paint(); refreshVisibleViews(); });
     document.addEventListener('featchange', ()=>{ paint(); try{ refreshVisibleViews(); }catch(e){} }); paint();
+  })();
+  (function(){
+    const nOpts = document.getElementById('prayerNotifOpts'), aOpts = document.getElementById('prayerAddOpts'); if(!nOpts) return;
+    const pick = document.getElementById('prayerNotifPick'), offs = document.getElementById('prayerNotifOffs'), snd = document.getElementById('prayerNotifSnd'),
+          qBtn = document.getElementById('prayerNotifQuiet'), aPick = document.getElementById('prayerAddPick'), aMins = document.getElementById('prayerAddMins');
+    const N_KEYS = ['fajr','sunrise','dhuhr','maghrib','isha','midnight'];
+    const OFFS = [[0,'سرِ وقت'],[5,'۵ دقیقه قبل'],[10,'۱۰ دقیقه قبل'],[15,'۱۵ دقیقه قبل'],[30,'۳۰ دقیقه قبل']];
+    const SNDS = [['','مثل یادآوری کارها'],['default','پیش‌فرض'],['soft','آرام'],['bright','روشن'],['alert','هشدار']];
+    const chip = (on, attr, v, label)=> '<button type="button" class="schip'+(on?' on':'')+'" '+attr+'="'+v+'">'+label+'</button>';
+    const paint = ()=>{ const P = prayerPrefs(), pOn = feat('prayer');
+      document.querySelector('#settingsOvl [data-f=prayerNotif]').style.display = pOn ? '' : 'none';
+      document.querySelector('#settingsOvl [data-f=prayerAdd]').style.display = pOn ? '' : 'none';
+      nOpts.style.display = pOn && feat('prayerNotif') ? '' : 'none'; aOpts.style.display = pOn && feat('prayerAdd') ? '' : 'none';
+      pick.innerHTML = N_KEYS.map(k=>chip(P.nKeys.includes(k),'data-pn',k,PT_NAMES[k])).join('');
+      offs.innerHTML = OFFS.map(([v,l])=>chip(P.nOffs.includes(v),'data-po',v,l)).join('');
+      snd.innerHTML = SNDS.map(([v,l])=>chip(P.nSnd===v,'data-ps',v,l)).join('');
+      qBtn.classList.toggle('on', P.nQuiet);
+      aPick.innerHTML = Object.keys(PT_ADD).map(k=>chip(P.aKeys.includes(k),'data-pa',k,PT_ADD[k])).join('');
+      aMins.innerHTML = [10,15,20,30].map(v=>chip(P.aMins===v,'data-pm',v,fa(v)+' دقیقه')).join('');
+      try{ trTree(nOpts); trTree(aOpts); }catch(e){} };
+    const upd = fn=>{ const P = prayerPrefs(); fn(P); setPrayerPrefs(P); paint(); };
+    const toggleIn = (a,v)=> a.includes(v) ? a.filter(x=>x!==v) : a.concat(v);
+    nOpts.addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return;
+      if(b.dataset.pn) upd(P=>{ P.nKeys = toggleIn(P.nKeys, b.dataset.pn); });
+      else if(b.dataset.po!=null) upd(P=>{ const n = toggleIn(P.nOffs, +b.dataset.po); P.nOffs = n.length ? n : [0]; });
+      else if(b.dataset.ps!=null) upd(P=>{ P.nSnd = b.dataset.ps; });
+      else if(b===qBtn) upd(P=>{ P.nQuiet = !P.nQuiet; }); });
+    aOpts.addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return;
+      if(b.dataset.pa) upd(P=>{ P.aKeys = toggleIn(P.aKeys, b.dataset.pa); });
+      else if(b.dataset.pm) upd(P=>{ P.aMins = +b.dataset.pm; });
+      ptSyncAndSave(); });
+    document.addEventListener('featchange', ()=>{ paint(); ptSyncAndSave();
+      try{ if(feat('prayer') && feat('prayerNotif') && window.PlannerNotify && !window.PlannerNotify.getCfg().enabled) window.PlannerNotify.setCfg({ enabled:true }); }catch(e){}
+      try{ window.PlannerNotify && window.PlannerNotify.scheduleDebounced(); }catch(e){} });
+    paint();
   })();
 
   /* ---- busy-day warning: open timed minutes + 30 min for each open untimed task, against the user's useful hours ---- */
@@ -8491,6 +8590,7 @@
     if(appBooted) return; appBooted = true;
     try{ updateGreeting(); }catch(e){}
     await loadAll();
+    try{ if(ptSyncRules()) await saveAll(); }catch(e){}
     try{ auditPrev = auditState(); }catch(e){}
     try{ if(window.PlannerWidget && window.PlannerWidget.takePending()) await saveAll(); }catch(e){}
     try{ if(window.PlannerWidget) window.PlannerWidget.sync(); }catch(e){}
@@ -8719,7 +8819,23 @@
       // a friendly nudge two days from now; it is pushed back every time the app is opened, so it only arrives after two days away
       if(cheersOn()){ const back = new Date(); back.setDate(back.getDate()+2); back.setHours(19,30,0,0);
         out.push({ id:1800000201, title:'🔥 زنجیره‌ات منتظرته', body:'دو روزه سر نزدی؛ یک دقیقه برنامهٔ امروز رو بچین.', at:back }); }
-      return out.filter(x=> !inQuiet(x.at));
+      // call to prayer: the chosen times, at the moment and/or some minutes before, for two weeks
+      try{
+        if(feat('prayer') && feat('prayerNotif')){
+          const P = prayerPrefs();
+          for(let d=0; d<14; d++){
+            const day = new Date(); day.setHours(0,0,0,0); day.setDate(day.getDate()+d);
+            const y=day.getFullYear(), mo=day.getMonth()+1, da=day.getDate(), iso = isoDate(y,mo,da), D = prayerDay(y,mo,da);
+            P.nKeys.forEach(k=>{ const v = D.t[k]; if(v==null) return;
+              const at0 = new Date(y,mo-1,da,Math.floor(v/60),v%60,0,0), hmL = fa(Math.floor(v/60))+':'+fa(pad2(v%60));
+              P.nOffs.forEach(off=>{ const at = new Date(at0.getTime()-off*60000); if(at.getTime() <= now+30000) return;
+                out.push({ id:hashId('pt|'+iso+'|'+k+'|'+off), ref:'pt|'+k,
+                  title: off ? '🕌 '+fa(off)+' دقیقه تا '+PT_NAMES[k] : '🕌 '+PT_NAMES[k]+' به افق '+D.city[1],
+                  body: 'ساعت '+hmL+' به افق '+D.city[1], at, snd:P.nSnd, noQuiet:P.nQuiet }); }); });
+          }
+        }
+      }catch(e){}
+      return out.filter(x=> x.noQuiet || !inQuiet(x.at));
     }
     // one task: each chosen time, plus the repeats after the last one, with the task's own sound
     function pushTask(out, now, ref, text, body, times, r){
