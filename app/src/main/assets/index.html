@@ -7464,6 +7464,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
       if(done) nx.done = true; else delete nx.done; if(Object.keys(nx).length) recurEx[k] = nx; else delete recurEx[k]; }
     await saveAll(); refreshVisibleViews();
     if(done) cheer(item.y,item.mo,item.da);
+    if(done && isoDate(item.y,item.mo,item.da)===todayISOStr()) setTimeout(function ask(n){ try{ if(document.querySelector('.ovl.open') && n<3){ setTimeout(()=>ask(n+1), 4000); return; } maybeAskRating(); }catch(e){} }, 2500, 0);
     if(snap) setTimeout(()=> undoToast(done ? '✓ انجام شد' : 'به حالت انجام‌نشده برگشت', snap), done ? 900 : 0);
   }
   document.getElementById('qaDone').onclick = async ()=>{
@@ -9528,10 +9529,11 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     const N = window.PlannerNative; if(!feat('rate') || !N || !N.rateJson) return;
     let r = {}; try{ r = JSON.parse(lsGet('plannerRate')||'{}'); }catch(e){}
     if(r.state==='done' || r.state==='never' || (r.asks||0)>=2) return;
-    if(+(lsGet('plannerUseDays')||0) < 5) return;
     if(r.at && Date.now()-r.at < 30*86400000) return;
+    // 3.3.3: only right after a full day – more than 5 tasks and every one done (today or yesterday)
+    const fullDay = d=>{ const st = dayStats(d.getFullYear(), d.getMonth()+1, d.getDate()); return st.total > 5 && st.done === st.total; };
+    const t0 = new Date(); if(!fullDay(t0) && !fullDay(addDays(t0,-1))) return;
     const done = Object.values(entries).filter(e=>e && e.done).length + Object.values(untimed).reduce((n,l)=>n+l.filter(x=>x.done).length,0);
-    if(done < 5) return;
     const nm = { bazaar:'بازار', myket:'مایکت', play:'گوگل پلی' }[storeName()] || 'بازار';
     document.getElementById('rateStore').textContent = trText(nm);
     document.getElementById('rateGo').textContent = trText('امتیاز در '+nm);
