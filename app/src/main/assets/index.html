@@ -1391,6 +1391,10 @@ html.noAnim *, html.noAnim *::before, html.noAnim *::after{animation-duration:.0
 .perAdd{margin-top:8px;}
 .perStrip{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;}
 .perChip{font-family:inherit;font-size:12px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:transparent;color:var(--ink);padding:6px 12px;min-height:34px;}
+/* 3.3.3: repeated cards (month days, year months, list rows) skip the live blur: dozens of blurred layers made the month page stutter while scrolling */
+body.glass .mday, body.glass .ymonth, body.glass .habit, body.glass .noteItem, body.glass .cdChip, body.glass .statBlock, body.glass .setItem, body.glass .toolItem{backdrop-filter:none;-webkit-backdrop-filter:none;}
+body.glass:not(.dark) .mday:not(.empty):not(.past):not(.holi), body.glass:not(.dark) .ymonth{background:rgba(255,255,255,.78);}
+#monthGrid, #yearWrap{contain:layout paint;}
 </style>
 <style id="rptCss">
   /* ===================== counselor report page (also used for print / PDF) ===================== */
@@ -3873,7 +3877,8 @@ html.noAnim *, html.noAnim *::before, html.noAnim *::after{animation-duration:.0
 هدف یا کار امسال، مثلاً «۲۰ کتاب بخوانم»	A goal or task for this year, e.g. "read 20 books"	Цель или задача года, например «прочитать 20 книг»	هدف أو مهمة لهذا العام، مثل «قراءة ٢٠ كتابًا»
 کار این ماه، مثلاً «تمدید بیمه»	A task for this month, e.g. "renew insurance"	Задача месяца, например «продлить страховку»	مهمة هذا الشهر، مثل «تجديد التأمين»
 ＋ افزودن	＋ Add	＋ Добавить	＋ إضافة
-🗑 حذف	🗑 Delete	🗑 Удалить	🗑 حذف`;
+🗑 حذف	🗑 Delete	🗑 Удалить	🗑 حذف
+این کار دیگر در برنامه نیست یا جابه‌جا شده	This task is no longer in the plan or was moved	Этой задачи больше нет или она перенесена	لم تعد هذه المهمة في الخطة أو نُقلت`;
   /* ===================== v2.1: language (fa / en / ru / ar) ===================== */
   // The app is written in Persian. For other languages the screen text is translated as it is drawn:
   // whole strings first, then "{0}" templates, then known phrases inside longer strings.
@@ -9337,9 +9342,27 @@ html.noAnim *, html.noAnim *::before, html.noAnim *::after{animation-duration:.0
       .concat(feat('voice') ? [{ id:'voice', label:trText('گفتن کار با صدا') }] : []);
     try{ N.shortcutsJson(JSON.stringify(list)); }catch(e){}
   }
+  // 3.3.3: opens the task a notification is about (t|key, u|iso|id, r|ruleId|iso); false when it is gone
+  function openTaskByRef(ref){
+    const day = (y,mo,da)=>{ dayCur = new Date(y,mo-1,da); document.querySelector('.tab[data-view="day"]').click(); };
+    if(ref.startsWith('t|')){ const p = ref.slice(2).split('-').map(Number); if(p.length<5) return false; day(p[0],p[1],p[2]);
+      const g = findGroupAt(p[0],p[1],p[2],p[3],p[4]); if(!g) return false; openTimedActions(p[0],p[1],p[2],g,false); return true; }
+    if(ref.startsWith('u|')){ const q = ref.split('|'), iso = q[1], id = q[2]; if(!iso) return false; const [y,mo,da] = iso.split('-').map(Number); day(y,mo,da);
+      const it = (untimed[untimedKey(y,mo,da)]||[]).find(x=>x.id===id); if(!it) return false; openTaskActions({ kind:'untimed', y,mo,da, it }); return true; }
+    if(ref.startsWith('r|')){ const q = ref.split('|'), rid = q[1], iso = q[2]; if(!iso) return false; const [y,mo,da] = iso.split('-').map(Number); day(y,mo,da);
+      const g = groupDayEntries(y,mo,da).find(x=>x.isRecurring && x.exKey===rid+'|'+iso);
+      if(g){ openTimedActions(y,mo,da,g,false); return true; }
+      const it = getRecurringUntimedForDay(y,mo,da).find(x=>x.id===rid); if(!it) return false;
+      openTaskActions({ kind:'recurring', y,mo,da, g:Object.assign({ isRecurring:true, exKey:rid+'|'+iso }, it) }); return true; }
+    return false;
+  }
   function runAction(a){
     document.querySelectorAll('.ovl.open').forEach(o=>o.classList.remove('open'));
     if(a==='today'){ dayCur = new Date(); document.querySelector('.tab[data-view="day"]').click(); return; }
+    if(a==='evening'){ dayCur = new Date(); document.querySelector('.tab[data-view="day"]').click(); setTimeout(()=>document.getElementById('openEveningBtn').click(), 150); return; }
+    if(a.startsWith('task:')){ let ok = false; try{ ok = openTaskByRef(a.slice(5)); }catch(e){}
+      if(!ok){ if(!document.getElementById('viewDay').classList.contains('active')){ dayCur = new Date(); document.querySelector('.tab[data-view="day"]').click(); } toast('این کار دیگر در برنامه نیست یا جابه‌جا شده'); }
+      return; }
     if(a==='new' || a==='voice'){ document.getElementById('openQuickBtn').click();
       if(a==='voice') setTimeout(()=>{ const m = document.querySelector('#quickOvl .qaMic'); if(m && m.style.display!=='none') m.click(); }, 300); }
   }

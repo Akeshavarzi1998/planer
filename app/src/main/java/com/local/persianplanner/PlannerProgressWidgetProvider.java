@@ -73,7 +73,9 @@ public final class PlannerProgressWidgetProvider extends AppWidgetProvider {
         views.setTextColor(Res.id(context, "progress_sub"), palette.text);
 
         Intent launch = new Intent(context, MainActivity.class);
-        launch.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        launch.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        launch.setAction("com.local.persianplanner.WIDGET_TODAY");
+        launch.putExtra("plannerAction", "today");
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
         views.setOnClickPendingIntent(Res.id(context, "progress_root"),
                 PendingIntent.getActivity(context, 7201, launch, flags));

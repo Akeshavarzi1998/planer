@@ -87,6 +87,9 @@ public final class NotificationPublisher {
 
         Intent launch = new Intent(context, MainActivity.class);
         launch.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        // 3.3.3: a tap opens the right place: the task's own sheet, today's page, or the evening review
+        launch.setAction("com.local.persianplanner.NOTIF_" + record.id);
+        launch.putExtra("plannerAction", tapAction(context, record.id));
         int pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             pendingFlags |= PendingIntent.FLAG_IMMUTABLE;
@@ -135,6 +138,18 @@ public final class NotificationPublisher {
         }
 
         manager.notify(record.id, builder.build());
+    }
+
+    /** What the app opens when this notification is tapped (see runAction in index.html). */
+    static String tapAction(Context context, int id) {
+        if (id >= 1800000101 && id <= 1800000200) {
+            return "evening";
+        }
+        if (id >= 1800000001) {
+            return "today";
+        }
+        String ref = NotificationActionReceiver.refFor(context, id);
+        return ref == null || ref.length() == 0 ? "today" : "task:" + ref;
     }
 
     private static PendingIntent actionIntent(Context context, NotificationStore.Record record, String action) {

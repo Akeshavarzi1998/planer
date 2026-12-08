@@ -109,7 +109,9 @@ public final class PlannerWidgetProvider extends AppWidgetProvider {
 
     private static PendingIntent openApp(Context context) {
         Intent launch = new Intent(context, MainActivity.class);
-        launch.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        launch.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        launch.setAction("com.local.persianplanner.WIDGET_TODAY");
+        launch.putExtra("plannerAction", "today");
         return PendingIntent.getActivity(context, 7101, launch,
                 PendingIntent.FLAG_UPDATE_CURRENT | immutable());
     }
