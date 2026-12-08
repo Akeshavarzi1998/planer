@@ -2,6 +2,7 @@
 <html lang="fa" dir="rtl" data-motion="none">
 <head>
 <meta charset="UTF-8">
+<script>/* 3.3.3: the lock screen is drawn from the first frame only when a passcode exists (no flash otherwise) */try{if(localStorage.getItem('plannerPassHash'))document.documentElement.classList.add('hasLock');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>برنامه‌ریز</title>
@@ -348,6 +349,7 @@
   .lockWrap{position:fixed;inset:0;z-index:100;background:var(--paper);display:flex;
             align-items:center;justify-content:center;padding:20px;}
   .lockWrap.hidden{display:none;}
+  html.hasLock .lockWrap.boot{display:flex;}
   .lockBox{width:100%;max-width:300px;text-align:center;}
   .lockBox h2{font-size:16px;margin:0 0 4px;}
   .lockBox .lockSub{font-size:12px;color:var(--muted);margin-bottom:16px;}
@@ -1354,6 +1356,10 @@
   .toolsMenu.pop .toolItem .toolIco{margin:0 !important;vertical-align:0;}
   .toolsMenu.pop .toolItem{text-align:center;justify-content:center;}
   /* a sheet opened later always comes on top of the one that opened it (e.g. "delete?" over the task menu) */
+.bkKeepRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 2px;font-size:13px;color:var(--ink);}
+.bkKeepBtns{display:flex;gap:6px;}
+.bkKeepBtns button{font-family:inherit;font-size:14px;min-width:40px;min-height:36px;border-radius:10px;border:1.5px solid rgba(0,0,0,.18);background:transparent;color:var(--ink);}
+.bkKeepBtns button.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700;}
 </style>
 <style id="rptCss">
   /* ===================== counselor report page (also used for print / PDF) ===================== */
@@ -1398,7 +1404,7 @@
 </head>
 <body>
 
-<div class="lockWrap" id="lockWrap">
+<div class="lockWrap hidden boot" id="lockWrap">
   <div class="lockBox">
     <h2 id="lockTitle">رمز عبور</h2>
     <div class="lockSub" id="lockSub">برای ورود، رمز رو وارد کن</div>
@@ -2375,6 +2381,10 @@
     <button class="toggle" id="autoBackupToggle" type="button">پشتیبان خودکار هفتگی</button>
     <div class="setNote" id="autoBackupInfo"></div>
     <button class="addRow" id="autoBackupNow" type="button">💾 همین حالا یک پشتیبان خودکار بگیر</button>
+    <div class="bkKeepRow" id="bkKeepRow"><span>نسخه‌های خودکار که نگه داشته می‌شود:</span><span class="bkKeepBtns"><button type="button" data-keep="1">۱</button><button type="button" data-keep="2">۲</button><button type="button" data-keep="3">۳</button><button type="button" data-keep="5">۵</button></span></div>
+    <div class="setNote" id="bkDirInfo"></div>
+    <button class="addRow" id="bkDirPick" type="button">📁 انتخاب پوشهٔ ذخیرهٔ پشتیبان</button>
+    <button class="addRow" id="bkDirReset" type="button" hidden>↺ برگشت به پوشهٔ پیش‌فرض (Download/Barnameriz)</button>
     <div class="row"><button class="btn ghost" id="backupClose">بستن</button></div>
   </div>
 </div>
@@ -3776,7 +3786,15 @@
 دکمهٔ «؟» (راهنمای ثبت سریع) کنار ثبت سریع	The “?” button (quick add help) next to quick add	Кнопка «?» (справка быстрого ввода) рядом с быстрым вводом	زر «؟» (مساعدة الإضافة السريعة) بجانب الإضافة السريعة
 چک‌لیست کارها در صفحهٔ روز (تیک با یک لمس)	Task checklists on the day page (one-tap ticks)	Чек-листы задач на странице дня (отметка одним касанием)	قوائم المهام في صفحة اليوم (تأشير بلمسة)
 زیرکار تازه…	New sub-item…	Новый пункт…	بند فرعي جديد…
-افزودن چک‌لیست (زیرکار)…	Add a checklist (sub-items)…	Добавить чек-лист…	إضافة قائمة (بنود فرعية)…`;
+افزودن چک‌لیست (زیرکار)…	Add a checklist (sub-items)…	Добавить чек-лист…	إضافة قائمة (بنود فرعية)…
+نسخه‌های خودکار که نگه داشته می‌شود:	Automatic copies to keep:	Сколько автокопий хранить:	عدد النسخ التلقائية المحفوظة:
+📁 انتخاب پوشهٔ ذخیرهٔ پشتیبان	📁 Choose the backup folder	📁 Выбрать папку для копий	📁 اختيار مجلد النسخ الاحتياطية
+↺ برگشت به پوشهٔ پیش‌فرض (Download/Barnameriz)	↺ Back to the default folder (Download/Barnameriz)	↺ Папка по умолчанию (Download/Barnameriz)	↺ العودة إلى المجلد الافتراضي (Download/Barnameriz)
+پوشهٔ انتخابی در دسترس نبود؛ پشتیبان در Download/Barnameriz ذخیره شد.	The chosen folder wasn't reachable; the backup was saved in Download/Barnameriz.	Выбранная папка недоступна; копия сохранена в Download/Barnameriz.	تعذّر الوصول إلى المجلد المختار؛ حُفظت النسخة في Download/Barnameriz.
+انتخاب پوشه فقط در اپ اندروید است.	Choosing a folder works only in the Android app.	Выбор папки доступен только в Android-приложении.	اختيار المجلد متاح فقط في تطبيق أندرويد.
+دسترسی به این پوشه داده نشد.	Access to this folder wasn't granted.	Доступ к папке не предоставлен.	لم يُمنح الوصول إلى هذا المجلد.
+انتخاب پوشه باز نشد.	The folder chooser didn't open.	Не удалось открыть выбор папки.	تعذّر فتح اختيار المجلد.
+✓ پوشهٔ پیش‌فرض	✓ Default folder	✓ Папка по умолчанию	✓ المجلد الافتراضي`;
   /* ===================== v2.1: language (fa / en / ru / ar) ===================== */
   // The app is written in Persian. For other languages the screen text is translated as it is drawn:
   // whole strings first, then "{0}" templates, then known phrases inside longer strings.
@@ -4137,7 +4155,7 @@
   // no slotStep marker and is expanded once: each old 15-minute key becomes three 5-minute keys.
   const STEP = 5;
   // every new feature can be switched off in Settings › «⚡ ثبت سریع و امکانات»
-  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1, dayCl:1, qaHelp:1, tagDay:1, tagWeek:0, workHours:1 };
+  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1, dayCl:1, qaHelp:1, clAuto:1, odFix:1, clTpl:1, tagDay:1, tagWeek:0, workHours:1 };
   function feat(k){ try{ const o = JSON.parse(lsGet('plannerFeatures')||'{}'); if(k in o) return !!o[k]; }catch(e){} return !!FEAT_DEF[k]; }
   function setFeat(k, v){ let o = {}; try{ o = JSON.parse(lsGet('plannerFeatures')||'{}'); }catch(e){} o[k] = v ? 1 : 0; lsSet('plannerFeatures', JSON.stringify(o));
     if(k==='widgetQuick') syncWidgetQuick();
@@ -4235,18 +4253,19 @@
   function getUntimedAll(y,mo,da){ return sortByPrio(getUntimed(y,mo,da).concat(getRecurringUntimedForDay(y,mo,da))); }
   function prioDotHTML(p){ return p ? '<span class="prioDot p'+p+'"></span>' : ''; }
   // 3.3.3: a task's checklist right on the day page, ticked with one tap; a past task with part of it done is yellow, not red
-  function clPartial(ref){ const l = ref && checklists[ref]; return !!(l && l.length && l.some(x=>x.done)); }
-  function dayClHTML(ref){ if(!ref || !feat('dayCl')) return ''; const l = checklists[ref]; if(!l || !l.length) return '';
+  function clPartial(ref){ const l = clGet(ref); return !!(l && l.length && l.some(x=>x.done)); }
+  function dayClHTML(ref){ if(!ref || !feat('dayCl')) return ''; const l = clGet(ref); if(!l || !l.length) return '';
     return '<div class="dCl">'+l.map((x,j)=>'<button type="button" class="dClItem'+(x.done?' on':'')+'" data-dcl="'+j+'" data-ref="'+esc(ref)+'"><i>'+(x.done?'✓':'')+'</i><span>'+ut(x.text)+'</span></button>').join('')+'</div>'; }
   document.addEventListener('click', async e=>{ const b = e.target.closest && e.target.closest('[data-dcl]'); if(!b) return;
-    e.stopPropagation(); e.preventDefault(); const l = checklists[b.dataset.ref], x = l && l[+b.dataset.dcl]; if(!x) return;
-    x.done = !x.done; await saveAll(); refreshVisibleViews(); try{ updateOverdueBadge(); }catch(_){ } }, true);
+    e.stopPropagation(); e.preventDefault(); const l = clEnsure(b.dataset.ref), x = l && l[+b.dataset.dcl]; if(!x) return;
+    x.done = !x.done; clAfterToggle(b.dataset.ref); await saveAll(); refreshVisibleViews(); try{ updateOverdueBadge(); }catch(_){ } }, true);
   function untimedRowHTML(y,mo,da,it){
     if(it.isRecurring){
       const tp = (it.h!=null) ? fa(it.h)+':'+fa(pad2(it.m))+' — ' : '';
-      return '<div class="utitem'+(isoDate(y,mo,da)<todayISOStr()?(it.done?' past':' past overdue'):'')+'" data-recur-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'">'
+      const rref = 'r|'+it.id+'|'+isoDate(y,mo,da);
+      return '<div class="utitem'+(isoDate(y,mo,da)<todayISOStr()?(it.done?' past':' past overdue'+(clPartial(rref)?' partial':'')):'')+'" data-recur-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'">'
            + '<button class="tickBtn'+(it.done?' on':'')+'" data-recur-act="toggle" data-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'" type="button" aria-label="'+(it.done?'برگرداندن':'انجام شد')+'"></button>'
-           + '<div class="uttxt'+(it.done?' done':'')+'">'+prioDotHTML(it.priority)+'🔁 '+tp+ut(it.text)+'</div>'
+           + '<div class="uttxt'+(it.done?' done':'')+'">'+prioDotHTML(it.priority)+'🔁 '+tp+ut(it.text)+checklistBadge(rref)+dayClHTML(rref)+'</div>'
            + '</div>';
     }
     return '<div class="utitem'+(isoDate(y,mo,da)<todayISOStr()?(it.done?' past':' past overdue'+(clPartial('u|'+it.id)?' partial':'')):'')+'" data-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'">'
@@ -5956,7 +5975,7 @@
   backupOvl.addEventListener('click', e=>{ if(e.target===backupOvl) backupOvl.classList.remove('open'); });
   /* backup file: all data + app settings (never the lock code); format 2, older files still load */
   const BK_SETTINGS = ['plannerPrefs','plannerPrayer','plannerBusy','plannerNotify','plannerCalPrefs','plannerDayLayout','plannerTags','plannerGame','plannerBestStreak',
-    'plannerBadgesSeen','plannerCheers','plannerReport','plannerRepRange','plannerAutoBackup','plannerBackupRemind','plannerWidgetShowLocked','plannerFirstUseAt','plannerAudit','plannerFeatures','plannerWorkHours'];
+    'plannerBadgesSeen','plannerCheers','plannerReport','plannerRepRange','plannerAutoBackup','plannerAutoBackupKeep','plannerBackupRemind','plannerWidgetShowLocked','plannerFirstUseAt','plannerAudit','plannerFeatures','plannerWorkHours'];
   function backupObject(){
     const settings = {}; BK_SETTINGS.forEach(k=>{ const v = lsGet(k); if(v!=null) settings[k] = v; });
     let sys = null; try{ const n = window.PlannerNative; if(n && typeof n.sysConfigJson==='function'){ sys = JSON.parse(n.sysConfigJson('')||'{}');
@@ -6010,7 +6029,8 @@
     }
     const n = window.PlannerNative;
     if(n && typeof n.autoBackupJson==='function'){
-      let r = null; try{ r = JSON.parse(n.autoBackupJson(JSON.stringify({ name, data:json }))); }catch(e){}
+      let r = null; try{ r = JSON.parse(n.autoBackupJson(JSON.stringify({ name, data:json, dir:bkDir() }))); }catch(e){}
+      bkDirFailed(r);
       if(r && r.path){
         lsSet('plannerLastBackupAt', String(Date.now()));
         backupMsg('✓ ذخیره شد در: '+r.path+' – برای فرستادن به گوشی یا تبلت دیگر، دکمهٔ «ارسال فایل» را بزنید.');
@@ -6638,10 +6658,39 @@
     const keep = []; Object.values(attach).forEach(l=>(l||[]).forEach(a=>{ if(a.file) keep.push(a.file); }));
     try{ N.attCleanupJson(JSON.stringify({ keep })); }catch(e){} }
   function cloneChecklist(ref){ return ref && checklists[ref] ? checklists[ref].map(x=>Object.assign({}, x)) : []; }
-  function checklistRefFor(g){ return g.isRecurring ? null : 't|'+g.keys[0]; }
+  function checklistRefFor(g){ return g.isRecurring ? (g.exKey ? 'r|'+g.exKey : null) : 't|'+g.keys[0]; }
+  // 3.3.3: a recurring task's occurrence (ref r|<rule id>|<day>) starts from the rule's own checklist, fresh each day;
+  // it is copied into checklists only when something on it changes
+  function ruleOfEx(exKey){ const id = String(exKey).split('|')[0]; return recurring.find(r=>r.id===id); }
+  function clGet(ref){ if(!ref) return null; if(checklists[ref]) return checklists[ref];
+    if(ref.startsWith('r|')){ const r = ruleOfEx(ref.slice(2)); if(r && Array.isArray(r.cl) && r.cl.length) return r.cl.map(x=>({ id:x.id, text:x.text, done:false })); }
+    return null; }
+  function clEnsure(ref){ if(!ref) return null; if(!checklists[ref]){ const l = clGet(ref); checklists[ref] = l ? l.map(x=>Object.assign({}, x)) : []; } return checklists[ref]; }
+  // finds a task by its checklist ref and reads or sets its done state (t|key, u|id, r|exKey)
+  function taskByRef(ref){
+    if(!ref) return null;
+    if(ref.startsWith('t|')){ const p = ref.slice(2).split('-').map(Number); if(p.length<5) return null;
+      const g = findGroupAt(p[0],p[1],p[2],p[3],p[4]); return g && !g.isRecurring && g.keys[0]===ref.slice(2) ? { kind:'timed', y:p[0],mo:p[1],da:p[2], g } : null; }
+    if(ref.startsWith('u|')){ const id = ref.slice(2); for(const iso of Object.keys(untimed)){ const it = (untimed[iso]||[]).find(x=>x.id===id);
+        if(it){ const [y,mo,da] = iso.split('-').map(Number); return { kind:'untimed', y,mo,da, it }; } } return null; }
+    if(ref.startsWith('r|')){ const ex = ref.slice(2); return { kind:'rx', ex }; }
+    return null; }
+  function taskDone(t){ return !t ? null : t.kind==='timed' ? !!t.g.done : t.kind==='untimed' ? !!t.it.done : !!(recurEx[t.ex]||{}).done; }
+  function setTaskDone(t, done){ if(!t) return;
+    if(t.kind==='timed') t.g.keys.forEach(k=>{ if(entries[k]) entries[k].done = done; });
+    else if(t.kind==='untimed') t.it.done = done;
+    else { const cur = Object.assign({}, recurEx[t.ex]||{}); if(done) cur.done = true; else delete cur.done; if(Object.keys(cur).length) recurEx[t.ex] = cur; else delete recurEx[t.ex]; } }
+  // ticking the last sub-item finishes the task; un-ticking one opens it again (setting «clAuto»)
+  function clAfterToggle(ref){
+    if(!feat('clAuto')) return; const l = clGet(ref); if(!l || !l.length) return;
+    const t = taskByRef(ref), cur = taskDone(t); if(cur===null) return;
+    const all = l.every(x=>x.done);
+    if(all && !cur){ setTaskDone(t, true); setTimeout(()=>toast('✓ همهٔ زیرکارها انجام شد؛ خود کار هم انجام‌شده ثبت شد', 2800), 60); }
+    else if(!all && cur){ setTaskDone(t, false); }
+  }
   function checklistBadge(ref){
     const a = ref && attach[ref], ab = a && a.length && feat('attach') ? '<span class="clBadge">📎 '+fa(a.length)+'</span>' : '';
-    const l = ref && checklists[ref]; if(!l || !l.length) return ab;
+    const l = clGet(ref); if(!l || !l.length) return ab;
     return '<span class="clBadge">☑ '+fa(l.filter(x=>x.done).length)+'/'+fa(l.length)+'</span>'+ab;
   }
   function renderChecklistEdit(){
@@ -7177,7 +7226,7 @@
     const when = JALALI_MONTHS[jm-1]+' '+fa(jd) + (item.g && item.g.h!=null ? ' — '+fa(item.g.h)+':'+fa(pad2(item.g.m))+' تا '+fa(item.g.endH)+':'+fa(pad2(item.g.endM)) : ' — بدون زمان مشخص');
     document.getElementById('qaTitle').innerHTML = (g.isRecurring?'🔁 ':'')+ut(g.text)+' '+tagChipHTML(g.tag);
     document.getElementById('qaWhen').textContent = when;
-    const ref = item.kind==='timed' ? 't|'+item.g.keys[0] : item.kind==='untimed' ? 'u|'+item.it.id : null;
+    const ref = item.kind==='timed' ? 't|'+item.g.keys[0] : item.kind==='untimed' ? 'u|'+item.it.id : (g.exKey ? 'r|'+g.exKey : null);
     qaItem.ref = ref; if(item!==qaLastItem){ qaClEdit = -1; qaLastItem = item; }
     qaRenderCL();
     const done = !!g.done;
@@ -7233,17 +7282,17 @@
     if(!qaItem || !qaItem.ref || !e.target.closest('#qaChecklist')) return;
     if(e.target.closest('[data-qaok]')){ await qaClCommit(); return; }
     if(e.target.closest('[data-qaadd]')){ await qaClAdd(); return; }
-    const del = e.target.closest('[data-qadel]'); if(del){ const l = checklists[qaItem.ref]; l.splice(+del.dataset.qadel,1); if(!l.length) delete checklists[qaItem.ref]; qaClEdit = -1; await saveAll(); qaRenderCL(); refreshVisibleViews(); return; }
+    const del = e.target.closest('[data-qadel]'); if(del){ const l = clEnsure(qaItem.ref); l.splice(+del.dataset.qadel,1); if(!l.length) delete checklists[qaItem.ref]; qaClEdit = -1; await saveAll(); qaRenderCL(); refreshVisibleViews(); return; }
     const ed = e.target.closest('[data-qaed]'); if(ed){ if(qaClEdit>=0) await qaClCommit(); qaClEdit = +ed.dataset.qaed; qaRenderCL(); return; }
     const c = e.target.closest('[data-qacl]'); if(!c) return;
     if(qaClEdit>=0) await qaClCommit();
-    const x = checklists[qaItem.ref][+c.dataset.qacl]; x.done = !x.done;
-    await saveAll(); qaRenderCL(); refreshVisibleViews();
+    const x = clEnsure(qaItem.ref)[+c.dataset.qacl]; x.done = !x.done; clAfterToggle(qaItem.ref);
+    await saveAll(); openTaskActions(qaItem.kind==='timed' ? Object.assign(qaItem, { g: findGroupAt(qaItem.y,qaItem.mo,qaItem.da,qaItem.g.h,qaItem.g.m) || qaItem.g }) : qaItem); refreshVisibleViews();
   });
   // 3.3.3: the checklist in this sheet can be ticked, edited in place (tap text or ✎) and added to
   let qaClEdit = -1, qaLastItem = null;
   function qaRenderCL(){
-    const ref = qaItem && qaItem.ref, cl = (ref && checklists[ref]) || [], box = document.getElementById('qaChecklist');
+    const ref = qaItem && qaItem.ref, cl = clGet(ref) || [], box = document.getElementById('qaChecklist');
     if(!ref){ box.innerHTML = ''; return; }
     box.innerHTML = cl.map((x,i)=>'<div class="clRow"><button type="button" class="clCheck'+(x.done?' on':'')+'" data-qacl="'+i+'">'+(x.done?'✓':'')+'</button>'
       + (i===qaClEdit ? '<input type="text" class="clTxtIn" data-qain="'+i+'" value="'+esc(x.text)+'"><button type="button" class="clEditBtn" data-qaok="'+i+'" aria-label="ثبت">✓</button><button type="button" class="clDel" data-qadel="'+i+'" aria-label="حذف">✕</button>'
@@ -7251,10 +7300,10 @@
       + '<div class="clAddRow"><input type="text" id="qaClNew" placeholder="'+(cl.length?'زیرکار تازه…':'افزودن چک‌لیست (زیرکار)…')+'"><button type="button" class="schip" data-qaadd="1">افزودن</button></div>';
     const inp = box.querySelector('.clTxtIn'); if(inp){ inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){} }
   }
-  async function qaClCommit(){ if(qaClEdit<0 || !qaItem) return; const l = checklists[qaItem.ref], inp = document.querySelector('#qaChecklist .clTxtIn');
+  async function qaClCommit(){ if(qaClEdit<0 || !qaItem) return; const l = clEnsure(qaItem.ref), inp = document.querySelector('#qaChecklist .clTxtIn');
     if(l && l[qaClEdit] && inp){ const v = inp.value.trim(); if(v) l[qaClEdit].text = v; } qaClEdit = -1; await saveAll(); qaRenderCL(); refreshVisibleViews(); }
   async function qaClAdd(){ const inp = document.getElementById('qaClNew'), v = inp && inp.value.trim(); if(!v || !qaItem || !qaItem.ref) return;
-    (checklists[qaItem.ref] = checklists[qaItem.ref] || []).push({ id:genId(), text:v, done:false }); await saveAll(); qaRenderCL(); refreshVisibleViews();
+    clEnsure(qaItem.ref).push({ id:genId(), text:v, done:false }); clAfterToggle(qaItem.ref); await saveAll(); qaRenderCL(); refreshVisibleViews();
     const n = document.getElementById('qaClNew'); if(n) n.focus(); }
   document.getElementById('qaChecklist').addEventListener('keydown', e=>{
     if(e.target.id==='qaClNew' && e.key==='Enter'){ e.preventDefault(); qaClAdd(); }
@@ -8345,14 +8394,24 @@
 
   /* ---- automatic weekly backup ---- */
   function autoBackupOn(){ return lsGet('plannerAutoBackup')!=='0'; }
+  /* 3.3.3: at most N automatic copies (default 5), in a folder the user may choose */
+  const AUTO_PREFIX = 'planner-auto-';
+  function bkKeep(){ const k = +(lsGet('plannerAutoBackupKeep')||5); return k>=1 && k<=5 ? k : 5; }
+  function bkDir(){ return lsGet('plannerAutoBackupDir')||''; }
+  function bkDirFailed(r){ if(r && r.dirFailed){ toast('پوشهٔ انتخابی در دسترس نبود؛ پشتیبان در Download/Barnameriz ذخیره شد.'); } }
+  function pruneAutoBackups(){
+    const n = window.PlannerNative; if(!n || typeof n.pruneBackupsJson!=='function') return 0;
+    try{ const r = JSON.parse(n.pruneBackupsJson(JSON.stringify({ dir:bkDir(), keep:bkKeep(), prefix:AUTO_PREFIX }))); return (r && r.pruned)||0; }catch(e){ return 0; }
+  }
   function maybeAutoBackup(force){
     const n = window.PlannerNative; if(!n || typeof n.autoBackupJson!=='function') return null;
     if(!force && !autoBackupOn()) return null;
     const last = +(lsGet('plannerAutoBackupAt')||0);
     if(!force && Date.now()-last < 7*86400000) return null;
-    const now = new Date(), name = 'planner-auto-'+isoDate(now.getFullYear(),now.getMonth()+1,now.getDate())+'.json';
+    const now = new Date(), name = AUTO_PREFIX+isoDate(now.getFullYear(),now.getMonth()+1,now.getDate())+'.json';
     const data = JSON.stringify({ slotStep:STEP, entries, untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, goals, attach, exportedAt: now.toISOString() });
-    try{ const r = JSON.parse(n.autoBackupJson(JSON.stringify({ name, data })));
+    try{ const r = JSON.parse(n.autoBackupJson(JSON.stringify({ name, data, dir:bkDir(), keep:bkKeep(), prefix:AUTO_PREFIX })));
+      bkDirFailed(r);
       if(r && r.path){ lsSet('plannerAutoBackupAt', String(Date.now())); lsSet('plannerAutoBackupPath', r.path); return r.path; } }catch(e){}
     return null;
   }
@@ -8546,6 +8605,39 @@
     ab.onclick = ()=>{ lsSet('plannerAutoBackup', autoBackupOn() ? '0' : '1'); paintAB(); };
     document.getElementById('autoBackupNow').onclick = ()=>{ const p = maybeAutoBackup(true); paintAB(); toast(p ? '✓ پشتیبان ذخیره شد' : 'ذخیره نشد؛ این گزینه فقط در اپ اندروید است.'); };
     document.getElementById('openBackupBtn').addEventListener('click', paintAB);
+    const dirInfo = document.getElementById('bkDirInfo'), dirReset = document.getElementById('bkDirReset');
+    function paintDir(){
+      const d = bkDir();
+      dirInfo.textContent = 'پوشهٔ ذخیره: '+(d ? (lsGet('plannerAutoBackupDirName')||'پوشهٔ انتخابی') : 'Download/Barnameriz (پیش‌فرض)')
+        +' – از پشتیبان‌های خودکار فقط '+fa(bkKeep())+' نسخهٔ آخر نگه داشته می‌شود و قدیمی‌ترها خودکار پاک می‌شوند.';
+      dirReset.hidden = !d;
+      document.querySelectorAll('#bkKeepRow [data-keep]').forEach(b=> b.classList.toggle('on', +b.dataset.keep===bkKeep()));
+    }
+    document.getElementById('bkKeepRow').addEventListener('click', e=>{
+      const b = e.target.closest('[data-keep]'); if(!b) return;
+      lsSet('plannerAutoBackupKeep', b.dataset.keep); paintDir();
+      const k = pruneAutoBackups(); if(k) toast('✓ '+fa(k)+' پشتیبان قدیمی پاک شد');
+    });
+    document.getElementById('bkDirPick').onclick = ()=>{
+      const n = window.PlannerNative;
+      if(!n || typeof n.pickBackupDirJson!=='function'){ toast('انتخاب پوشه فقط در اپ اندروید است.'); return; }
+      const id = 'd'+Date.now();
+      window.__PlannerDirPicked = (cb, ok, uri, label)=>{
+        if(cb!==id) return;
+        if(!ok){ if(uri!=='cancel') toast('دسترسی به این پوشه داده نشد.'); return; }
+        const old = bkDir();
+        if(old && old!==uri){ try{ n.releaseBackupDirJson(JSON.stringify({ dir:old })); }catch(e){} }
+        lsSet('plannerAutoBackupDir', uri); lsSet('plannerAutoBackupDirName', label||''); paintDir();
+        toast('✓ پشتیبان‌ها از این به بعد در «'+(label||'پوشهٔ انتخابی')+'» ذخیره می‌شوند');
+      };
+      try{ n.pickBackupDirJson(JSON.stringify({ callback:id })); }catch(e){ toast('انتخاب پوشه باز نشد.'); }
+    };
+    dirReset.onclick = ()=>{
+      const n = window.PlannerNative, old = bkDir();
+      if(old && n && n.releaseBackupDirJson){ try{ n.releaseBackupDirJson(JSON.stringify({ dir:old })); }catch(e){} }
+      try{ localStorage.removeItem('plannerAutoBackupDir'); localStorage.removeItem('plannerAutoBackupDirName'); }catch(e){} paintDir(); toast('✓ پوشهٔ پیش‌فرض');
+    };
+    document.getElementById('openBackupBtn').addEventListener('click', paintDir);
   })();
 
   /* ===================== settings: sound preview, quiet hours, backup reminder ===================== */
@@ -8918,6 +9010,7 @@
     try{ if(window.PlannerWidget && window.PlannerWidget.takePending()) await saveAll(); }catch(e){}
     try{ if(window.PlannerWidget) window.PlannerWidget.sync(); }catch(e){}
     try{ maybeAutoBackup(false); }catch(e){}
+    try{ const t = +(lsGet('plannerAutoBackupPruneAt')||0); if(Date.now()-t > 86400000){ lsSet('plannerAutoBackupPruneAt', String(Date.now())); pruneAutoBackups(); } }catch(e){}
     renderWeek();
     try{ checkBadges(); backupReminderCheck(); }catch(e){}
     try{ gameDaily(); }catch(e){}
@@ -9267,7 +9360,7 @@
       return hslHex(DAY_HUES[dow], 58, 58);
     }
     // a task's checklist (its sub-items), at most 6, for the list widget
-    function subOf(ref){ const l = checklists[ref]; return Array.isArray(l) ? l.slice(0,6).map(x=>({ t:String(x.text||''), d:!!x.done, i:String(x.id||'') })) : []; }
+    function subOf(ref){ const l = clGet(ref); return Array.isArray(l) ? l.slice(0,6).map(x=>({ t:String(x.text||''), d:!!x.done, i:String(x.id||'') })) : []; }
     function dayPayload(dt){
       const y=dt.getFullYear(), mo=dt.getMonth()+1, da=dt.getDate(), iso=isoDate(y,mo,da);
       const dow = (dt.getDay()+1)%7, [jy,jm,jd] = toJalaali(y,mo,da);
@@ -9276,11 +9369,11 @@
         const st = g.h*60+g.m, en = st + (+g.mins||0);
         items.push({ ref: g.isRecurring ? 'r|'+g.exKey : 't|'+g.keys[0], text:g.text,
           time: fa(g.h)+':'+fa(pad2(g.m)), end: g.mins ? fa(Math.floor(en/60)%24)+':'+fa(pad2(en%60)) : '', min: st, done:!!g.done, priority:g.priority||0, color:itemColor(g.color, dow),
-          sub: g.isRecurring ? [] : subOf('t|'+g.keys[0]) });
+          sub: subOf(g.isRecurring ? 'r|'+g.exKey : 't|'+g.keys[0]) });
       });
       getUntimedAll(y,mo,da).forEach(it=>{
         items.push({ ref: it.isRecurring ? 'r|'+it.exKey : 'u|'+iso+'|'+it.id, text:it.text,
-          time:'', done:!!it.done, priority:it.priority||0, color:itemColor(it.color, dow), sub: it.isRecurring ? [] : subOf('u|'+it.id) });
+          time:'', done:!!it.done, priority:it.priority||0, color:itemColor(it.color, dow), sub: subOf(it.isRecurring ? 'r|'+it.exKey : 'u|'+it.id) });
       });
       return { iso, label: DAYS_FULL[dow]+' '+fa(jd)+' '+JALALI_MONTHS[jm-1], items };
     }
@@ -9316,8 +9409,9 @@
         const h = rest.lastIndexOf('#'); if(h<0) return false;
         let r = rest.slice(0,h); const id = rest.slice(h+1);
         if(r.startsWith('u|')){ const j = r.indexOf('|',2); if(j>0) r = 'u|'+r.slice(j+1); }
-        const x = (checklists[r]||[]).find(c=>String(c.id)===id); if(!x) return false;
-        x.done = done; return true;
+        if(!clGet(r)) return false;
+        const x = clEnsure(r).find(c=>String(c.id)===id); if(!x) return false;
+        x.done = done; clAfterToggle(r); return true;
       }
       if(kind==='r|'){
         const cur = recurEx[rest]||{};
@@ -9538,6 +9632,7 @@
   /* ===================== boot ===================== */
   (function(){
     const saved = lsGet('plannerPassHash');
+    lockWrap.classList.remove('boot');
     if(saved){ showLock('enter'); } else { lockWrap.classList.add('hidden'); bootApp(); }
   })();
 </script>

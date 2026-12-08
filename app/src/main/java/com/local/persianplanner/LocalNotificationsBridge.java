@@ -383,53 +383,91 @@ public final class LocalNotificationsBridge {
         }
     }
 
-    /** Weekly automatic backup: Download/Barnameriz on Android 10+, the app's own folder before that. */
+    /**
+     * Saves a backup file. raw: {name, data, dir?, keep?, prefix?}
+     * dir = a folder the user picked (tree uri); otherwise Download/Barnameriz on Android 10+,
+     * the app's own folder before that. With keep > 0, only the newest `keep` files whose
+     * name starts with `prefix` are kept in that folder (a file with the same name is replaced).
+     */
     @JavascriptInterface
     public String autoBackupJson(String raw) {
         try {
             JSONObject options = new JSONObject(raw);
             String name = options.getString("name").replaceAll("[^A-Za-z0-9._-]", "_");
             byte[] bytes = options.optString("data", "").getBytes(StandardCharsets.UTF_8);
-            String where;
-            if (Build.VERSION.SDK_INT >= 29) {
-                android.content.ContentValues values = new android.content.ContentValues();
-                values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
-                values.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
-                values.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download/Barnameriz");
-                Uri uri = activity.getContentResolver().insert(
-                        android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-                if (uri == null) {
-                    throw new IOException("Unable to create backup file");
-                }
-                java.io.OutputStream output = activity.getContentResolver().openOutputStream(uri);
-                if (output == null) {
-                    throw new IOException("Unable to open backup file");
-                }
-                try {
-                    output.write(bytes);
-                    output.flush();
-                } finally {
-                    output.close();
-                }
-                where = "Download/Barnameriz/" + name;
-            } else {
-                File dir = activity.getExternalFilesDir(null);
-                if (dir == null) {
-                    dir = activity.getFilesDir();
-                }
-                File target = new File(dir, name);
-                FileOutputStream output = new FileOutputStream(target, false);
-                try {
-                    output.write(bytes);
-                    output.flush();
-                } finally {
-                    output.close();
-                }
-                where = target.getAbsolutePath();
-            }
+            String dir = options.optString("dir", "");
+            int keep = options.optInt("keep", 0);
+            String prefix = options.optString("prefix", "").replaceAll("[^A-Za-z0-9._-]", "_");
             JSONObject result = new JSONObject();
-            result.put("path", where);
+            if (dir.length() > 0) {
+                try {
+                    String where = BackupFiles.writeTree(activity, Uri.parse(dir), name, bytes);
+                    result.put("path", where);
+                    if (keep > 0 && prefix.length() > 0) {
+                        result.put("pruned", BackupFiles.pruneTree(activity, Uri.parse(dir), prefix, keep));
+                    }
+                    return result.toString();
+                } catch (Exception treeError) {
+                    result.put("dirFailed", true);
+                }
+            }
+            result.put("path", BackupFiles.writeDefault(activity, name, bytes));
+            if (keep > 0 && prefix.length() > 0) {
+                result.put("pruned", BackupFiles.pruneDefault(activity, prefix, keep));
+            }
             return result.toString();
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    /** Removes old automatic backups. raw: {dir?, keep, prefix} -> {pruned} */
+    @JavascriptInterface
+    public String pruneBackupsJson(String raw) {
+        try {
+            JSONObject options = new JSONObject(raw);
+            String dir = options.optString("dir", "");
+            int keep = Math.max(1, options.optInt("keep", 5));
+            String prefix = options.optString("prefix", "").replaceAll("[^A-Za-z0-9._-]", "_");
+            if (prefix.length() == 0) {
+                throw new IOException("prefix");
+            }
+            int n = 0;
+            if (dir.length() > 0) {
+                try {
+                    n += BackupFiles.pruneTree(activity, Uri.parse(dir), prefix, keep);
+                } catch (Exception ignored) {
+                    // folder no longer reachable
+                }
+            }
+            n += BackupFiles.pruneDefault(activity, prefix, keep);
+            return new JSONObject().put("pruned", n).toString();
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    /** Lets the user choose the backup folder. raw: {"callback":"id"}; answer via window.__PlannerDirPicked. */
+    @JavascriptInterface
+    public String pickBackupDirJson(String raw) {
+        try {
+            activity.pickBackupDir(new JSONObject(raw).optString("callback"));
+            return "{}";
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    /** Gives back the permission for a folder that is no longer used. raw: {"dir":"uri"} */
+    @JavascriptInterface
+    public String releaseBackupDirJson(String raw) {
+        try {
+            String dir = new JSONObject(raw).optString("dir", "");
+            if (dir.length() > 0) {
+                activity.getContentResolver().releasePersistableUriPermission(Uri.parse(dir),
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            }
+            return "{}";
         } catch (Exception error) {
             return error(error);
         }

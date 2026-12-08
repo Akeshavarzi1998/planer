@@ -506,6 +506,11 @@ public final class MainActivity extends Activity {
             onBackupPicked(resultCode == RESULT_OK && data != null ? data.getData() : null);
             return;
         }
+        if (requestCode == PICK_BACKUP_DIR) {
+            onBackupDirPicked(resultCode == RESULT_OK && data != null ? data.getData() : null,
+                    data == null ? 0 : data.getFlags());
+            return;
+        }
         if (requestCode == FILE_CHOOSER) {
             android.webkit.ValueCallback<Uri[]> cb = fileCallback;
             fileCallback = null;
@@ -556,6 +561,57 @@ public final class MainActivity extends Activity {
     private static final int FILE_CHOOSER = 4713;
     private static final int SPEECH = 4714;
     private static final int PICK_ATT = 4715;
+    private static final int PICK_BACKUP_DIR = 4716;
+    private String pendingDirCallback;
+
+    /** Opens the system folder chooser; the answer goes to window.__PlannerDirPicked(cb, ok, uri, label). */
+    public void pickBackupDir(final String callbackId) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                pendingDirCallback = callbackId;
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                try {
+                    startActivityForResult(intent, PICK_BACKUP_DIR);
+                } catch (Exception e) {
+                    finishDirPick(false, "no-picker", "");
+                }
+            }
+        });
+    }
+
+    private void onBackupDirPicked(Uri uri, int flags) {
+        if (uri == null) {
+            finishDirPick(false, "cancel", "");
+            return;
+        }
+        try {
+            getContentResolver().takePersistableUriPermission(uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        } catch (Exception e) {
+            finishDirPick(false, "permission", "");
+            return;
+        }
+        finishDirPick(true, uri.toString(), BackupFiles.label(uri));
+    }
+
+    private void finishDirPick(boolean ok, String uri, String label) {
+        if (pendingDirCallback == null || webView == null) {
+            return;
+        }
+        final String script = "window.__PlannerDirPicked && window.__PlannerDirPicked("
+                + org.json.JSONObject.quote(pendingDirCallback) + "," + ok + ","
+                + org.json.JSONObject.quote(uri) + "," + org.json.JSONObject.quote(label) + ");";
+        pendingDirCallback = null;
+        webView.post(new Runnable() {
+            @Override
+            public void run() {
+                webView.evaluateJavascript(script, null);
+            }
+        });
+    }
     private static final long MAX_ATT_BYTES = 25L * 1024 * 1024;
     private String attCallback;
 
