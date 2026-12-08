@@ -14,6 +14,23 @@ function plannerData(overrides = {}) {
   });
 }
 
+// 3.3.4: the phone copy stores runs of equal 5-minute slots ("ep"); this expands it like the app does
+function storedData(raw) {
+  const d = JSON.parse(raw);
+  if (!d.entries && Array.isArray(d.ep)) {
+    d.entries = {};
+    for (const [first, n, v] of d.ep) {
+      let [y, mo, da, h, m] = first.split('-');
+      h = +h; m = +m;
+      for (let i = 0; i < n; i++) {
+        d.entries[`${y}-${mo}-${da}-${h}-${m}`] = v;
+        m += 5; if (m >= 60) { m -= 60; h++; }
+      }
+    }
+  }
+  return d;
+}
+
 function delay(ms = 30) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
@@ -185,7 +202,7 @@ async function main() {
         }
       })
     });
-    const saved = JSON.parse(dom.window.localStorage.getItem('plannerEntries'));
+    const saved = storedData(dom.window.localStorage.getItem('plannerEntries'));
     assert.equal(saved.slotStep, 5);
     assert.equal(Object.keys(saved.entries).length, 6);
     assert.ok(dom.window.localStorage.getItem('plannerEntriesV11'), 'expected a copy of the 1.1 data');
@@ -207,7 +224,7 @@ async function main() {
     document.querySelector('#colorBox [data-color="purple"]').click();
     document.getElementById('mSave').click();
     await delay();
-    const saved = JSON.parse(localStorage.getItem('plannerEntries')).entries;
+    const saved = storedData(localStorage.getItem('plannerEntries')).entries;
     assert.deepEqual(Object.keys(saved).sort(), ['2026-08-28-9-10', '2026-08-28-9-5']);
     assert.equal(saved['2026-08-28-9-5'].color, 'purple');
     const chip = [...document.querySelectorAll('#grid .chip')].find(el => el.textContent.includes('کار کوتاه'));
@@ -261,7 +278,7 @@ async function main() {
       __widgetPending: JSON.stringify([{ ref: 'u|2026-08-28|u1', done: true }, { ref: 't|2026-08-28-16-0', done: true }])
     }, true);
     await delay(50);
-    const saved = JSON.parse(dom.window.localStorage.getItem('plannerEntries'));
+    const saved = storedData(dom.window.localStorage.getItem('plannerEntries'));
     assert.equal(saved.untimed['2026-08-28'][0].done, true);
     assert.equal(saved.entries['2026-08-28-16-0'].done, true);
     assert.equal(saved.entries['2026-08-28-16-5'].done, true);
@@ -329,7 +346,7 @@ async function main() {
     [...document.querySelectorAll('#grid .chip')].find(c => c.textContent.includes('تنها کار')).click();
     document.getElementById('qaDone').click();
     await delay();
-    const saved = JSON.parse(localStorage.getItem('plannerEntries')).entries;
+    const saved = storedData(localStorage.getItem('plannerEntries')).entries;
     assert.equal(saved['2026-08-28-13-0'].done, true);
     assert.equal(saved['2026-08-28-13-5'].done, true);
     assert.ok(document.querySelector('.confetti'), 'expected the end-of-day celebration');
@@ -349,7 +366,7 @@ async function main() {
     document.querySelector('#tagBox [data-tag="شخصی"]').click();
     document.getElementById('mSave').click();
     await delay();
-    const d = JSON.parse(localStorage.getItem('plannerEntries'));
+    const d = storedData(localStorage.getItem('plannerEntries'));
     assert.equal(d.entries['2026-08-28-9-0'].tag, 'شخصی');
     assert.equal(d.checklists['t|2026-08-28-9-0'].length, 2);
     assert.ok(document.getElementById('dayList').textContent.includes('۰/۲'));
@@ -382,7 +399,7 @@ async function main() {
     await delay();
     document.querySelector('#habitList .hDot.today').click();
     await delay();
-    const d = JSON.parse(localStorage.getItem('plannerEntries'));
+    const d = storedData(localStorage.getItem('plannerEntries'));
     assert.equal(d.habits.length, 1);
     assert.equal(d.habitLog[d.habits[0].id]['2026-08-28'], true);
     return dom;
@@ -399,7 +416,7 @@ async function main() {
     inp.value = '! تمدید بیمه';
     document.getElementById('quickAddBtn').click();
     await delay();
-    const d = JSON.parse(localStorage.getItem('plannerEntries'));
+    const d = storedData(localStorage.getItem('plannerEntries'));
     const keys = Object.keys(d.entries).filter(k => k.startsWith('2026-08-29-'));
     assert.equal(keys.length, 18);
     assert.equal(d.entries['2026-08-29-8-15'].text, 'کلاس ریاضی');
@@ -430,7 +447,7 @@ async function main() {
     document.getElementById('recEverySel').value = '3';
     document.getElementById('recurAddBtn').click();
     await delay();
-    const r = JSON.parse(localStorage.getItem('plannerEntries')).recurring.find(x => x.text === 'آب دادن گل‌ها');
+    const r = storedData(localStorage.getItem('plannerEntries')).recurring.find(x => x.text === 'آب دادن گل‌ها');
     assert.equal(r.freq, 'interval'); assert.equal(r.every, 3); assert.equal(r.remN, 2);
     return dom;
   });
@@ -486,12 +503,12 @@ async function main() {
     const btn = document.getElementById('dMoveOpen');
     assert.notEqual(btn.style.display, 'none');
     btn.click(); await delay();
-    let d = JSON.parse(localStorage.getItem('plannerEntries'));
+    let d = storedData(localStorage.getItem('plannerEntries'));
     assert.equal(d.entries['2026-08-29-10-0'].text, 'جلسه');
     assert.equal(d.entries['2026-08-28-10-0'], undefined);
     assert.deepEqual(d.untimed['2026-08-29'].map(x => x.text).sort(), ['خرید', 'گزارش']);
     document.querySelector('#toast .undoBtn').click(); await delay();
-    d = JSON.parse(localStorage.getItem('plannerEntries'));
+    d = storedData(localStorage.getItem('plannerEntries'));
     assert.equal(d.entries['2026-08-28-10-0'].text, 'گزارش');
     return dom;
   });
@@ -515,7 +532,7 @@ async function main() {
     document.querySelector('.mday[data-y="2026"][data-mo="8"][data-da="28"]').click();
     document.querySelector('#agList .tickBtn').click(); await delay();
     document.querySelector('#agUntimedWrap .tickBtn').click(); await delay();
-    const d = JSON.parse(localStorage.getItem('plannerEntries'));
+    const d = storedData(localStorage.getItem('plannerEntries'));
     assert.equal(d.entries['2026-08-28-10-0'].done, true);
     assert.equal(d.untimed['2026-08-28'][0].done, true);
     assert.ok(document.getElementById('agOvl').classList.contains('open'));
@@ -554,7 +571,7 @@ async function main() {
     document.querySelector('.tab[data-view="day"]').click(); await delay();
     document.getElementById('quickAddInput').value = 'tomorrow at 16:30 team call 45 min';
     document.getElementById('quickAddBtn').click(); await delay();
-    const d = JSON.parse(localStorage.getItem('plannerEntries'));
+    const d = storedData(localStorage.getItem('plannerEntries'));
     const k = Object.keys(d.entries).filter(x => d.entries[x].text === 'team call');
     assert.ok(k.includes('2026-08-29-16-30'), 'starts tomorrow 16:30: ' + k.join(','));
     assert.equal(k.length, 9, '45 minutes in 5-minute steps');
@@ -572,7 +589,7 @@ async function main() {
     assert.ok(document.querySelector('#dayList .agitem.overdue'), 'the 10:00 task is marked overdue');
     assert.equal(document.querySelectorAll('#dayGame .gCh').length, 3, 'three daily challenges');
     document.querySelector('#nowBar [data-nowtick]').click(); await delay();
-    const d = JSON.parse(localStorage.getItem('plannerEntries'));
+    const d = storedData(localStorage.getItem('plannerEntries'));
     assert.equal(d.entries['2026-08-28-12-30'].done, true);
     assert.ok(document.querySelector('#dayGame .gLvl'), 'level shown');
     return dom;

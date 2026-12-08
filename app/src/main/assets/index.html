@@ -241,6 +241,7 @@ try{var H=document.documentElement;if(!H.classList.contains('hasLock')){var P=JS
   .repitem{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;background:#fff;
            border:1px solid var(--line);border-radius:10px;margin-bottom:6px;}
   .repitem .rmark{color:var(--teal);font-size:13px;line-height:1.3;}
+  .repMore{display:block;margin:8px auto;}
   .repitem .rbody{flex:1;min-width:0;}
   .repitem .rwhen{font-size:10.5px;color:var(--muted);margin-bottom:1px;}
   .repitem .rtxt{font-size:13px;text-decoration:line-through;opacity:.75;word-break:break-word;}
@@ -673,6 +674,54 @@ try{var H=document.documentElement;if(!H.classList.contains('hasLock')){var P=JS
   .aboutCard{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;}
   .aboutIcon{font-size:28px;width:52px;height:52px;border-radius:14px;background:var(--olive-soft);display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
   .bigClose{width:100%;padding:14px;font-size:15px;margin-top:6px;}
+  /* 3.3.4: settings as a list of pages – main list → one section full height, search across every option */
+  .setSearch{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line-strong);border-radius:16px;padding:4px 12px;margin:0 0 12px;}
+  .setSearch input{flex:1;min-width:0;border:none;background:transparent;font-family:inherit;font-size:14px;color:var(--ink);padding:9px 0;outline:none;}
+  .setSearch button{border:none;background:transparent;color:var(--muted);font-size:14px;padding:6px;cursor:pointer;display:none;}
+  .setSearch.has button{display:block;}
+  .setEmpty{display:none;text-align:center;color:var(--muted);font-size:13px;padding:24px 0;}
+  #settingsOvl .setIntro{display:none;}
+  .setList{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:12px;}
+  .setList > .acc{border:none;border-radius:0;margin:0;background:transparent;}
+  .setList > .acc + .acc{border-top:1px solid var(--line);}
+  #settingsOvl .sheet.inPage .setList, #settingsOvl .sheet.searching .setList{background:transparent;border:none;overflow:visible;}
+  #settingsOvl .sheet.searching .setList > .acc + .acc{border-top:none;}
+  body.dark .setList{background:#1A211E;}
+  body.glass .setList{background:rgba(255,255,255,.62);border-color:rgba(60,72,50,.1);border-radius:24px;}
+  body.glass.dark .setList{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08);}
+  body.glass #settingsOvl .setList > .acc{border-radius:0;}
+  #settingsOvl .accHead{padding:13px 14px;}
+  #settingsOvl .accHead > span:first-child{min-width:0;}
+  #settingsOvl .accCaret{font-size:0;}
+  #settingsOvl .accCaret::before{content:"‹";font-size:20px;line-height:1;color:var(--muted);}
+  #settingsOvl .sheet.inPage .acc:not(.open), #settingsOvl .sheet.inPage .setIntro, #settingsOvl .sheet.inPage .setSearch,
+  #settingsOvl .sheet.inPage #settingsClose{display:none;}
+  #settingsOvl .sheet.inPage > h2{display:none;}
+  #settingsOvl .sheet.inPage .acc.open{border:none;background:transparent;overflow:visible;margin:0;}
+  #settingsOvl .sheet.inPage .acc.open > .accHead{position:sticky;top:-16px;z-index:4;background:var(--paper);margin:-16px -16px 6px;width:calc(100% + 32px);
+    padding:16px 16px 12px;border-bottom:1px solid var(--line);border-radius:0;}
+  #settingsOvl .sheet.inPage .acc.open > .accHead .accCaret{order:-1;}
+  #settingsOvl .sheet.inPage .acc.open > .accHead{justify-content:flex-start;}
+  #settingsOvl .sheet.inPage .acc.open > .accHead .accCaret::before{content:"›";font-size:26px;color:var(--teal);}
+  #settingsOvl .sheet.inPage .acc.open > .accHead small{display:none;}
+  #settingsOvl .sheet.inPage .acc.open > .accHead b{font-size:17px;}
+  #settingsOvl .sheet.inPage .acc.open > .accBody{padding:4px 0 12px;}
+  .setGroup{background:#fff;border:1px solid var(--line);border-radius:18px;padding:4px 14px 10px;margin:0 0 12px;}
+  .setGroup > .fieldLabel:first-child{font-size:12px;color:var(--teal);margin:10px 0 4px;}
+  .setJump{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;}
+  .setJump::-webkit-scrollbar{display:none;}
+  .setJump button{flex:0 0 auto;font-family:inherit;font-size:12px;font-weight:700;color:var(--teal);background:var(--olive-soft);border:none;border-radius:999px;padding:7px 12px;cursor:pointer;}
+  #settingsOvl .sheet.searching .acc{display:none;}
+  #settingsOvl .sheet.searching .acc.sHit{display:block;}
+  #settingsOvl .sheet.searching .acc.sHit > .accBody{display:block;}
+  #settingsOvl .sheet.searching .sOff{display:none !important;}
+  #settingsOvl .sheet.searching .setIntro, #settingsOvl .sheet.searching .setJump{display:none;}
+  #settingsOvl .sheet.searching .setEmpty.on{display:block;}
+  #settingsOvl .sheet.searching .acc.sHit > .accHead{pointer-events:none;}
+  body.dark .setSearch, body.dark .setGroup{background:#1A211E;border-color:var(--line);}
+  body.glass .setSearch, body.glass .setGroup{background:rgba(255,255,255,.62);border-color:rgba(60,72,50,.1);border-radius:22px;}
+  body.glass.dark .setSearch, body.glass.dark .setGroup{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08);}
+
   .soundRow{display:flex;align-items:center;justify-content:space-between;padding:6px 2px;border-bottom:1px solid var(--line);}
   .soundSel{font-family:inherit;font-size:13px;background:transparent;border:none;color:var(--ink);cursor:pointer;padding:6px 0;}
   .soundRow.on .soundSel{color:var(--teal);font-weight:800;}
@@ -1324,6 +1373,11 @@ try{var H=document.documentElement;if(!H.classList.contains('hasLock')){var P=JS
   #accSystem .setNote{margin:6px 0 4px;}
   body.dark #accSystem .toggle[data-k], body.dark #accCal .toggle[data-k], body.dark .toggle[data-f], body.dark #prayerNotifQuiet{color:#E6EAE4 !important;}
   body.dark #accSystem .toggle[data-k]::after, body.dark #accCal .toggle[data-k]::after, body.dark .toggle[data-f]::after, body.dark #prayerNotifQuiet::after{background-color:#4A524C;box-shadow:inset 0 0 0 2px #4A524C;}
+  /* 3.3.4: in the dark theme a switched-on option looked exactly like a switched-off one */
+  body.dark #accSystem .toggle[data-k].on::after, body.dark #accCal .toggle[data-k].on::after, body.dark .toggle[data-f].on::after, body.dark #prayerNotifQuiet.on::after{background-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal);}
+  body.dark #settingsOvl .toggle[data-f]:not(.on), body.dark #settingsOvl .toggle[data-k]:not(.on), body.dark #settingsOvl #prayerNotifQuiet:not(.on),
+  body.dark #settingsOvl .setList > .acc, body.dark #settingsOvl .setSearch input{background-color:transparent !important;}
+  .setGroup > .toggle:last-child, .setGroup > .toggle:has(+ .setNote:last-child){border-bottom:0 !important;}
   /* ---- illustrated guide ---- */
   .guide [hidden]{display:none !important;}
   #gView:not([hidden]), .guide .gCh:not([hidden]){display:block !important;width:100%;}
@@ -1816,6 +1870,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   <div class="sheet">
     <h2>تنظیمات</h2>
     <div class="setIntro">روی هر بخش بزنید تا باز شود. ابزارهای روزمره در دکمهٔ «ابزارها» هستند.</div>
+    <div class="setSearch"><span aria-hidden="true">🔍</span><input id="setSearchIn" type="search" placeholder="جستجو در تنظیمات (مثلاً تیره، اذان، ابزارک)" autocomplete="off"><button type="button" id="setSearchX" aria-label="پاک کردن">✕</button></div>
+    <div class="setEmpty" id="setSearchNone">چیزی پیدا نشد.</div>
 
     <div class="acc" id="accNotif">
       <button class="accHead" type="button"><span><b>🔔 یادآوری‌ها و اعلان‌ها</b><small>روشن/خاموش، زمان و صدای یادآوری، خلاصهٔ صبح، مرور شب، ساعات سکوت</small></span><span class="accCaret">˅</span></button>
@@ -2032,7 +2088,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     <div class="acc" id="accAbout">
       <button class="accHead" type="button"><span><b>ℹ️ دربارهٔ نرم‌افزار</b><small>اطلاعات برنامه و ارتباط با طراح</small></span><span class="accCaret">˅</span></button>
       <div class="accBody">
-        <div class="aboutCard"><div class="aboutIcon">📅</div><div><b>برنامه‌ریز فارسی</b><div class="setNote" style="margin:4px 0 0">برنامه‌ریزی روزانه، هفتگی، ماهانه و سالانه با ذخیرهٔ اطلاعات روی همین دستگاه.</div><div class="setNote" style="margin:2px 0 0" id="aboutVer">نسخهٔ ۳.۳.۳</div></div></div>
+        <div class="aboutCard"><div class="aboutIcon">📅</div><div><b>برنامه‌ریز فارسی</b><div class="setNote" style="margin:4px 0 0">برنامه‌ریزی روزانه، هفتگی، ماهانه و سالانه با ذخیرهٔ اطلاعات روی همین دستگاه.</div><div class="setNote" style="margin:2px 0 0" id="aboutVer">نسخهٔ ۳.۳.۴</div></div></div>
         <button class="setItem soft" id="setRateBtn" type="button"><span>⭐</span><span><b id="setRateT">امتیاز به برنامه‌ریز در بازار</b><small>امتیاز و نظر شما به بهتر شدن برنامه کمک می‌کند</small></span></button>
         <div class="setNote aboutAsk">🙏 اگر از این برنامه استفاده می‌کنید، حتماً نظرتان را برای ما بفرستید تا بتوانیم بهترش کنیم؛ و ما را هم از دعای خیرتان بی‌نصیب نگذارید 🙂</div>
         <a class="setItem soft" href="https://akeshavarzi.ir" target="_blank" rel="noopener"><span>🌐</span><span><b>وب‌سایت طراح: akeshavarzi.ir</b><small>برای اطلاعات بیشتر، ارتباط و نسخه‌های تازهٔ پروژه</small></span></a>
@@ -3966,7 +4022,10 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
 امتیاز و نظر شما به بهتر شدن برنامه کمک می‌کند	Your rating and review help make the app better	Ваша оценка и отзыв помогают улучшить приложение	تقييمك ورأيك يساعدان على تحسين التطبيق
 صفحهٔ امتیاز فقط در نسخهٔ نصب‌شده باز می‌شود	The rating page opens only in the installed app	Страница оценки открывается только в установленном приложении	صفحة التقييم تفتح فقط في التطبيق المثبّت
 برنامه‌ریزی روزانه، هفتگی، ماهانه و سالانه با ذخیرهٔ اطلاعات روی همین دستگاه.	Daily, weekly, monthly and yearly planning, stored on this device.	Планирование на день, неделю, месяц и год. Данные на устройстве.	تخطيط يومي وأسبوعي وشهري وسنوي، والبيانات محفوظة على هذا الجهاز.
-نسخهٔ	Version	Версия	الإصدار`;
+نسخهٔ	Version	Версия	الإصدار
+نمایش بیشتر	Show more	Показать ещё	عرض المزيد
+جستجو در تنظیمات (مثلاً تیره، اذان، ابزارک)	Search settings (e.g. dark, prayer, widget)	Поиск в настройках (напр. тёмная, азан, виджет)	ابحث في الإعدادات (مثل داكن، أذان، أداة)
+چیزی پیدا نشد.	Nothing found.	Ничего не найдено.	لم يُعثر على شيء.`;
   /* ===================== v2.1: language (fa / en / ru / ar) ===================== */
   // The app is written in Persian. For other languages the screen text is translated as it is drawn:
   // whole strings first, then "{0}" templates, then known phrases inside longer strings.
@@ -4368,7 +4427,31 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   let goals = [];
   // attachments: { ref: [ {id, file, name, mime, size, url} ] }, ref like the checklists' ('t|'+firstKey, 'u|'+id); files live in the app's own storage
   let attach = {};
+  // runs of consecutive slots with the same content → [firstKey, count, value]; lossless (unpackEntries gives back every slot)
+  function slotNext(k){ const p = k.split('-'); let h = +p[3], m = +p[4] + STEP; if(m >= 60){ m -= 60; h++; } return h > 23 ? null : p[0]+'-'+p[1]+'-'+p[2]+'-'+h+'-'+m; }
+  function slotPrev(k){ const p = k.split('-'); let h = +p[3], m = +p[4] - STEP; if(m < 0){ m += 60; h--; } return h < 0 ? null : p[0]+'-'+p[1]+'-'+p[2]+'-'+h+'-'+m; }
+  // equal slot values: same fields with the same plain values (nested values compared as JSON)
+  function slotEq(a, b){ if(a===b) return true; if(!a || !b) return false; let n = 0;
+    for(const f in a){ n++; const x = a[f], y = b[f]; if(x===y) continue; if(typeof x!=='object' || typeof y!=='object' || x===null || y===null || JSON.stringify(x)!==JSON.stringify(y)) return false; }
+    for(const f in b) n--; return n===0; }
+  function packEntries(E){
+    // bucket the keys by day with their minute, sort each day, then cut it into runs
+    const days = new Map(), out = [];
+    for(const k in E){ if(!E[k]) continue; const i = k.lastIndexOf('-'), j = k.lastIndexOf('-', i-1), d = k.slice(0, j);
+      const min = (+k.slice(j+1, i))*60 + (+k.slice(i+1)); let l = days.get(d); if(!l){ l = []; days.set(d, l); } l.push([min, k]); }
+    days.forEach(l=>{ l.sort((a,b)=>a[0]-b[0]); let st = null, n = 0, last = -1;
+      for(const [min, k] of l){ if(st && min===last+STEP && slotEq(E[st], E[k])){ n++; last = min; continue; }
+        if(st) out.push([st, n, E[st]]); st = k; n = 1; last = min; }
+      if(st) out.push([st, n, E[st]]); });
+    return out;
+  }
+  function unpackEntries(ep){ const E = {};
+    (ep||[]).forEach(r=>{ if(!Array.isArray(r) || typeof r[0]!=='string') return; const n = Math.max(1, Math.min(288, +r[1]||1)), str = JSON.stringify(r[2]);
+      let k = r[0]; for(let i=0; i<n && k; i++){ E[k] = i ? JSON.parse(str) : r[2]; k = slotNext(k); } });
+    return E; }
   function applyData(d){
+    try{ aggReset(); bumpData(); }catch(e){}
+    if(d && Array.isArray(d.ep) && !d.entries) d = Object.assign({}, d, { entries: unpackEntries(d.ep) });
     const legacy = d.slotStep !== STEP;
     checklists = d.checklists || {}; habits = d.habits || []; habitLog = d.habitLog || {}; countdowns = d.countdowns || []; goals = Array.isArray(d.goals) ? d.goals : []; attach = d.attach && typeof d.attach==='object' ? d.attach : {};
     entries = legacy ? expandLegacyEntries(d.entries || {}) : (d.entries || {});
@@ -4519,7 +4602,9 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   async function saveAll(opt){
     try{ clSweepDirty(); }catch(e){}
     bumpData();
-    const payload = JSON.stringify({slotStep:STEP, entries, untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, goals, attach});
+    // 3.3.4: a task fills one entry per 5-minute slot; on the phone it is stored once per run of equal slots ("ep"),
+    // which keeps years of data far below the WebView storage limit. Backups still carry the plain "entries".
+    const payload = JSON.stringify({slotStep:STEP, ep:packEntries(entries), untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, goals, attach});
     // the previous copy is kept as a safety net, but rewritten at most every 10 minutes (it is as big as all the data)
     const nowT = Date.now();
     if((opt && opt.backup) || nowT - (+lsGet('plannerEntriesBackupAt')||0) > 600000){ const previous = lsGet('plannerEntries');
@@ -4580,7 +4665,9 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
 
   /* ---- one tag filter shared by the day, week and month views ---- */
   let TAGF = '';
-  function usedTagList(){ const set = new Set();
+  let _utRev = -1, _utSet = null;
+  function usedTagList(){ if(_utRev === DATA_REV && _utSet) return getTags().filter(t=>_utSet.has(t)).concat([..._utSet].filter(t=>getTags().indexOf(t)<0));
+    const set = new Set(); _utRev = DATA_REV; _utSet = set;
     Object.values(entries).forEach(e=>{ if(e && e.tag) set.add(e.tag); });
     Object.values(untimed).forEach(l=>(l||[]).forEach(x=>{ if(x.tag) set.add(x.tag); }));
     recurring.forEach(r=>{ if(r.tag) set.add(r.tag); });
@@ -5260,14 +5347,10 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     b.innerHTML = future ? trText(b.dataset.label)+' '+sp : sp+' '+trText(b.dataset.label);
   }
   function todayISOStr(){ const n = new Date(); return isoDate(n.getFullYear(), n.getMonth()+1, n.getDate()); }
-  function getPastDaysWithData(){
-    const t = todayISOStr(); const days = new Set();
-    Object.keys(entries).forEach(k=>{
-      const [y,mo,da] = k.split('-').map(Number); const iso = isoDate(y,mo,da);
-      if(iso < t) days.add(iso);
-    });
-    Object.keys(untimed).forEach(iso=>{ if(iso < t) days.add(iso); });
-    return [...days].sort();
+  function getPastDaysWithData(from){
+    const t = todayISOStr(); const out = [];
+    dataDays().forEach(iso=>{ if(iso < t && (!from || iso >= from)) out.push(iso); });
+    return out.sort();
   }
   // recurring rules: not stored per-day, so look back a bounded window (14 days) instead of scanning stored keys
   function getRecurringOverdue(){
@@ -5289,7 +5372,9 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   // returns every undone task (timed, untimed, or recurring) sitting in a day before today, oldest first
   function getOverdueItems(){
     const list = [];
-    getPastDaysWithData().forEach(iso=>{
+    // 3.3.4: only the window that is shown is grouped (before, every past day of every year was)
+    const from0 = (()=>{ const d = addDays(new Date(),-OVERDUE_DAYS); return isoDate(d.getFullYear(),d.getMonth()+1,d.getDate()); })();
+    getPastDaysWithData(from0).forEach(iso=>{
       const [y,mo,da] = iso.split('-').map(Number);
       groupDayEntries(y,mo,da).forEach(g=>{
         if(!g.isRecurring && !g.done) list.push({type:'timed', y,mo,da, iso, h:g.h, m:g.m, text:g.text, keys:g.keys, priority:g.priority, color:g.color});
@@ -5687,16 +5772,19 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
       + '<div class="statTrack"><div class="statFill" style="width:'+mStat.pct+'%"></div></div></div>';
     wrap.insertAdjacentHTML('beforeend', statsHtml);
 
-    const repDays = new Set();
-    Object.keys(entries).forEach(k=>{ const [y,mo,da] = k.split('-').map(Number); repDays.add(isoDate(y,mo,da)); });
-    const grouped = [];
-    [...repDays].sort().forEach(iso=>{
-      const [y,mo,da] = iso.split('-').map(Number);
-      groupDayEntries(y,mo,da).forEach(g=>{ if(!g.isRecurring) grouped.push({ ...g, y, mo, da }); });
-    });
-
-    const done = grouped.filter(g=>g.done);
-    const pending = grouped.filter(g=>!g.done);
+    // 3.3.4: after years of use these lists held thousands of rows (a slow tab and a heavy page). Only the days
+    // needed for the latest done and the nearest pending tasks are grouped now; «نمایش بیشتر» reaches further back.
+    const RS = window.__repShow || (window.__repShow = { d:60, p:60 });
+    const D = [...dataDays()].filter(iso=>iso.length===10).sort(), tIso = todayISOStr(), memo = new Map();
+    const groupsOf = iso=>{ let l = memo.get(iso); if(!l){ const [y,mo,da] = iso.split('-').map(Number);
+      l = groupDayEntries(y,mo,da).filter(g=>!g.isRecurring).map(g=>({ ...g, y, mo, da })); memo.set(iso, l); } return l; };
+    const done = []; let i = D.length-1;
+    for(; i>=0 && done.length < RS.d; i--){ const l = groupsOf(D[i]).filter(g=>g.done); done.unshift(...l); }
+    const moreDone = i >= 0;
+    let ti = D.findIndex(iso=>iso >= tIso); if(ti < 0) ti = D.length;
+    const pendNext = []; let j = ti; for(; j<D.length && pendNext.length < RS.p; j++) pendNext.push(...groupsOf(D[j]).filter(g=>!g.done));
+    const pendPast = []; let k = ti-1; for(; k>=0 && pendPast.length + pendNext.length < RS.p; k--) pendPast.unshift(...groupsOf(D[k]).filter(g=>!g.done));
+    const pending = pendPast.concat(pendNext), morePend = k >= 0 || j < D.length;
 
     const reportItems = [];
     function reportRow(g, isDone){
@@ -5707,21 +5795,26 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
            + '<div class="rtxt"'+(isDone?'':' style="text-decoration:none;opacity:1"')+'>'+ut(g.text)+'</div></div></div>';
     }
 
+    // 3.3.4: after years of use these lists held thousands of rows (a slow tab and a heavy page);
+    // they now show the latest done and the nearest pending tasks, and «بیشتر» adds more
+    const doneShow = done, pendShow = pending;
+    const moreBtn = (k, on)=> on ? '<button type="button" class="schip repMore" data-repmore="'+k+'">'+trText('نمایش بیشتر')+'</button>' : '';
     let html = '<div class="repsec">انجام‌شده</div>';
     if(done.length===0) html += '<div class="repempty">هنوز کاری تیک نخورده.</div>';
-    else done.forEach(g=>{ html += reportRow(g, true); });
+    else { html += moreBtn('d', moreDone); doneShow.forEach(g=>{ html += reportRow(g, true); }); }
 
     html += '<div class="repsec">در انتظار انجام</div>';
     if(pending.length===0) html += '<div class="repempty">کاری در انتظار نیست.</div>';
-    else pending.forEach(g=>{ html += reportRow(g, false); });
+    else { pendShow.forEach(g=>{ html += reportRow(g, false); }); html += moreBtn('p', morePend); }
 
     wrap.insertAdjacentHTML('beforeend', html);
-    wrap.querySelectorAll('.repitem[data-ridx]').forEach(row=>{
-      row.addEventListener('click', ()=>{
-        const g = reportItems[+row.dataset.ridx];
-        openTimedActions(g.y,g.mo,g.da,g,false);
-      });
-    });
+    if(!wrap.__repWired){ wrap.__repWired = true;
+      wrap.addEventListener('click', e=>{
+        const m = e.target.closest('[data-repmore]'); if(m){ const R = window.__repShow; R[m.dataset.repmore] += 200; renderReport(); return; }
+        const row = e.target.closest('.repitem[data-ridx]'); if(!row || !wrap.__repItems) return;
+        const g = wrap.__repItems[+row.dataset.ridx]; if(g) openTimedActions(g.y,g.mo,g.da,g,false);
+      }); }
+    wrap.__repItems = reportItems;
   }
 
   /* ===================== untimed item interactions (delegated) ===================== */
@@ -6140,9 +6233,10 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     // "#tag" searches by tag; anything else by text
     const tagQ = q[0]==='#' ? q.slice(1) : null;
     const hit = x => tagQ!==null ? String(x.tag||'').toLowerCase().includes(tagQ) : String(x.text||'').toLowerCase().includes(q);
+    // 3.3.4: only the days with a matching slot or untimed task are grouped (before: every day ever)
     const days = new Set();
-    Object.keys(entries).forEach(k=>{ const [y,mo,da]=k.split('-').map(Number); days.add(isoDate(y,mo,da)); });
-    Object.keys(untimed).forEach(iso=> days.add(iso));
+    for(const k in entries){ const e = entries[k]; if(e && hit(e)) days.add(k.slice(0,10)); }
+    for(const iso in untimed){ if((untimed[iso]||[]).some(hit)) days.add(iso); }
     [...days].sort().forEach(iso=>{
       const [y,mo,da] = iso.split('-').map(Number);
       groupDayEntries(y,mo,da).forEach(g=>{
@@ -6785,7 +6879,9 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
       chips(document.getElementById('prefRowBox'), ROWS, prefs.rowH, 'rowh');
       chips(document.getElementById('prefLangBox'), LANGS, prefs.lang||'fa', 'lang');
     }
-    document.getElementById('prefPanel').addEventListener('click', e=>{
+    // 3.3.4: the day colours, overdue marks, row height and «my days» chips live in «جدول و صفحهٔ روز», outside #prefPanel,
+    // so their taps never reached this handler; both panels now share it
+    const prefClick = e=>{
       const b = e.target.closest('[data-accent],[data-font],[data-size],[data-days],[data-theme],[data-past],[data-grid],[data-simple],[data-style],[data-motion],[data-odweek],[data-wday],[data-rowh],[data-lang]'); if(!b || !e.currentTarget.contains(b)) return; // <html data-motion> must not count as a chip
       if(b.dataset.lang) return set({lang:b.dataset.lang});
       if(b.dataset.rowh) return set({rowH:b.dataset.rowh});
@@ -6803,12 +6899,14 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
       else if(b.dataset.font) set({font:b.dataset.font});
       else if(b.dataset.size) set({size:+b.dataset.size});
       else if(b.dataset.days) set({days:b.dataset.days});
-    });
+    };
+    document.getElementById('prefPanel').addEventListener('click', prefClick);
+    document.querySelector('#accGrid > .accBody').addEventListener('click', prefClick);
     document.getElementById('openPersonalizeBtn').addEventListener('click', paint);
     function motionDemo(){
       let d = document.getElementById('motionDemo');
       if(!d){ d = document.createElement('div'); d.id = 'motionDemo'; d.className = 'ovl'; d.innerHTML = '<div class="sheet" style="max-width:420px;margin:0 auto;text-align:center;padding:26px 16px"><b>نمونهٔ حرکت</b><div class="setNote" style="margin-top:6px">این پنجره خودش بسته می‌شود.</div></div>'; document.body.appendChild(d); }
-      d.style.zIndex = 80; d.classList.remove('closing'); d.classList.add('open');
+      d.style.zIndex = 80; d.style.pointerEvents = 'none'; d.classList.remove('closing'); d.classList.add('open');
       setTimeout(()=>d.classList.remove('open'), 900);
     }
     document.getElementById('prefGridStart').onchange = e=>{ let st = +e.target.value, en = +document.getElementById('prefGridEnd').value; if(en < st+4) en = Math.min(24, st+4); set({ gridStart:st, gridEnd:en }); };
@@ -7060,11 +7158,23 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     }
     return n;
   }
+  // 3.3.4: the days that hold data (keys start with the ISO date), once per data change
+  let _ddRev = -1, _ddSet = null;
+  function dataDays(){ if(_ddRev !== DATA_REV || !_ddSet){ _ddRev = DATA_REV; _ddSet = new Set();
+      for(const k in entries) _ddSet.add(k.slice(0,10)); for(const iso in untimed) _ddSet.add(iso); }
+    return _ddSet; }
+  // days more than 10 days old are summed once per day (XP and badges); recent days are always fresh.
+  // Before, every tick re-grouped every day of every year (seconds on a phone after two years of use).
+  let _agg = { day:'', m:new Map() };
+  function aggReset(){ _agg = { day:'', m:new Map() }; }
+  function aggCut(){ const d = addDays(new Date(), -10); return isoDate(d.getFullYear(), d.getMonth()+1, d.getDate()); }
+  function oldDayAgg(iso){ const t = todayISOStr(); if(_agg.day !== t) _agg = { day:t, m:new Map() };
+    let a = _agg.m.get(iso); if(!a){ const [y,mo,da] = iso.split('-').map(Number);
+      a = { done: groupDayEntries(y,mo,da).filter(g=>!g.isRecurring && g.done).length, good: isGoodDay(dayStats(y,mo,da)) }; _agg.m.set(iso, a); }
+    return a; }
   function totalDoneCount(){
-    let n = 0; const days = new Set();
-    Object.keys(entries).forEach(k=>{ const p = k.split('-'); days.add(p[0]+'-'+p[1]+'-'+p[2]); });
-    Object.keys(untimed).forEach(iso=> days.add(iso));
-    days.forEach(iso=>{ const [y,mo,da] = iso.split('-').map(Number);
+    let n = 0; const cut = aggCut();
+    dataDays().forEach(iso=>{ if(iso < cut){ n += oldDayAgg(iso).done; return; } const [y,mo,da] = iso.split('-').map(Number);
       n += groupDayEntries(y,mo,da).filter(g=>!g.isRecurring && g.done).length; });
     Object.keys(untimed).forEach(iso=>{ n += untimed[iso].filter(x=>x.done).length; });
     Object.keys(recurEx).forEach(k=>{ if(recurEx[k].done) n++; });
@@ -7120,10 +7230,9 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     const g = gameGet();
     const tIso = todayISOStr();
     if(_xpRev !== DATA_REV || _xpDay !== tIso){ _xpRev = DATA_REV; _xpDay = tIso; _xpGood = 0;
-      const days = new Set();
-      Object.keys(entries).forEach(k=>{ const p = k.split('-'); days.add(p[0]+'-'+p[1]+'-'+p[2]); });
-      Object.keys(untimed).forEach(iso=> days.add(iso));
-      days.forEach(iso=>{ if(iso>tIso) return; const [y,mo,da] = iso.split('-').map(Number); if(isGoodDay(dayStats(y,mo,da))) _xpGood++; }); }
+      const cut = aggCut();
+      dataDays().forEach(iso=>{ if(iso>tIso) return; if(iso < cut){ if(oldDayAgg(iso).good) _xpGood++; return; }
+        const [y,mo,da] = iso.split('-').map(Number); if(isGoodDay(dayStats(y,mo,da))) _xpGood++; }); }
     const goodDays = _xpGood;
     let habitDays = 0; Object.keys(habitLog).forEach(id=>{ habitDays += Object.keys(habitLog[id]||{}).length; });
     const chN = Object.values(g.ch).reduce((a,l)=>a+l.length,0), wkN = Object.keys(g.wk).length;
@@ -7259,9 +7368,12 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     return 4294967296 * (2097151 & h2) + (h1>>>0); }
   function auditLoad(){ try{ const a = JSON.parse(lsGet(AUDIT_KEY)||'null'); if(a && Array.isArray(a.ev)) return a; }catch(e){} return { since:Date.now(), ev:[], h:'0', base:'0' }; }
   let auditPrev = null;
+  function auditWin(){ const f = d=>isoDate(d.getFullYear(), d.getMonth()+1, d.getDate()); return [f(addDays(new Date(),-60)), f(addDays(new Date(),60))]; }
   function auditState(){
     const m = {};
-    Object.keys(entries).forEach(k=>{ const e = entries[k]; if(e && e.text) m['t|'+k] = { d:!!e.done, x:e.text }; });
+    // 3.3.4: tick history follows the days around today (60 days back, 60 ahead); scanning years of slots on every save was the slowest part of saving
+    const [lo, hi] = auditWin();
+    for(const k in entries){ const day = k.slice(0,10); if(day < lo || day > hi) continue; const e = entries[k]; if(e && e.text) m['t|'+k] = { d:!!e.done, x:e.text }; }
     Object.keys(untimed).forEach(iso=> (untimed[iso]||[]).forEach(it=>{ m['u|'+iso+'|'+it.id] = { d:!!it.done, x:it.text }; }));
     Object.keys(recurEx).forEach(k=>{ if(recurEx[k] && recurEx[k].done) m['r|'+k] = { d:true }; });
     return m;
@@ -7279,7 +7391,9 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
       const cur = auditState();
       if(!auditPrev){ auditPrev = cur; return; }
       const A = auditLoad(), now = Date.now(), changes = [];
-      const refs = new Set([...Object.keys(cur), ...Object.keys(auditPrev)]);
+      const refs = new Set([...Object.keys(cur), ...Object.keys(auditPrev)]), [wLo, wHi] = auditWin();
+      // a timed slot that only slid out of the 60-day window is not a deletion
+      refs.forEach(r=>{ if(r.startsWith('t|') && !cur[r]){ const day = r.slice(2,12); if(day < wLo || day > wHi) refs.delete(r); } });
       refs.forEach(r=>{ const a = auditPrev[r], b = cur[r];
         if(!a && b){ changes.push({ r, a: b.d ? 'done' : 'add', x:b.x }); }
         else if(a && !b){ if(!r.startsWith('r|') || a.d) changes.push({ r, a: r.startsWith('r|') ? 'undo' : 'del', x:a.x }); }
@@ -9328,9 +9442,55 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     // the settings entries open their own sheets; close settings underneath
     settingsOvl.addEventListener('click', e=>{
       const head = e.target.closest('.accHead');
-      if(head){ const acc = head.parentElement; acc.classList.toggle('open'); return; }
+      if(head){ const acc = head.parentElement, sh = settingsOvl.querySelector('.sheet');
+        if(sh.classList.contains('searching')) return;
+        // 3.3.4: a section opens as its own page; its header (with ›) goes back to the list
+        const opening = !acc.classList.contains('open');
+        settingsOvl.querySelectorAll('.acc.open').forEach(a=>a.classList.remove('open'));
+        acc.classList.toggle('open', opening); sh.classList.toggle('inPage', opening); sh.scrollTop = 0; return; }
       const it = e.target.closest('button.setItem'); if(it) settingsOvl.classList.remove('open');
     });
+    // 3.3.4: settings always open on the main list
+    document.getElementById('openSettingsBtn').addEventListener('click', ()=>{ const sh = settingsOvl.querySelector('.sheet');
+      sh.classList.remove('inPage'); settingsOvl.querySelectorAll('.acc.open').forEach(a=>a.classList.remove('open')); setSearch(''); sh.scrollTop = 0; });
+    // Android back / Escape inside a section goes back to the list first
+    document.addEventListener('keydown', e=>{ if(e.key!=='Escape' || !settingsOvl.classList.contains('open')) return; const sh = settingsOvl.querySelector('.sheet');
+      if(sh.classList.contains('inPage')){ e.stopImmediatePropagation(); sh.classList.remove('inPage'); settingsOvl.querySelectorAll('.acc.open').forEach(a=>a.classList.remove('open')); } }, true);
+    // the sections sit in one rounded list
+    { const accs = [...settingsOvl.querySelectorAll('.sheet > .acc')]; if(accs.length){ const L = document.createElement('div'); L.className = 'setList';
+      accs[0].parentNode.insertBefore(L, accs[0]); accs.forEach(a=>L.appendChild(a)); } }
+    // group each section's options into cards (a «fieldLabel» starts a new card)
+    settingsOvl.querySelectorAll('.acc > .accBody').forEach(body=>{
+      const kids = [...body.children]; if(!kids.some(k=>k.classList.contains('fieldLabel'))) return;
+      let g = null; const frag = document.createDocumentFragment(), heads = [];
+      kids.forEach(k=>{ if(k.classList.contains('fieldLabel') || !g){ g = document.createElement('div'); g.className = 'setGroup'; frag.appendChild(g); if(k.classList.contains('fieldLabel')) heads.push([g,k]); }
+        g.appendChild(k); });
+      body.appendChild(frag);
+      if(heads.length > 3){ const j = document.createElement('div'); j.className = 'setJump';
+        heads.forEach(([grp,lbl],i)=>{ const b = document.createElement('button'); b.type = 'button'; b.textContent = lbl.textContent.replace(/[–(].*$/,'').trim(); b.dataset.jump = i; j.appendChild(b); });
+        j.addEventListener('click', e=>{ const b = e.target.closest('[data-jump]'); if(!b) return; const grp = heads[+b.dataset.jump][0];
+          const sh = settingsOvl.querySelector('.sheet'); sh.scrollTo({ top: grp.offsetTop - 70, behavior:'smooth' }); });
+        body.insertBefore(j, body.firstChild); }
+    });
+    // search every option by its words; matching rows stay, the rest hide, sections open together
+    const sIn = document.getElementById('setSearchIn'), sBox = sIn.parentElement;
+    const norm = t=>(t||'').replace(/[\u200c\s]+/g,' ').replace(/ي/g,'ی').replace(/ك/g,'ک').toLowerCase().trim();
+    function setSearch(q){ q = norm(q); if(sIn.value && !q) sIn.value = ''; const sh = settingsOvl.querySelector('.sheet');
+      sBox.classList.toggle('has', !!q); sh.classList.toggle('searching', !!q);
+      settingsOvl.querySelectorAll('.sOff').forEach(x=>x.classList.remove('sOff')); settingsOvl.querySelectorAll('.acc.sHit').forEach(x=>x.classList.remove('sHit'));
+      if(!q){ document.getElementById('setSearchNone').classList.remove('on'); return; }
+      let any = false;
+      settingsOvl.querySelectorAll('.acc').forEach(acc=>{ const body = acc.querySelector(':scope > .accBody'); if(!body) return;
+        const headHit = norm(acc.querySelector('.accHead').textContent).includes(q); let hit = false;
+        body.querySelectorAll(':scope > *, :scope > .setGroup > *').forEach(el=>{ if(el.classList.contains('setGroup')) return;
+          const m = headHit || norm(el.textContent + ' ' + (el.placeholder||'')).includes(q); if(!m) el.classList.add('sOff'); else hit = true; });
+        body.querySelectorAll(':scope > .setGroup').forEach(g=>{ const lbl = g.querySelector(':scope > .fieldLabel');
+          const vis = [...g.children].some(c=>!c.classList.contains('sOff') && c!==lbl); if(!vis) g.classList.add('sOff'); else if(lbl) lbl.classList.remove('sOff'); });
+        if(hit){ acc.classList.add('sHit'); any = true; } });
+      document.getElementById('setSearchNone').classList.toggle('on', !any);
+    }
+    let sT = null; sIn.addEventListener('input', ()=>{ clearTimeout(sT); sT = setTimeout(()=>setSearch(sIn.value), 120); });
+    document.getElementById('setSearchX').onclick = ()=>{ sIn.value = ''; setSearch(''); sIn.focus(); };
     sheet('openGuideBtn','guideOvl','guideClose');
     const notesOvl = sheet('openNotesBtn','notesOvl','notesClose', renderNotesList);
     function renderNotesList(){
@@ -9444,6 +9604,11 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   window.plannerBack = function(){
     if(window.__selPop && window.__selPop.isOpen()){ window.__selPop.close(); return true; }
     if(window.__guide && window.__guide.inChapter()){ window.__guide.showToc(); return true; }
+    // 3.3.4: inside a settings page (or a search) back returns to the settings list
+    { const so = document.getElementById('settingsOvl'), sh = so && so.querySelector('.sheet');
+      if(so && so.classList.contains('open') && sh && (sh.classList.contains('inPage') || sh.classList.contains('searching'))){
+        const si = document.getElementById('setSearchIn'); if(si.value){ si.value=''; si.dispatchEvent(new Event('input')); sh.classList.remove('searching'); }
+        sh.classList.remove('inPage'); so.querySelectorAll('.acc.open').forEach(a=>a.classList.remove('open')); return true; } }
     const open = [...document.querySelectorAll('.ovl.open')];
     if(open.length){
       const top = open.sort((a,b)=> (+getComputedStyle(a).zIndex||0) - (+getComputedStyle(b).zIndex||0)).pop();
@@ -9613,7 +9778,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   document.addEventListener('featchange', syncShortcuts);
 
   /* ---- gentle rating prompt: after a few days of real use, at most twice, in the store this APK came from ---- */
-  const APP_VERSION = '3.3.3';
+  const APP_VERSION = '3.3.4';
   function storeName(){ try{ return JSON.parse(window.PlannerNative.storeJson()||'{}').store || 'bazaar'; }catch(e){ return 'bazaar'; } }
   function countUseDay(){
     const t = todayISOStr(); if(lsGet('plannerUseLast')===t) return;

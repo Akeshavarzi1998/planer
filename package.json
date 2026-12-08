@@ -1,6 +1,6 @@
 {
   "name": "persian-planner-release-kit",
-  "version": "3.3.3",
+  "version": "3.3.4",
   "private": true,
   "scripts": {
     "test": "npm run test:bridge && npm run test:behaviors && node tests/qp/test.js > /dev/null",
