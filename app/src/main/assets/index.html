@@ -6706,7 +6706,7 @@
     if(ring && feat('clRing')){
       const d = l.filter(x=>x.done).length, pct = Math.round(d*100/l.length), left = l.length-d;
       return '<span class="clRingB'+(left?'':' full')+'">'+ringHTML(pct, 24, 4, left ? '' : '✓')
-        + '<span class="clRingT"><b>'+fa(pct)+'٪</b> '+(left ? fa(left)+' '+trText('مورد مانده') : trText('کامل شد'))+'</span></span>'+ab;
+        + '<span class="clRingT"><b><bdi>'+fa(d)+'/'+fa(l.length)+'</bdi></b> '+(left ? fa(left)+' '+trText('مورد مانده') : trText('کامل شد'))+'</span></span>'+ab;
     }
     return '<span class="clBadge">☑ '+fa(l.filter(x=>x.done).length)+'/'+fa(l.length)+'</span>'+ab;
   }
@@ -7543,6 +7543,8 @@
     const out = { date:today, h:null, m:0, mins:15, tag:'', priority:0, dayWord:'', recur:null, parts:[] };
     const cut = re=>{ const mm = t.match(re); if(mm) t = t.slice(0, mm.index)+' '+t.slice(mm.index+mm[0].length); t = t.replace(/\s+/g,' '); if(t[0]!==' ') t=' '+t; return mm; };
     let mm;
+    // 3.3.3: a spoken or typed «هشتگ / هشتک / هشت تگ / هشت تک» before a word means #
+    t = t.replace(/(^|\s)(?:هش[\s\u200c]?ت(?:[\s\u200c]?[تط])?[گکق]|hash[\s-]?tag)\s+(?=[^\s#])/gi, '$1#');
     // tags and priority
     while((mm = cut(/ #([^\s#]+)/))){ if(!out.tag) out.tag = mm[1]; }
     if((mm = cut(/ !+(?= )/)) || (mm = cut(/ (فوری|خیلی مهم|خیلی خیلی مهم)(?= )/))) out.priority = 3;
