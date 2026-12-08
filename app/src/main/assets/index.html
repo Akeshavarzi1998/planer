@@ -926,6 +926,19 @@
       background:#E0663A;border-radius:999px;padding:1px 7px;box-shadow:0 2px 6px rgba(224,102,58,.35);}
   .agitem.overdue .tickBtn, .utitem.overdue .tickBtn{border-color:#E0663A;animation:odNudge 3.2s ease-in-out infinite;}
   .agitem.overdue, .utitem.overdue{margin-top:10px;}
+  .agitem.overdue.partial, .utitem.overdue.partial{background:linear-gradient(90deg, rgba(232,176,30,.16), rgba(232,176,30,.04));box-shadow:inset 0 0 0 1.5px rgba(214,158,18,.6);animation:none;}
+  .agitem.overdue.partial .agtime{color:#A87808;}
+  .agitem.overdue.partial::after, .utitem.overdue.partial::after{content:"⏳ گذشته – بخشی انجام شده";background:#D9A012;box-shadow:0 2px 6px rgba(217,160,18,.35);}
+  .agitem.overdue.partial .tickBtn, .utitem.overdue.partial .tickBtn{border-color:#D9A012;animation:none;}
+  html[lang=en] .agitem.overdue.partial::after, html[lang=en] .utitem.overdue.partial::after{content:"⏳ Past, partly done";}
+  html[lang=ru] .agitem.overdue.partial::after, html[lang=ru] .utitem.overdue.partial::after{content:"⏳ Прошло, сделано частично";}
+  html[lang=ar] .agitem.overdue.partial::after, html[lang=ar] .utitem.overdue.partial::after{content:"⏳ مضى، أُنجز جزئيًا";}
+  .dCl{display:flex;flex-direction:column;gap:2px;margin-top:6px;}
+  .dClItem{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:3px 2px;border:none;background:transparent;font-family:inherit;font-size:12.5px;color:var(--ink);text-align:start;cursor:pointer;}
+  .dClItem i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#fff;}
+  .dClItem.on i{background:var(--teal);border-color:var(--teal);}
+  .dClItem.on span{text-decoration:line-through;opacity:.55;}
+  body.dark .dClItem i{background:#1C2321;}
 
   .mday.past.late .mpct{color:#D9572C;}
   .mday.past.late > *{filter:none;opacity:1;}
@@ -1784,6 +1797,7 @@
         <button class="toggle" type="button" data-f="widgetQuick" data-t="دکمه‌های «ثبت سریع» و «ثبت با صدا» در ابزارک‌ها">دکمه‌های «ثبت سریع» و «ثبت با صدا» در ابزارک‌ها</button>
         <div class="setNote">روی ابزارک‌های صفحهٔ اصلی گوشی، دکمهٔ «+» کادر ثبت سریع را باز می‌کند و دکمهٔ میکروفون مستقیم ثبت با صدا را شروع می‌کند.</div>
         <div class="fieldLabel">نماها</div>
+        <button class="toggle" type="button" data-f="dayCl" data-t="چک‌لیست کارها در صفحهٔ روز (تیک با یک لمس)">چک‌لیست کارها در صفحهٔ روز (تیک با یک لمس)</button>
         <button class="toggle" type="button" data-f="tagDay" data-t="نمایش برچسب‌ها (#) کنار کارها در صفحهٔ روز و فهرست‌ها">نمایش برچسب‌ها (#) کنار کارها در صفحهٔ روز و فهرست‌ها</button>
         <button class="toggle" type="button" data-f="tagWeek" data-t="نمایش برچسب‌ها (#) روی کارهای جدول هفتگی">نمایش برچسب‌ها (#) روی کارهای جدول هفتگی</button>
         <div class="setNote">برچسب‌ها پاک نمی‌شوند؛ فقط دیده نمی‌شوند. فیلتر برچسب و گزارش‌ها همچنان کار می‌کنند.</div>
@@ -4104,7 +4118,7 @@
   // no slotStep marker and is expanded once: each old 15-minute key becomes three 5-minute keys.
   const STEP = 5;
   // every new feature can be switched off in Settings › «⚡ ثبت سریع و امکانات»
-  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1, tagDay:1, tagWeek:0, workHours:1 };
+  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1, dayCl:1, qaHelp:1, tagDay:1, tagWeek:0, workHours:1 };
   function feat(k){ try{ const o = JSON.parse(lsGet('plannerFeatures')||'{}'); if(k in o) return !!o[k]; }catch(e){} return !!FEAT_DEF[k]; }
   function setFeat(k, v){ let o = {}; try{ o = JSON.parse(lsGet('plannerFeatures')||'{}'); }catch(e){} o[k] = v ? 1 : 0; lsSet('plannerFeatures', JSON.stringify(o));
     if(k==='widgetQuick') syncWidgetQuick();
@@ -4199,6 +4213,13 @@
   // recurring rules with a clock time belong in the timed grid, not the untimed list
   function getUntimedAll(y,mo,da){ return sortByPrio(getUntimed(y,mo,da).concat(getRecurringUntimedForDay(y,mo,da))); }
   function prioDotHTML(p){ return p ? '<span class="prioDot p'+p+'"></span>' : ''; }
+  // 3.3.3: a task's checklist right on the day page, ticked with one tap; a past task with part of it done is yellow, not red
+  function clPartial(ref){ const l = ref && checklists[ref]; return !!(l && l.length && l.some(x=>x.done)); }
+  function dayClHTML(ref){ if(!ref || !feat('dayCl')) return ''; const l = checklists[ref]; if(!l || !l.length) return '';
+    return '<div class="dCl">'+l.map((x,j)=>'<button type="button" class="dClItem'+(x.done?' on':'')+'" data-dcl="'+j+'" data-ref="'+esc(ref)+'"><i>'+(x.done?'✓':'')+'</i><span>'+ut(x.text)+'</span></button>').join('')+'</div>'; }
+  document.addEventListener('click', async e=>{ const b = e.target.closest && e.target.closest('[data-dcl]'); if(!b) return;
+    e.stopPropagation(); e.preventDefault(); const l = checklists[b.dataset.ref], x = l && l[+b.dataset.dcl]; if(!x) return;
+    x.done = !x.done; await saveAll(); refreshVisibleViews(); try{ updateOverdueBadge(); }catch(_){ } }, true);
   function untimedRowHTML(y,mo,da,it){
     if(it.isRecurring){
       const tp = (it.h!=null) ? fa(it.h)+':'+fa(pad2(it.m))+' — ' : '';
@@ -4207,9 +4228,9 @@
            + '<div class="uttxt'+(it.done?' done':'')+'">'+prioDotHTML(it.priority)+'🔁 '+tp+ut(it.text)+'</div>'
            + '</div>';
     }
-    return '<div class="utitem'+(isoDate(y,mo,da)<todayISOStr()?(it.done?' past':' past overdue'):'')+'" data-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'">'
+    return '<div class="utitem'+(isoDate(y,mo,da)<todayISOStr()?(it.done?' past':' past overdue'+(clPartial('u|'+it.id)?' partial':'')):'')+'" data-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'">'
          + '<button class="tickBtn'+(it.done?' on':'')+'" data-untimed-act="toggle" data-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'" type="button" aria-label="'+(it.done?'برگرداندن':'انجام شد')+'"></button>'
-         + '<div class="uttxt'+(it.done?' done':'')+'">'+prioDotHTML(it.priority)+ut(it.text)+tagChipHTML(it.tag)+checklistBadge('u|'+it.id)+'</div>'
+         + '<div class="uttxt'+(it.done?' done':'')+'">'+prioDotHTML(it.priority)+ut(it.text)+tagChipHTML(it.tag)+checklistBadge('u|'+it.id)+dayClHTML('u|'+it.id)+'</div>'
          + '</div>';
   }
   function untimedSectionHTML(y,mo,da){
@@ -4292,6 +4313,7 @@
 
   /* ===================== tabs ===================== */
   const VIEW_ID = { day:'viewDay', week:'viewWeek', month:'viewMonth', year:'viewYear', report:'viewReport' };
+  document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('.tab')) setTimeout(()=>{ try{ updateNowBar(); }catch(_){ } }, 0); });
   document.querySelectorAll('.tab').forEach(t=>{
     t.addEventListener('click', ()=>{
       document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
@@ -5113,7 +5135,7 @@
       if(groups.length===0){ agList.innerHTML = '<div class="agempty">کار زمان‌داری برای این روز ثبت نشده.</div>'; }
       else {
         agList.innerHTML = groups.map((g,i)=>
-          '<div class="agitem'+(agIsPast(y,mo,da,g)?(g.done?' past':' past overdue'):'')+'" data-i="'+i+'"'+agColorStyle(g)+'>'
+          '<div class="agitem'+(agIsPast(y,mo,da,g)?(g.done?' past':' past overdue'+(clPartial(checklistRefFor(g))?' partial':'')):'')+'" data-i="'+i+'"'+agColorStyle(g)+'>'
           + '<button class="tickBtn'+(g.done?' on':'')+'" data-tick="'+i+'" type="button" aria-label="'+(g.done?'برگرداندن':'انجام شد')+'"></button>'
           + '<div class="agtime">'+fa(g.h)+':'+fa(pad2(g.m))+' - '+fa(g.endH)+':'+fa(pad2(g.endM))+'</div>'
           + '<div class="agtxt'+(g.done?' done':'')+'">'+prioDotHTML(g.priority)+ut(g.text)+tagChipHTML(g.tag)+'</div></div>').join('');
@@ -5157,10 +5179,10 @@
     if(groups.length===0){ list.innerHTML = '<div class="agempty">کاری برای این روز ثبت نشده.</div>'; }
     else {
       list.innerHTML = groups.map((g,i)=>
-        '<div class="agitem'+(agIsPast(y,mo,da,g)?(g.done?' past':' past overdue'):'')+'" data-i="'+i+'"'+agColorStyle(g)+'>'
+        '<div class="agitem'+(agIsPast(y,mo,da,g)?(g.done?' past':' past overdue'+(clPartial(checklistRefFor(g))?' partial':'')):'')+'" data-i="'+i+'"'+agColorStyle(g)+'>'
         + '<button class="tickBtn'+(g.done?' on':'')+'" data-tick="'+i+'" type="button" aria-label="'+(g.done?'برگرداندن':'انجام شد')+'"></button>'
         + '<div class="agtime">'+fa(g.h)+':'+fa(pad2(g.m))+' - '+fa(g.endH)+':'+fa(pad2(g.endM))+'</div>'
-        + '<div class="agtxt'+(g.done?' done':'')+'">'+prioDotHTML(g.priority)+ut(g.text)+tagChipHTML(g.tag)+checklistBadge(checklistRefFor(g))+'</div></div>').join('');
+        + '<div class="agtxt'+(g.done?' done':'')+'">'+prioDotHTML(g.priority)+ut(g.text)+tagChipHTML(g.tag)+checklistBadge(checklistRefFor(g))+dayClHTML(checklistRefFor(g))+'</div></div>').join('');
       [...list.children].forEach((el,i)=>{
         el.onclick = (e)=>{ const g = groups[i];
           if(e.target.closest('[data-tick]')){ setItemDone({ kind:g.isRecurring?'recurring':'timed', y,mo,da, g }, !g.done, true); return; }
@@ -5185,6 +5207,7 @@
     document.getElementById('dayNoteWrap').innerHTML = noteBoxHTML(y,mo,da);
     try{ document.getElementById('dayGame').innerHTML = gameCardHTML(y,mo,da); }catch(e){}
     try{ renderDayWork(); }catch(e){}
+    try{ updateNowBar(); }catch(e){}
     const st = dayStats(y,mo,da), isToday = isoDate(y,mo,da)===todayISOStr();
     document.getElementById('daySummary').innerHTML = '<div class="daySum">'
       + ringHTML(st.pct, 76, 9, fa(st.pct)+'٪<br><span style="font-size:10px;font-weight:400;color:var(--muted)">پیشرفت</span>')
@@ -8664,7 +8687,9 @@
     const left = mins=> mins<60 ? fa(mins)+' دقیقه' : fa(Math.floor(mins/60))+' ساعت'+(mins%60?' و '+fa(mins%60)+' دقیقه':'');
     const odBtn = od ? '<button type="button" class="nowOd" data-nowod="1">'+fa(od)+' کار انجام‌نشده</button>' : '';
     const g = cur || next;
-    if(!g){ box.innerHTML = od ? '<div class="nowCard next" data-nowod="1"><span class="nowDot"></span><div class="nowMain"><div class="nowLbl">امروز</div><div class="nowTitle">وقت کارهای با زمان مشخصِ امروز گذشته</div><div class="nowSub">بعضی هنوز انجام نشده‌اند؛ برای دیدنشان بزن</div></div>'+odBtn+'</div>' : ''; return; }
+    // 3.3.3: on the day page the tasks are already in view, so the "tap to see them" line is left out
+    const onDay = (()=>{ try{ return document.getElementById('viewDay').classList.contains('active') && isoDate(dayCur.getFullYear(), dayCur.getMonth()+1, dayCur.getDate())===todayISOStr(); }catch(e){ return false; } })();
+    if(!g){ box.innerHTML = od ? '<div class="nowCard next" data-nowod="1"><span class="nowDot"></span><div class="nowMain"><div class="nowLbl">امروز</div><div class="nowTitle">وقت کارهای با زمان مشخصِ امروز گذشته</div>'+(onDay ? '' : '<div class="nowSub">بعضی هنوز انجام نشده‌اند؛ برای دیدنشان بزن</div>')+'</div>'+odBtn+'</div>' : ''; return; }
     window.__nowG = g;
     box.innerHTML = '<div class="nowCard'+(cur?'':' next')+'" data-nowopen="1"><span class="nowDot"></span><div class="nowMain">'
       + '<div class="nowLbl">'+(cur ? 'همین الان' : 'کار بعدی امروز')+'</div><div class="nowTitle">'+ut(g.text)+'</div>'
