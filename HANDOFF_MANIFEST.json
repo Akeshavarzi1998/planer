@@ -2,9 +2,9 @@
   "project": "Persian Planner",
   "packageName": "com.local.persianplanner",
   "currentRelease": {
-    "versionName": "3.3.1",
-    "versionCode": 33001,
-    "apk": "current-release/persian-planner-v3.3.1.apk"
+    "versionName": "3.3.2",
+    "versionCode": 33002,
+    "apk": "current-release/persian-planner-v3.3.2.apk"
   },
   "nextReleaseRequirements": {
     "minimumVersionCode": 20001,
@@ -24,11 +24,11 @@
     "installTools": "bash scripts/install_android_tools.sh",
     "testJava": "bash scripts/test_java.sh",
     "buildRelease": "bash scripts/build_release.sh",
-    "outputApk": "dist/persian-planner-v3.3.1.apk",
+    "outputApk": "dist/persian-planner-v3.3.2.apk",
     "compileSdk": 34,
     "targetSdk": 36,
     "minSdk": 21,
-    "alternativeBuild": "bash scripts/build_release_ubuntu.sh <root> <android.jar from org.robolectric:android-all:14-robolectric-10818077> 33001 3.3.1 <out.apk>  (needs apt: aapt dalvik-exchange zipalign apksigner)"
+    "alternativeBuild": "bash scripts/build_release_ubuntu.sh <root> <android.jar from org.robolectric:android-all:14-robolectric-10818077> 33002 3.3.2 <out.apk>  (needs apt: aapt dalvik-exchange zipalign apksigner)"
   },
   "versionFiles": [
     "app/src/main/AndroidManifest.xml",
