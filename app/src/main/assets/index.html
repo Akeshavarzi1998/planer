@@ -545,6 +545,11 @@
   .qaLive:empty,.qaTagRow:empty{display:none;}
   /* 3.3.3: the quick-add box gets its own full-width row and bigger text, so a whole sentence is readable */
   .qadd input{flex:1 1 100% !important;font-size:16px !important;min-height:52px;padding-top:10px !important;padding-bottom:10px !important;}
+  .qadd textarea.qaBox{flex:1 1 100%;min-width:0;font-family:inherit;font-size:16px;line-height:1.6;color:var(--ink);background:#fff;border:1.5px solid var(--line-strong);
+      border-radius:12px;padding:12px 12px;min-height:52px;max-height:140px;resize:none;overflow-y:auto;display:block;}
+  .qadd textarea.qaBox:focus{outline:none;border-color:var(--teal);}
+  body.glass .qadd textarea.qaBox{border-radius:18px;background:rgba(255,255,255,.85);}
+  body.dark .qadd textarea.qaBox{background:#1E2624;color:#E6EAE5;border-color:#3A4643;}
   .qadd #quickAddBtn, .qadd #quickAddBtn2{flex:1 1 auto;}
   .qaLive{gap:6px !important;margin:0 0 8px !important;}
   body.noQaHelp #quickHelpBtn{display:none !important;}
@@ -1455,7 +1460,7 @@
   <div class="scroll">
     <div class="daySecs" id="daySecs">
     <div class="dsec" data-sec="quick" style="padding-top:12px">
-      <div class="qadd"><input id="quickAddInput" type="text" enterkeyhint="done" autocomplete="off" placeholder="مثلاً: ۱۰:۳۰ جلسه ۴۵ دقیقه #کار"><button id="quickAddBtn" type="button">⚡ ثبت سریع</button><button id="quickHelpBtn" class="qHelpBtn" type="button" aria-label="راهنمای ثبت سریع">؟</button></div>
+      <div class="qadd"><textarea id="quickAddInput" rows="1" class="qaBox" enterkeyhint="done" autocomplete="off" placeholder="مثلاً: ۱۰:۳۰ جلسه ۴۵ دقیقه #کار"></textarea><button id="quickAddBtn" type="button">⚡ ثبت سریع</button><button id="quickHelpBtn" class="qHelpBtn" type="button" aria-label="راهنمای ثبت سریع">؟</button></div>
       <div id="welcomeCard"></div>
       <div id="weekRevNudge"></div>
       <div id="dayBusy"></div>
@@ -2019,7 +2024,7 @@
   <div class="sheet">
     <h2>⚡ افزودن سریع</h2>
     <div class="when">یک خط بنویس و «ثبت سریع» بزن؛ بقیه‌اش با برنامه</div>
-    <div class="qadd"><input id="quickAddInput2" type="text" enterkeyhint="done" autocomplete="off" placeholder="مثلاً: فردا ساعت ۸ کلاس ریاضی ۹۰ دقیقه"><button id="quickAddBtn2" type="button">⚡ ثبت سریع</button></div>
+    <div class="qadd"><textarea id="quickAddInput2" rows="1" class="qaBox" enterkeyhint="done" autocomplete="off" placeholder="مثلاً: فردا ساعت ۸ کلاس ریاضی ۹۰ دقیقه"></textarea><button id="quickAddBtn2" type="button">⚡ ثبت سریع</button></div>
     <div class="qHelp">
       <b>چند نمونه:</b><br>
       «۱۰:۳۰ جلسه تیم ۴۵ دقیقه» ← امروز ۱۰:۳۰ تا ۱۱:۱۵<br>
@@ -7778,6 +7783,7 @@
     const micLbl = mic.querySelector('.micLbl');
     wrap.insertBefore(mic, document.getElementById(b));
     const paint = ()=>{
+      try{ grow(); }catch(e){}
       mic.style.display = feat('voice') && speechAvailable() ? '' : 'none';
       const v = inp.value.trim(), st = qaState[i] || {};
       const q = v ? quickParse(v, new Date()) : null;
@@ -7787,6 +7793,9 @@
         tagRow.innerHTML = getTags().slice(0,8).map(t=>'<button type="button" class="qaTag'+(t===cur?' on':'')+(t===sug && t!==cur?' sug':'')+'" data-qatag="'+esc(t)+'">#'+ut(t)+'</button>').join('');
       } else tagRow.innerHTML = '';
     };
+    // 3.3.3: the box grows to show the whole sentence (up to about four lines)
+    const grow = ()=>{ if(inp.tagName!=='TEXTAREA') return; inp.style.height = 'auto'; inp.style.height = Math.min(140, inp.scrollHeight+3)+'px'; };
+    inp.addEventListener('input', grow); setTimeout(grow, 0);
     inp.addEventListener('input', paint); document.addEventListener('featchange', paint); paint();
     tagRow.addEventListener('click', e=>{ const t = e.target.closest('[data-qatag]'); if(!t) return;
       const st = qaState[i] = qaState[i] || {}; st.tag = st.tag===t.dataset.qatag ? '' : t.dataset.qatag; paint(); });
