@@ -319,7 +319,7 @@ try{var H=document.documentElement;if(!H.classList.contains('hasLock')){var P=JS
   .schip.on{background:var(--teal);color:#fff;border-color:var(--teal);}
   .fieldLabel{font-size:11px;color:var(--muted);margin:10px 0 6px;font-weight:700;}
   .timeRow{display:flex;gap:8px;}
-  .timeRow select{flex:1;font-family:inherit;font-size:14px;border:1.5px solid #9FCFC3;border-radius:10px;
+  .timeRow select{flex:1;min-width:0;font-family:inherit;font-size:14px;border:1.5px solid #9FCFC3;border-radius:10px;
                   padding:9px;background:#fff;color:var(--ink);}
   .toggle{display:block;width:100%;font-family:inherit;font-size:13px;font-weight:700;border-radius:12px;
           padding:11px;margin-top:10px;cursor:pointer;border:1.5px solid #9FCFC3;color:var(--teal);background:#fff;}
@@ -4025,7 +4025,20 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
 نسخهٔ	Version	Версия	الإصدار
 نمایش بیشتر	Show more	Показать ещё	عرض المزيد
 جستجو در تنظیمات (مثلاً تیره، اذان، ابزارک)	Search settings (e.g. dark, prayer, widget)	Поиск в настройках (напр. тёмная, азан, виджет)	ابحث في الإعدادات (مثل داكن، أذان، أداة)
-چیزی پیدا نشد.	Nothing found.	Ничего не найдено.	لم يُعثر على شيء.`;
+چیزی پیدا نشد.	Nothing found.	Ничего не найдено.	لم يُعثر على شيء.
+امروز به قمری: {0}	Today in Hijri: {0}	Сегодня по хиджре: {0}	اليوم بالهجري: {0}
+محرم	Muharram	Мухаррам	محرم
+صفر	Safar	Сафар	صفر
+ربیع‌الاول	Rabi al-Awwal	Раби аль-авваль	ربيع الأول
+ربیع‌الثانی	Rabi al-Thani	Раби ас-сани	ربيع الثاني
+جمادی‌الاول	Jumada al-Ula	Джумада аль-уля	جمادى الأولى
+جمادی‌الثانی	Jumada al-Akhirah	Джумада ас-сания	جمادى الآخرة
+رجب	Rajab	Раджаб	رجب
+شعبان	Shaban	Шаабан	شعبان
+رمضان	Ramadan	Рамадан	رمضان
+شوال	Shawwal	Шавваль	شوال
+ذی‌القعده	Dhu al-Qadah	Зуль-када	ذو القعدة
+ذی‌الحجه	Dhu al-Hijjah	Зуль-хиджа	ذو الحجة`;
   /* ===================== v2.1: language (fa / en / ru / ar) ===================== */
   // The app is written in Persian. For other languages the screen text is translated as it is drawn:
   // whole strings first, then "{0}" templates, then known phrases inside longer strings.
@@ -4555,15 +4568,21 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
          + list.map(it=>untimedRowHTML(y,mo,da,it)).join('');
   }
 
+  function nativeDataRaw(){ try{ const N = window.PlannerNative; if(N && typeof N.dataRead==='function') return N.dataRead() || ''; }catch(e){} return ''; }
   async function loadAll(){
+    // 3.3.4: the app-file copy wins when it is newer (or the WebView copy is missing or could not be saved)
+    const fileRaw = nativeDataRaw();
+    if(fileRaw){ try{ const fd = JSON.parse(fileRaw), lr = lsGet('plannerEntries'); let lAt = -1;
+        try{ lAt = lr ? (+JSON.parse(lr).savedAt || 0) : -1; }catch(e){ lAt = -1; }
+        if((+fd.savedAt||0) > lAt){ applyData(fd); if(lr === null || lAt >= 0) lsSet('plannerEntries', fileRaw); return; } }catch(e){} }
     for(const key of ['plannerEntries','plannerEntriesBackup']){
       const raw = lsGet(key); if(!raw) continue;
       try{
         const d = JSON.parse(raw);
         const migrated = applyData(d);
-        if(key!=='plannerEntries' || migrated){
+        if(key!=='plannerEntries' || migrated || (!fileRaw && window.PlannerNative && typeof window.PlannerNative.dataWrite==='function')){
           if(migrated) lsSet('plannerEntriesV11', raw); // keep the pre-1.2 copy, just in case
-          await saveAll();
+          await saveAll();   // 3.3.4: also creates the app-file copy on the first start after the update
         }
         return;
       }catch(e){}
@@ -4604,13 +4623,15 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     bumpData();
     // 3.3.4: a task fills one entry per 5-minute slot; on the phone it is stored once per run of equal slots ("ep"),
     // which keeps years of data far below the WebView storage limit. Backups still carry the plain "entries".
-    const payload = JSON.stringify({slotStep:STEP, ep:packEntries(entries), untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, goals, attach});
+    const payload = JSON.stringify({slotStep:STEP, savedAt:Date.now(), ep:packEntries(entries), untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, goals, attach});
     // the previous copy is kept as a safety net, but rewritten at most every 10 minutes (it is as big as all the data)
     const nowT = Date.now();
     if((opt && opt.backup) || nowT - (+lsGet('plannerEntriesBackupAt')||0) > 600000){ const previous = lsGet('plannerEntries');
       if(previous && previous!==payload && lsSet('plannerEntriesBackup', previous)) lsSet('plannerEntriesBackupAt', String(nowT)); }
     let ok = lsSet('plannerEntries', payload);
     if(!ok){ try{ localStorage.removeItem('plannerEntriesBackup'); }catch(e){} ok = lsSet('plannerEntries', payload); }
+    // 3.3.4: a second copy in a file of the app's own storage, which has no size limit; loading takes the newer of the two
+    try{ const N = window.PlannerNative; if(N && typeof N.dataWrite==='function'){ const f = N.dataWrite(payload)==='ok'; ok = ok || f; } }catch(e){}
     if(ok) auditRecord();
     const status = document.getElementById('saveStatus');
     if(status){
@@ -9462,11 +9483,14 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     // group each section's options into cards (a «fieldLabel» starts a new card)
     settingsOvl.querySelectorAll('.acc > .accBody').forEach(body=>{
       const kids = [...body.children]; if(!kids.some(k=>k.classList.contains('fieldLabel'))) return;
-      let g = null; const frag = document.createDocumentFragment(), heads = [];
+      let g = null; const frag = document.createDocumentFragment(), heads = [], pre = [];
+      // anything before the first heading joins the first card (no empty card for a hidden note)
+      while(kids.length && !kids[0].classList.contains('fieldLabel')) pre.push(kids.shift());
       kids.forEach(k=>{ if(k.classList.contains('fieldLabel') || !g){ g = document.createElement('div'); g.className = 'setGroup'; frag.appendChild(g); if(k.classList.contains('fieldLabel')) heads.push([g,k]); }
         g.appendChild(k); });
       body.appendChild(frag);
-      if(heads.length > 3){ const j = document.createElement('div'); j.className = 'setJump';
+      if(pre.length){ const first = body.querySelector(':scope > .setGroup'); pre.reverse().forEach(k=>first.insertBefore(k, first.firstChild)); }
+      if(heads.length > 3 && body.parentElement.id==='accFeatures'){ const j = document.createElement('div'); j.className = 'setJump';
         heads.forEach(([grp,lbl],i)=>{ const b = document.createElement('button'); b.type = 'button'; b.textContent = lbl.textContent.replace(/[–(].*$/,'').trim(); b.dataset.jump = i; j.appendChild(b); });
         j.addEventListener('click', e=>{ const b = e.target.closest('[data-jump]'); if(!b) return; const grp = heads[+b.dataset.jump][0];
           const sh = settingsOvl.querySelector('.sheet'); sh.scrollTo({ top: grp.offsetTop - 70, behavior:'smooth' }); });

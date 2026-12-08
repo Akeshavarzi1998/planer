@@ -297,6 +297,74 @@ public final class LocalNotificationsBridge {
         }
     }
 
+    /**
+     * 3.3.4: the planner's data also lives in a file of the app's own storage (no size limit, unlike the
+     * WebView storage). Written atomically: a temporary file is renamed over the old one.
+     */
+    @JavascriptInterface
+    public String dataWrite(String json) {
+        if (json == null || json.length() < 2) {
+            return "bad";
+        }
+        java.io.File dir = activity.getFilesDir();
+        java.io.File tmp = new java.io.File(dir, "planner-data.json.tmp");
+        java.io.File out = new java.io.File(dir, "planner-data.json");
+        java.io.FileOutputStream stream = null;
+        try {
+            stream = new java.io.FileOutputStream(tmp);
+            stream.write(json.getBytes("UTF-8"));
+            stream.getFD().sync();
+            stream.close();
+            stream = null;
+            if (!tmp.renameTo(out)) {
+                out.delete();
+                if (!tmp.renameTo(out)) {
+                    return "rename";
+                }
+            }
+            return "ok";
+        } catch (Exception error) {
+            return "error";
+        } finally {
+            if (stream != null) {
+                try {
+                    stream.close();
+                } catch (Exception ignored) {
+                    // nothing more to do
+                }
+            }
+        }
+    }
+
+    @JavascriptInterface
+    public String dataRead() {
+        java.io.File in = new java.io.File(activity.getFilesDir(), "planner-data.json");
+        if (!in.exists()) {
+            return "";
+        }
+        java.io.FileInputStream stream = null;
+        try {
+            stream = new java.io.FileInputStream(in);
+            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream((int) Math.max(1024, in.length()));
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = stream.read(buf)) > 0) {
+                bytes.write(buf, 0, n);
+            }
+            return bytes.toString("UTF-8");
+        } catch (Exception error) {
+            return "";
+        } finally {
+            if (stream != null) {
+                try {
+                    stream.close();
+                } catch (Exception ignored) {
+                    // nothing more to do
+                }
+            }
+        }
+    }
+
     /** Which store this APK was built for. */
     @JavascriptInterface
     public String storeJson() {
