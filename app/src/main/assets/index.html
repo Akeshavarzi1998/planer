@@ -448,6 +448,9 @@
   .clCheck.on{background:var(--teal);border-color:var(--teal);}
   .clTxt{flex:1;font-size:13px;}
   .clTxt.done{text-decoration:line-through;opacity:.55;}
+  .clEditBtn{flex:0 0 auto;border:none;background:transparent;color:var(--muted);font-size:15px;cursor:pointer;padding:0 4px;}
+  .clTxtIn{flex:1;min-width:0;font-family:inherit;font-size:13px;border:1.5px solid var(--teal);border-radius:8px;padding:5px 8px;background:#fff;color:var(--ink);}
+  body.dark .clTxtIn{background:#1C2321;color:var(--ink);}
   .clDel{flex:0 0 auto;border:none;background:transparent;color:#B23B3B;font-size:14px;cursor:pointer;}
   .clAddRow{display:flex;gap:6px;align-items:center;margin:6px 0 4px;}
   .clAddRow input{flex:1;min-width:0;font-family:inherit;font-size:14px;border:1.5px solid var(--line-strong);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);}
@@ -4706,11 +4709,11 @@
       mInput.value = prefill.text; curDone = !!prefill.done;
       hourSel.value = prefill.h; minSel.value = prefill.m;
       curDur = prefill.mins || 15; keysToClear = prefill.keys || []; curPriority = prefill.priority||0; curColor = prefill.color||'';
-      curTag = prefill.tag||''; curChecklist = cloneChecklist(keysToClear.length ? 't|'+keysToClear[0] : null); curAtt = cloneAtt(keysToClear.length ? 't|'+keysToClear[0] : null);
+      curTag = prefill.tag||''; clEditing = -1; curChecklist = cloneChecklist(keysToClear.length ? 't|'+keysToClear[0] : null); curAtt = cloneAtt(keysToClear.length ? 't|'+keysToClear[0] : null);
       curRem = (keysToClear.length && entries[keysToClear[0]] && entries[keysToClear[0]].rem) ? JSON.parse(JSON.stringify(entries[keysToClear[0]].rem)) : null;
     } else {
       mInput.value = ''; curDone = false; hourSel.value = 9; minSel.value = 0; curDur = 15; keysToClear = []; curPriority = 0; curColor = '';
-      curTag = ''; curChecklist = []; curAtt = []; curRem = null;
+      curTag = ''; clEditing = -1; curChecklist = []; curAtt = []; curRem = null;
     }
     curDoneOrig = curDone; updTagUI(); renderChecklistEdit(); renderAttEdit(); updRemUI(true);
     updDone(); updDurUI(); updPrioUI(prioBox, curPriority); updColorUI(); setColorVisible(true);
@@ -4726,7 +4729,7 @@
     mInput.value = item ? item.text : '';
     curDone = item ? !!item.done : false;
     curPriority = item ? (item.priority||0) : 0; curColor = '';
-    curTag = item ? (item.tag||'') : ''; curChecklist = cloneChecklist(item ? 'u|'+item.id : null); curAtt = cloneAtt(item ? 'u|'+item.id : null); curDoneOrig = curDone;
+    curTag = item ? (item.tag||'') : ''; clEditing = -1; curChecklist = cloneChecklist(item ? 'u|'+item.id : null); curAtt = cloneAtt(item ? 'u|'+item.id : null); curDoneOrig = curDone;
     curRem = item && item.rem ? JSON.parse(JSON.stringify(item.rem)) : null;
     updDone(); updPrioUI(prioBox, curPriority); updColorUI(); updTagUI(); renderChecklistEdit(); renderAttEdit();
     mSetTimeToggle.style.display = '';
@@ -6517,11 +6520,25 @@
   function renderChecklistEdit(){
     const box = document.getElementById('clEdit');
     box.innerHTML = curChecklist.map((x,i)=>'<div class="clRow"><button type="button" class="clCheck'+(x.done?' on':'')+'" data-cli="'+i+'">'+(x.done?'✓':'')+'</button>'
-      + '<span class="clTxt'+(x.done?' done':'')+'">'+ut(x.text)+'</span><button type="button" class="clDel" data-cldel="'+i+'">✕</button></div>').join('');
+      + (i===clEditing ? '<input type="text" class="clTxtIn" data-clin="'+i+'" value="'+esc(x.text)+'"><button type="button" class="clEditBtn" data-clok="'+i+'" aria-label="ثبت">✓</button>'
+        : '<span class="clTxt'+(x.done?' done':'')+'" data-cled="'+i+'">'+ut(x.text)+'</span><button type="button" class="clEditBtn" data-cled="'+i+'" aria-label="ویرایش">✎</button>')
+      + '<button type="button" class="clDel" data-cldel="'+i+'">✕</button></div>').join('');
+    const inp = box.querySelector('.clTxtIn'); if(inp){ inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){} }
   }
+  // 3.3.2: a checklist item can be edited in place (tap its text or ✎); Enter or ✓ keeps it, Escape cancels
+  let clEditing = -1;
+  function clCommit(){ if(clEditing<0) return; const inp = document.querySelector('#clEdit .clTxtIn'); const x = curChecklist[clEditing];
+    if(inp && x){ const v = inp.value.trim(); if(v) x.text = v; } clEditing = -1; renderChecklistEdit(); }
+  document.getElementById('clEdit').addEventListener('keydown', e=>{ if(!e.target.classList.contains('clTxtIn')) return;
+    if(e.key==='Enter'){ e.preventDefault(); clCommit(); } else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); clEditing = -1; renderChecklistEdit(); } });
+  document.getElementById('clEdit').addEventListener('input', e=>{ if(!e.target.classList.contains('clTxtIn')) return; const x = curChecklist[+e.target.dataset.clin], v = e.target.value.trim(); if(x && v) x.text = v; });
+  document.getElementById('clEdit').addEventListener('focusout', e=>{ if(e.target.classList.contains('clTxtIn')) setTimeout(()=>{ if(clEditing>=0 && !document.querySelector('#clEdit .clTxtIn:focus')) clCommit(); }, 120); });
   document.getElementById('clEdit').addEventListener('click', e=>{
-    const c = e.target.closest('[data-cli]'); if(c){ const x = curChecklist[+c.dataset.cli]; x.done = !x.done; renderChecklistEdit(); return; }
-    const d = e.target.closest('[data-cldel]'); if(d){ curChecklist.splice(+d.dataset.cldel,1); renderChecklistEdit(); }
+    const ok = e.target.closest('[data-clok]'); if(ok){ clCommit(); return; }
+    if(e.target.closest('.clTxtIn')) return;
+    const ed = e.target.closest('[data-cled]'); if(ed){ if(clEditing>=0) clCommit(); clEditing = +ed.dataset.cled; renderChecklistEdit(); return; }
+    const c = e.target.closest('[data-cli]'); if(c){ if(clEditing>=0) clCommit(); const x = curChecklist[+c.dataset.cli]; x.done = !x.done; renderChecklistEdit(); return; }
+    const d = e.target.closest('[data-cldel]'); if(d){ clEditing = -1; curChecklist.splice(+d.dataset.cldel,1); renderChecklistEdit(); }
   });
   function addChecklistItem(){
     const inp = document.getElementById('clInput'), v = inp.value.trim(); if(!v) return;
