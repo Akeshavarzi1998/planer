@@ -1816,7 +1816,6 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   <div class="sheet">
     <h2>تنظیمات</h2>
     <div class="setIntro">روی هر بخش بزنید تا باز شود. ابزارهای روزمره در دکمهٔ «ابزارها» هستند.</div>
-    <button class="setItem soft" id="setRateBtn" type="button" style="margin-bottom:10px;"><span>⭐</span><span><b id="setRateT">امتیاز به برنامه‌ریز در بازار</b><small>امتیاز و نظر شما به بهتر شدن برنامه کمک می‌کند</small></span></button>
 
     <div class="acc" id="accNotif">
       <button class="accHead" type="button"><span><b>🔔 یادآوری‌ها و اعلان‌ها</b><small>روشن/خاموش، زمان و صدای یادآوری، خلاصهٔ صبح، مرور شب، ساعات سکوت</small></span><span class="accCaret">˅</span></button>
@@ -2033,7 +2032,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     <div class="acc" id="accAbout">
       <button class="accHead" type="button"><span><b>ℹ️ دربارهٔ نرم‌افزار</b><small>اطلاعات برنامه و ارتباط با طراح</small></span><span class="accCaret">˅</span></button>
       <div class="accBody">
-        <div class="aboutCard"><div class="aboutIcon">📅</div><div><b>برنامه‌ریز فارسی</b><div class="setNote" style="margin:4px 0 0">برنامه‌ریزی روزانه، هفتگی، ماهانه و سالانه با ذخیرهٔ اطلاعات روی همین دستگاه. نسخهٔ ۳.۱.۳</div></div></div>
+        <div class="aboutCard"><div class="aboutIcon">📅</div><div><b>برنامه‌ریز فارسی</b><div class="setNote" style="margin:4px 0 0">برنامه‌ریزی روزانه، هفتگی، ماهانه و سالانه با ذخیرهٔ اطلاعات روی همین دستگاه.</div><div class="setNote" style="margin:2px 0 0" id="aboutVer">نسخهٔ ۳.۳.۳</div></div></div>
+        <button class="setItem soft" id="setRateBtn" type="button"><span>⭐</span><span><b id="setRateT">امتیاز به برنامه‌ریز در بازار</b><small>امتیاز و نظر شما به بهتر شدن برنامه کمک می‌کند</small></span></button>
         <div class="setNote aboutAsk">🙏 اگر از این برنامه استفاده می‌کنید، حتماً نظرتان را برای ما بفرستید تا بتوانیم بهترش کنیم؛ و ما را هم از دعای خیرتان بی‌نصیب نگذارید 🙂</div>
         <a class="setItem soft" href="https://akeshavarzi.ir" target="_blank" rel="noopener"><span>🌐</span><span><b>وب‌سایت طراح: akeshavarzi.ir</b><small>برای اطلاعات بیشتر، ارتباط و نسخه‌های تازهٔ پروژه</small></span></a>
         <div class="setNote">اطلاعات برنامه‌ریز به‌صورت محلی روی دستگاه ذخیره می‌شود؛ برای نگهداری مطمئن اطلاعات، از بخش «پشتیبان‌گیری و بازیابی» نسخهٔ پشتیبان بگیر.</div>
@@ -3964,7 +3964,9 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
 امتیاز به برنامه‌ریز در مایکت	Rate the planner on Myket	Оценить планировщик в Myket	قيّم المخطط في مايكت
 امتیاز به برنامه‌ریز در گوگل پلی	Rate the planner on Google Play	Оценить планировщик в Google Play	قيّم المخطط في جوجل بلاي
 امتیاز و نظر شما به بهتر شدن برنامه کمک می‌کند	Your rating and review help make the app better	Ваша оценка и отзыв помогают улучшить приложение	تقييمك ورأيك يساعدان على تحسين التطبيق
-صفحهٔ امتیاز فقط در نسخهٔ نصب‌شده باز می‌شود	The rating page opens only in the installed app	Страница оценки открывается только в установленном приложении	صفحة التقييم تفتح فقط في التطبيق المثبّت`;
+صفحهٔ امتیاز فقط در نسخهٔ نصب‌شده باز می‌شود	The rating page opens only in the installed app	Страница оценки открывается только в установленном приложении	صفحة التقييم تفتح فقط في التطبيق المثبّت
+برنامه‌ریزی روزانه، هفتگی، ماهانه و سالانه با ذخیرهٔ اطلاعات روی همین دستگاه.	Daily, weekly, monthly and yearly planning, stored on this device.	Планирование на день, неделю, месяц и год. Данные на устройстве.	تخطيط يومي وأسبوعي وشهري وسنوي، والبيانات محفوظة على هذا الجهاز.
+نسخهٔ	Version	Версия	الإصدار`;
   /* ===================== v2.1: language (fa / en / ru / ar) ===================== */
   // The app is written in Persian. For other languages the screen text is translated as it is drawn:
   // whole strings first, then "{0}" templates, then known phrases inside longer strings.
@@ -9611,6 +9613,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   document.addEventListener('featchange', syncShortcuts);
 
   /* ---- gentle rating prompt: after a few days of real use, at most twice, in the store this APK came from ---- */
+  const APP_VERSION = '3.3.3';
   function storeName(){ try{ return JSON.parse(window.PlannerNative.storeJson()||'{}').store || 'bazaar'; }catch(e){ return 'bazaar'; } }
   function countUseDay(){
     const t = todayISOStr(); if(lsGet('plannerUseLast')===t) return;
@@ -9644,7 +9647,10 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     document.getElementById('rateLater').onclick = ()=> setR('later');
     // 3.3.3: a permanent "rate the app" item in Settings; rating here also stops the automatic card
     const sb = document.getElementById('setRateBtn'), paintSb = ()=>{ const nm = { bazaar:'بازار', myket:'مایکت', play:'گوگل پلی' }[storeName()] || 'بازار';
-      document.getElementById('setRateT').textContent = trText('امتیاز به برنامه‌ریز در '+nm); };
+      document.getElementById('setRateT').textContent = trText('امتیاز به برنامه‌ریز در '+nm);
+      // 3.3.3: the version comes from the installed build, so it never goes stale
+      let v = APP_VERSION; try{ v = JSON.parse(window.PlannerNative.storeJson()||'{}').version || v; }catch(e){}
+      document.getElementById('aboutVer').textContent = trText('نسخهٔ')+' '+fa(v); };
     paintSb(); document.getElementById('openSettingsBtn').addEventListener('click', paintSb);
     sb.onclick = ()=>{ setR('done'); try{ window.PlannerNative.rateJson(); }catch(e){ toast('صفحهٔ امتیاز فقط در نسخهٔ نصب‌شده باز می‌شود'); } };
     document.getElementById('rateLaterX').onclick = ()=> setR('later');

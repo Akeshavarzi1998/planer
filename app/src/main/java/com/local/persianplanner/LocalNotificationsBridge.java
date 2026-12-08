@@ -301,7 +301,14 @@ public final class LocalNotificationsBridge {
     @JavascriptInterface
     public String storeJson() {
         try {
-            return new JSONObject().put("store", activity.storeName()).toString();
+            JSONObject out = new JSONObject().put("store", activity.storeName());
+            try {
+                android.content.pm.PackageInfo info = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
+                out.put("version", info.versionName); // 3.3.3: the About card shows the real build version
+            } catch (Exception ignored) {
+                // version stays out; the page falls back to its own
+            }
+            return out.toString();
         } catch (Exception error) {
             return error(error);
         }
