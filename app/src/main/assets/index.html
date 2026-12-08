@@ -3772,7 +3772,11 @@
 هفته {0}	Week {0}	Неделя {0}	الأسبوع {0}
 زمان کارهای با زمان مشخص که برچسب کاری دارند (مثلاً #کار یا #پروژه) خودکار جمع زده می‌شود. از «ابزارها › 🕘 ساعت کاری» یا کارت صفحهٔ روز.	Timed tasks with a work tag (e.g. #work or #project) are totalled automatically. Open it from "Tools › Work hours" or the card on the day page.	Задачи со временем и рабочей меткой (#работа, #проект) суммируются автоматически. Откройте «Инструменты › Рабочие часы» или карточку на странице дня.	تُجمع المهام المحددة الوقت ذات وسم العمل (مثل #عمل أو #مشروع) تلقائيًا. افتحها من «الأدوات › ساعات العمل» أو بطاقة صفحة اليوم.
 فقط کارهایی که یکی از این برچسب‌ها را دارند جمع زده می‌شوند. برای هر پروژه یک برچسب بساز تا ساعتش جدا دیده شود.	Only tasks with one of these tags are counted. Make one tag per project to see its hours separately.	Учитываются только задачи с этими метками. Создайте метку для каждого проекта, чтобы видеть его часы отдельно.	تُحسب فقط المهام التي تحمل أحد هذه الوسوم. أنشئ وسمًا لكل مشروع لترى ساعاته منفصلة.
-همهٔ کارهای با زمان مشخص حساب می‌شوند. برای جدا کردن ساعت کاری، برچسب‌هایی مثل #کار یا نام پروژه را انتخاب کن.	All timed tasks are counted. To separate work hours, pick tags such as #work or a project name.	Учитываются все задачи со временем. Чтобы выделить рабочие часы, выберите метки, например #работа или название проекта.	تُحسب كل المهام المحددة الوقت. لفصل ساعات العمل اختر وسومًا مثل #عمل أو اسم المشروع.`;
+همهٔ کارهای با زمان مشخص حساب می‌شوند. برای جدا کردن ساعت کاری، برچسب‌هایی مثل #کار یا نام پروژه را انتخاب کن.	All timed tasks are counted. To separate work hours, pick tags such as #work or a project name.	Учитываются все задачи со временем. Чтобы выделить рабочие часы, выберите метки, например #работа или название проекта.	تُحسب كل المهام المحددة الوقت. لفصل ساعات العمل اختر وسومًا مثل #عمل أو اسم المشروع.
+دکمهٔ «؟» (راهنمای ثبت سریع) کنار ثبت سریع	The “?” button (quick add help) next to quick add	Кнопка «?» (справка быстрого ввода) рядом с быстрым вводом	زر «؟» (مساعدة الإضافة السريعة) بجانب الإضافة السريعة
+چک‌لیست کارها در صفحهٔ روز (تیک با یک لمس)	Task checklists on the day page (one-tap ticks)	Чек-листы задач на странице дня (отметка одним касанием)	قوائم المهام في صفحة اليوم (تأشير بلمسة)
+زیرکار تازه…	New sub-item…	Новый пункт…	بند فرعي جديد…
+افزودن چک‌لیست (زیرکار)…	Add a checklist (sub-items)…	Добавить чек-лист…	إضافة قائمة (بنود فرعية)…`;
   /* ===================== v2.1: language (fa / en / ru / ar) ===================== */
   // The app is written in Persian. For other languages the screen text is translated as it is drawn:
   // whole strings first, then "{0}" templates, then known phrases inside longer strings.
@@ -4312,12 +4316,12 @@
     try{ bumpData(); }catch(e){}
     await saveAll();
   }
-  async function saveAll(){
+  async function saveAll(opt){
     bumpData();
     const payload = JSON.stringify({slotStep:STEP, entries, untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, goals, attach});
     // the previous copy is kept as a safety net, but rewritten at most every 10 minutes (it is as big as all the data)
     const nowT = Date.now();
-    if(nowT - (+lsGet('plannerEntriesBackupAt')||0) > 600000){ const previous = lsGet('plannerEntries');
+    if((opt && opt.backup) || nowT - (+lsGet('plannerEntriesBackupAt')||0) > 600000){ const previous = lsGet('plannerEntries');
       if(previous && previous!==payload && lsSet('plannerEntriesBackup', previous)) lsSet('plannerEntriesBackupAt', String(nowT)); }
     let ok = lsSet('plannerEntries', payload);
     if(!ok){ try{ localStorage.removeItem('plannerEntriesBackup'); }catch(e){} ok = lsSet('plannerEntries', payload); }
@@ -6249,7 +6253,7 @@
     if(mode==='replace'){ applyData(d); } else { mergeData(d); }
     const withSettings = !document.getElementById('restoreSettings').hidden && document.getElementById('restoreSettings').classList.contains('on');
     if(withSettings) applySettings(d);
-    await saveAll();
+    await saveAll({ backup:true });   // the copy from before the restore is what «برگرداندن» brings back
     restoreData = null; restoreOvl.classList.remove('open');
     try{ sessionStorage.setItem('plannerRestored', mode); }catch(e){}
     // reload so every view and setting is drawn from the restored data
