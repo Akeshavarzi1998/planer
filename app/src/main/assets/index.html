@@ -1359,7 +1359,10 @@
   .rptOpenBtn{font-weight:800;border-style:solid;}
   #dpOvl{z-index:45;}
   @media print{
-    body > *:not(#rptPage){display:none !important;}
+    /* 3.3.2 bug: in the phone's print copy the report IS the body, so this rule blanked the whole PDF */
+    body:not(.rPrint) > *:not(#rptPage){display:none !important;}
+    body.rPrint{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    tr{break-inside:avoid;} .rSec{break-inside:auto;} .rSec h3{break-after:avoid;}
     #rptPage{position:static;display:block !important;background:#fff;overflow:visible;}
     .rBar{display:none;} .rSec, .rHead, .rCode{border-color:#ccc;}
     @page{margin:12mm;}
