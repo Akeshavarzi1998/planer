@@ -19,11 +19,15 @@
         android:paddingTop="8dp"
         android:paddingBottom="8dp">
 
-        <TextView
-            android:id="@+id/widget_title"
+        <FrameLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_weight="1">
+
+        <TextView
+            android:id="@+id/widget_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
             android:text="کارهای امروز"
@@ -33,12 +37,13 @@
 
         <ImageView
             android:id="@+id/widget_title_img"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_gravity="start|center_vertical"
             android:adjustViewBounds="true"
             android:scaleType="fitEnd"
             android:visibility="gone" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/widget_count"
@@ -59,31 +64,25 @@
 
         <ImageView
             android:id="@+id/widget_mic"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_marginEnd="2dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/wq_btn_bg"
             android:contentDescription="ثبت با صدا"
-            android:padding="4dp"
+            android:padding="7dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/wq_mic"
             android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/widget_open"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:gravity="center"
-            android:text="+"
-            android:textColor="#FFFFFF"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-
         <ImageView
-            android:id="@+id/widget_open_img"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:adjustViewBounds="true"
+            android:id="@+id/widget_open"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/wq_btn_bg"
+            android:contentDescription="ثبت سریع"
+            android:padding="6dp"
             android:scaleType="fitCenter"
-            android:visibility="gone" />
+            android:src="@drawable/wq_plus" />
     </LinearLayout>
 
     <FrameLayout
@@ -106,13 +105,15 @@
             android:layout_height="match_parent"
             android:gravity="center"
             android:padding="12dp"
+            android:maxLines="3"
             android:text="برای نمایش کارها، یک بار برنامه را باز کنید."
             android:textColor="#6B7570"
             android:textSize="13sp" />
 
         <ImageView
             android:id="@+id/widget_empty_img"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_height="wrap_content"
             android:adjustViewBounds="true"
             android:scaleType="fitCenter"

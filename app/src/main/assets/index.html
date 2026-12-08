@@ -6439,6 +6439,10 @@
     document.getElementById('prefPastRange').onchange = e=> set({ pastLvl:+e.target.value });
     document.getElementById('prefReset').onclick = ()=> set(Object.assign({}, DEF, { lang:prefs.lang||'fa' }));
     apply();
+    // 3.3.2: the past-time slider and planning hours live in «جدول و صفحهٔ روز» too, so fill them up front
+    // and again whenever any settings section opens (before, only «ظاهر برنامه» filled them)
+    try{ paint(); }catch(e){}
+    document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('.accHead')) setTimeout(()=>{ try{ paint(); }catch(_){ } }, 0); }, true);
     return { get:()=>Object.assign({}, prefs), set, accentHex };
   })();
 

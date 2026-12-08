@@ -99,7 +99,6 @@ public final class PlannerWidgetProvider extends AppWidgetProvider {
         boolean quick = SysConfig.bool(context, "widgetQuick");
         views.setViewVisibility(Res.id(context, "widget_mic"), quick ? android.view.View.VISIBLE : android.view.View.GONE);
         views.setOnClickPendingIntent(Res.id(context, "widget_open"), quick ? SmallWidgets.quick(context, "new", 7103) : open);
-        views.setOnClickPendingIntent(Res.id(context, "widget_open_img"), quick ? SmallWidgets.quick(context, "new", 7103) : open);
         if (quick) {
             views.setOnClickPendingIntent(Res.id(context, "widget_mic"), SmallWidgets.quick(context, "voice", 7104));
         }

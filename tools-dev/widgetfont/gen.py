@@ -36,6 +36,8 @@ for path in sorted(glob.glob(lay + 'widget_*.xml')):
             if k in attrs:
                 v = attrs[k]
                 if k == 'layout_height' and v == 'match_parent': v = 'wrap_content'
+                if k == 'layout_width' and v in ('match_parent', '0dp'): v = 'wrap_content'  # never stretch a text bitmap (3.3.2)
+                if k == 'layout_weight': continue
                 a.append('android:%s="%s"' % (k, v))
         a += ['android:adjustViewBounds="true"', 'android:scaleType="%s"' % {'c': 'fitCenter', 's': 'fitEnd', 'e': 'fitStart'}[g], 'android:visibility="gone"']
         out.append('\n\n' + ind + '<ImageView\n' + ''.join(ind + '    ' + x + '\n' for x in a[:-1]) + ind + '    ' + a[-1] + ' />')
