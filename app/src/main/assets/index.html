@@ -7118,9 +7118,8 @@
     document.getElementById('qaTitle').innerHTML = (g.isRecurring?'🔁 ':'')+ut(g.text)+' '+tagChipHTML(g.tag);
     document.getElementById('qaWhen').textContent = when;
     const ref = item.kind==='timed' ? 't|'+item.g.keys[0] : item.kind==='untimed' ? 'u|'+item.it.id : null;
-    const cl = ref && checklists[ref];
-    document.getElementById('qaChecklist').innerHTML = cl && cl.length ? cl.map((x,i)=>'<div class="clRow"><button type="button" class="clCheck'+(x.done?' on':'')+'" data-qacl="'+i+'">'+(x.done?'✓':'')+'</button><span class="clTxt'+(x.done?' done':'')+'">'+ut(x.text)+'</span></div>').join('') : '';
-    qaItem.ref = ref;
+    qaItem.ref = ref; if(item!==qaLastItem){ qaClEdit = -1; qaLastItem = item; }
+    qaRenderCL();
     const done = !!g.done;
     // a focus timer only makes sense for something still ahead: hide it for finished or past tasks
     const isPastTask = item.g && item.g.h!=null ? agIsPast(item.y,item.mo,item.da,item.g) : isoDate(item.y,item.mo,item.da) < todayISOStr();
@@ -7171,10 +7170,36 @@
   document.getElementById('qaClose').onclick = ()=> document.getElementById('qaOvl').classList.remove('open');
   document.getElementById('qaOvl').addEventListener('click', async e=>{
     if(e.target.id==='qaOvl'){ e.target.classList.remove('open'); return; }
-    const c = e.target.closest('[data-qacl]'); if(!c || !qaItem || !qaItem.ref) return;
+    if(!qaItem || !qaItem.ref || !e.target.closest('#qaChecklist')) return;
+    if(e.target.closest('[data-qaok]')){ await qaClCommit(); return; }
+    if(e.target.closest('[data-qaadd]')){ await qaClAdd(); return; }
+    const del = e.target.closest('[data-qadel]'); if(del){ const l = checklists[qaItem.ref]; l.splice(+del.dataset.qadel,1); if(!l.length) delete checklists[qaItem.ref]; qaClEdit = -1; await saveAll(); qaRenderCL(); refreshVisibleViews(); return; }
+    const ed = e.target.closest('[data-qaed]'); if(ed){ if(qaClEdit>=0) await qaClCommit(); qaClEdit = +ed.dataset.qaed; qaRenderCL(); return; }
+    const c = e.target.closest('[data-qacl]'); if(!c) return;
+    if(qaClEdit>=0) await qaClCommit();
     const x = checklists[qaItem.ref][+c.dataset.qacl]; x.done = !x.done;
-    await saveAll(); openTaskActions(qaItem); refreshVisibleViews();
+    await saveAll(); qaRenderCL(); refreshVisibleViews();
   });
+  // 3.3.3: the checklist in this sheet can be ticked, edited in place (tap text or ✎) and added to
+  let qaClEdit = -1, qaLastItem = null;
+  function qaRenderCL(){
+    const ref = qaItem && qaItem.ref, cl = (ref && checklists[ref]) || [], box = document.getElementById('qaChecklist');
+    if(!ref){ box.innerHTML = ''; return; }
+    box.innerHTML = cl.map((x,i)=>'<div class="clRow"><button type="button" class="clCheck'+(x.done?' on':'')+'" data-qacl="'+i+'">'+(x.done?'✓':'')+'</button>'
+      + (i===qaClEdit ? '<input type="text" class="clTxtIn" data-qain="'+i+'" value="'+esc(x.text)+'"><button type="button" class="clEditBtn" data-qaok="'+i+'" aria-label="ثبت">✓</button><button type="button" class="clDel" data-qadel="'+i+'" aria-label="حذف">✕</button>'
+        : '<span class="clTxt'+(x.done?' done':'')+'" data-qaed="'+i+'">'+ut(x.text)+'</span><button type="button" class="clEditBtn" data-qaed="'+i+'" aria-label="ویرایش">✎</button>')+'</div>').join('')
+      + '<div class="clAddRow"><input type="text" id="qaClNew" placeholder="'+(cl.length?'زیرکار تازه…':'افزودن چک‌لیست (زیرکار)…')+'"><button type="button" class="schip" data-qaadd="1">افزودن</button></div>';
+    const inp = box.querySelector('.clTxtIn'); if(inp){ inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){} }
+  }
+  async function qaClCommit(){ if(qaClEdit<0 || !qaItem) return; const l = checklists[qaItem.ref], inp = document.querySelector('#qaChecklist .clTxtIn');
+    if(l && l[qaClEdit] && inp){ const v = inp.value.trim(); if(v) l[qaClEdit].text = v; } qaClEdit = -1; await saveAll(); qaRenderCL(); refreshVisibleViews(); }
+  async function qaClAdd(){ const inp = document.getElementById('qaClNew'), v = inp && inp.value.trim(); if(!v || !qaItem || !qaItem.ref) return;
+    (checklists[qaItem.ref] = checklists[qaItem.ref] || []).push({ id:genId(), text:v, done:false }); await saveAll(); qaRenderCL(); refreshVisibleViews();
+    const n = document.getElementById('qaClNew'); if(n) n.focus(); }
+  document.getElementById('qaChecklist').addEventListener('keydown', e=>{
+    if(e.target.id==='qaClNew' && e.key==='Enter'){ e.preventDefault(); qaClAdd(); }
+    else if(e.target.classList.contains('clTxtIn')){ if(e.key==='Enter'){ e.preventDefault(); qaClCommit(); } else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); qaClEdit = -1; qaRenderCL(); } } });
+  document.getElementById('qaChecklist').addEventListener('focusout', e=>{ if(e.target.classList.contains('clTxtIn')) setTimeout(()=>{ if(qaClEdit>=0 && !document.querySelector('#qaChecklist .clTxtIn:focus') && document.getElementById('qaOvl').classList.contains('open')) qaClCommit(); }, 150); });
   function openTimedActions(y,mo,da,g,fromAgenda){ openTaskActions({ kind: g.isRecurring?'recurring':'timed', y,mo,da, g, fromAgenda }); }
 
   /* ---- pomodoro focus timer ---- */
