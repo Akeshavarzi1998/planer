@@ -441,6 +441,20 @@
   .statFill{height:100%;background:var(--teal);border-radius:99px;}
 
   /* ---- v2.1 ---- */
+  .wkTag{font-size:.82em;font-weight:700;opacity:.75;white-space:nowrap;}
+  .whBig{font-size:26px;font-weight:800;color:var(--teal);margin:4px 0 0;}
+  .whSub{font-size:12px;color:var(--muted);margin-bottom:8px;}
+  .whRow{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--line);}
+  .whRow > span:first-child{flex:0 0 34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .whRow .barTrack{flex:1;}
+  .whRow b{flex:0 0 auto;min-width:52px;text-align:end;font-variant-numeric:tabular-nums;}
+  .whRow.zero{opacity:.5;}
+  .whCard{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:8px 0;cursor:pointer;width:100%;font-family:inherit;text-align:start;color:var(--ink);}
+  .whCard .whIco{font-size:22px;}
+  .whCard .whT{flex:1;font-size:12px;color:var(--muted);}
+  .whCard .whT b{display:block;font-size:15px;color:var(--ink);}
+  .whCard .whW{font-size:11px;color:var(--muted);text-align:end;line-height:1.7;}
+  body.dark .whCard{background:#1C2321;border-color:#2C3431;color:#E6EAE4;}
   .tagChip{display:inline-block;font-size:10px;font-weight:700;color:var(--teal);background:var(--olive-soft);border-radius:999px;padding:1px 7px;margin-inline-start:6px;vertical-align:middle;}
   .clBadge{display:inline-block;font-size:10px;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:0 6px;margin-inline-start:6px;vertical-align:middle;}
   .clRow{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line);}
@@ -1388,6 +1402,7 @@
     <button class="toolItem" id="openCdBtn" type="button">⏳ شمارش معکوس</button>
     <button class="toolItem" id="openHabitsBtn" type="button">🌿 عادت‌ها</button>
     <button class="toolItem" id="openPomoBtn" type="button">⏱️ تایمر تمرکز</button>
+    <button class="toolItem" id="openWorkBtn" type="button">🕘 ساعت کاری</button>
     <button class="toolItem" id="openEveningBtn" type="button">🌙 مرور شب</button>
     <button class="toolItem" id="openWeekRevBtn" type="button">🗓 مرور هفته</button>
     <button class="toolItem" id="openGoalsBtn" type="button">🎯 هدف‌ها و پروژه‌ها</button>
@@ -1432,6 +1447,7 @@
     <div class="dsec" data-sec="habits"><div id="dayHabitsWrap"></div></div>
     <div class="dsec" data-sec="note"><div id="dayNoteWrap"></div></div>
     <div class="dsec" data-sec="summary"><div id="daySummary"></div></div>
+    <div class="dsec" data-sec="work"><div id="dayWork"></div></div>
     <div class="dsec" data-sec="focus"><div id="dayFocus"></div></div>
     <div class="dsec" data-sec="count"><div id="dayCountdowns"></div></div>
     <div class="dsec" data-sec="game"><div id="dayGame"></div></div>
@@ -1765,8 +1781,13 @@
         <button class="toggle" type="button" data-f="widgetQuick" data-t="دکمه‌های «ثبت سریع» و «ثبت با صدا» در ابزارک‌ها">دکمه‌های «ثبت سریع» و «ثبت با صدا» در ابزارک‌ها</button>
         <div class="setNote">روی ابزارک‌های صفحهٔ اصلی گوشی، دکمهٔ «+» کادر ثبت سریع را باز می‌کند و دکمهٔ میکروفون مستقیم ثبت با صدا را شروع می‌کند.</div>
         <div class="fieldLabel">نماها</div>
+        <button class="toggle" type="button" data-f="tagDay" data-t="نمایش برچسب‌ها (#) کنار کارها در صفحهٔ روز و فهرست‌ها">نمایش برچسب‌ها (#) کنار کارها در صفحهٔ روز و فهرست‌ها</button>
+        <button class="toggle" type="button" data-f="tagWeek" data-t="نمایش برچسب‌ها (#) روی کارهای جدول هفتگی">نمایش برچسب‌ها (#) روی کارهای جدول هفتگی</button>
+        <div class="setNote">برچسب‌ها پاک نمی‌شوند؛ فقط دیده نمی‌شوند. فیلتر برچسب و گزارش‌ها همچنان کار می‌کنند.</div>
         <button class="toggle" type="button" data-f="tagFilter" data-t="فیلتر برچسب در صفحهٔ روز، هفته و ماه">فیلتر برچسب در صفحهٔ روز، هفته و ماه</button>
         <div class="fieldLabel">برنامه‌ریزی</div>
+        <button class="toggle" type="button" data-f="workHours" data-t="جمع خودکار ساعت کاری (روز، هفته، ماه و بازهٔ دلخواه)">جمع خودکار ساعت کاری (روز، هفته، ماه و بازهٔ دلخواه)</button>
+        <div class="setNote">زمان کارهای با زمان مشخص که برچسب کاری دارند (مثلاً #کار یا #پروژه) خودکار جمع زده می‌شود. از «ابزارها › ⏱ ساعت کاری» یا کارت صفحهٔ روز.</div>
         <button class="toggle" type="button" data-f="weekReview" data-t="یادآوری مرور هفته (جمعه عصر و شنبه)">یادآوری مرور هفته (جمعه عصر و شنبه)</button>
         <button class="toggle" type="button" data-f="goals" data-t="هدف‌ها و پروژه‌ها در منوی ابزارها">هدف‌ها و پروژه‌ها در منوی ابزارها</button>
         <button class="toggle" type="button" data-f="attach" data-t="پیوست عکس و فایل به کارها">پیوست عکس و فایل به کارها</button>
@@ -1909,6 +1930,23 @@
     </div>
     <div class="row"><button class="btn clear" id="qaDelete" type="button" style="flex:1;">🗑 حذف</button></div>
     <div class="row"><button class="btn ghost" id="qaClose" type="button">بستن</button></div>
+  </div>
+</div>
+
+<div class="ovl" id="workOvl">
+  <div class="sheet">
+    <h2>🕘 ساعت کاری</h2>
+    <div class="when">جمع خودکار زمان کارهای با زمان مشخص که برچسب کاری دارند</div>
+    <div class="suggest" id="whRange"></div>
+    <div class="timeRow" id="whCustom" style="align-items:center;display:none;"><span class="recInline">از</span><button class="dateField" id="whFrom" type="button"></button><span class="recInline">تا</span><button class="dateField" id="whTo" type="button"></button></div>
+    <div id="whOut"></div>
+    <div class="fieldLabel">کدام برچسب‌ها ساعت کاری حساب شوند؟</div>
+    <div class="suggest" id="whTags"></div>
+    <div class="setNote" id="whTagNote"></div>
+    <div class="fieldLabel">عدد اصلی</div>
+    <div class="suggest" id="whMode"></div>
+    <div class="setNote">کار بدون زمان مشخص مدت ندارد و حساب نمی‌شود؛ برای ثبت ساعت کار، کار را با ساعت شروع و پایان ثبت کن.</div>
+    <div class="row"><button class="btn save" id="whCopy" type="button">📋 کپی گزارش</button><button class="btn ghost" id="whClose" type="button">بستن</button></div>
   </div>
 </div>
 
@@ -3676,7 +3714,29 @@
 با هم	Together	Вместе	معًا
 جدا	Separately	Отдельно	منفصلة
 دکمه‌های «ثبت سریع» و «ثبت با صدا» در ابزارک‌ها	“Quick add” and “Add by voice” buttons on widgets	Кнопки «Быстрое добавление» и «Голосом» на виджетах	زرّا «إضافة سريعة» و«إضافة بالصوت» في الأدوات
-روی ابزارک‌های صفحهٔ اصلی گوشی، دکمهٔ «+» کادر ثبت سریع را باز می‌کند و دکمهٔ میکروفون مستقیم ثبت با صدا را شروع می‌کند.	On home-screen widgets, the “+” button opens quick add and the microphone button starts adding by voice right away.	На виджетах главного экрана кнопка «+» открывает быстрое добавление, а кнопка микрофона сразу запускает голосовой ввод.	في أدوات الشاشة الرئيسية، يفتح زر «+» الإضافة السريعة ويبدأ زر الميكروفون الإضافة بالصوت مباشرة.`;
+روی ابزارک‌های صفحهٔ اصلی گوشی، دکمهٔ «+» کادر ثبت سریع را باز می‌کند و دکمهٔ میکروفون مستقیم ثبت با صدا را شروع می‌کند.	On home-screen widgets, the “+” button opens quick add and the microphone button starts adding by voice right away.	На виджетах главного экрана кнопка «+» открывает быстрое добавление, а кнопка микрофона сразу запускает голосовой ввод.	في أدوات الشاشة الرئيسية، يفتح زر «+» الإضافة السريعة ويبدأ زر الميكروفون الإضافة بالصوت مباشرة.
+🕘 ساعت کاری	🕘 Work hours	🕘 Рабочие часы	🕘 ساعات العمل
+ساعت کاری	Work hours	Рабочие часы	ساعات العمل
+جمع خودکار زمان کارهای با زمان مشخص که برچسب کاری دارند	Automatic total of timed tasks that carry a work tag	Автоматическая сумма задач со временем и рабочей меткой	مجموع تلقائي للمهام المحددة الوقت ذات وسم العمل
+کدام برچسب‌ها ساعت کاری حساب شوند؟	Which tags count as work hours?	Какие метки считать рабочим временем?	أي الوسوم تُحسب ساعات عمل؟
+عدد اصلی	Main figure	Основная цифра	الرقم الرئيسي
+همهٔ ساعت‌های ثبت‌شده	All recorded hours	Все записанные часы	كل الساعات المسجلة
+فقط کارهای انجام‌شده	Done tasks only	Только выполненные	المهام المنجزة فقط
+همهٔ کارها	All tasks	Все задачи	كل المهام
+بازهٔ دلخواه	Custom range	Свой период	فترة مخصصة
+ماه قبل	Last month	Прошлый месяц	الشهر الماضي
+به تفکیک روز	By day	По дням	حسب اليوم
+به تفکیک ماه	By month	По месяцам	حسب الشهر
+به تفکیک برچسب	By tag	По меткам	حسب الوسم
+📋 کپی گزارش	📋 Copy report	📋 Копировать отчёт	📋 نسخ التقرير
+گزارش ساعت کاری کپی شد	Work-hours report copied	Отчёт скопирован	تم نسخ تقرير ساعات العمل
+ساعت کاری امروز	Work hours today	Рабочие часы сегодня	ساعات العمل اليوم
+ساعت کاری این روز	Work hours this day	Рабочие часы за день	ساعات العمل لهذا اليوم
+کار بدون زمان مشخص مدت ندارد و حساب نمی‌شود؛ برای ثبت ساعت کار، کار را با ساعت شروع و پایان ثبت کن.	A task without a set time has no length and is not counted; to log work hours, give the task a start and end time.	Задача без времени не имеет длительности и не учитывается; укажите начало и конец.	المهمة بلا وقت محدد ليس لها مدة ولا تُحسب؛ لتسجيل ساعات العمل حدّد وقت البدء والانتهاء.
+جمع خودکار ساعت کاری (روز، هفته، ماه و بازهٔ دلخواه)	Automatic work-hours total (day, week, month and custom range)	Автоподсчёт рабочих часов (день, неделя, месяц, период)	مجموع ساعات العمل تلقائيًا (يوم، أسبوع، شهر، فترة مخصصة)
+نمایش برچسب‌ها (#) کنار کارها در صفحهٔ روز و فهرست‌ها	Show tags (#) next to tasks on the day page and lists	Показывать метки (#) у задач на странице дня и в списках	إظهار الوسوم (#) بجانب المهام في صفحة اليوم والقوائم
+نمایش برچسب‌ها (#) روی کارهای جدول هفتگی	Show tags (#) on tasks in the weekly grid	Показывать метки (#) в недельной сетке	إظهار الوسوم (#) على مهام الجدول الأسبوعي
+برچسب‌ها پاک نمی‌شوند؛ فقط دیده نمی‌شوند. فیلتر برچسب و گزارش‌ها همچنان کار می‌کنند.	Tags are not deleted, only hidden. Tag filter and reports keep working.	Метки не удаляются, только скрываются. Фильтр и отчёты работают.	لا تُحذف الوسوم، بل تُخفى فقط. يستمر عمل الفلتر والتقارير.`;
   /* ===================== v2.1: language (fa / en / ru / ar) ===================== */
   // The app is written in Persian. For other languages the screen text is translated as it is drawn:
   // whole strings first, then "{0}" templates, then known phrases inside longer strings.
@@ -4037,7 +4097,7 @@
   // no slotStep marker and is expanded once: each old 15-minute key becomes three 5-minute keys.
   const STEP = 5;
   // every new feature can be switched off in Settings › «⚡ ثبت سریع و امکانات»
-  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1 };
+  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1, tagDay:1, tagWeek:0, workHours:1 };
   function feat(k){ try{ const o = JSON.parse(lsGet('plannerFeatures')||'{}'); if(k in o) return !!o[k]; }catch(e){} return !!FEAT_DEF[k]; }
   function setFeat(k, v){ let o = {}; try{ o = JSON.parse(lsGet('plannerFeatures')||'{}'); }catch(e){} o[k] = v ? 1 : 0; lsSet('plannerFeatures', JSON.stringify(o));
     if(k==='widgetQuick') syncWidgetQuick();
@@ -4269,6 +4329,7 @@
     return '<button type="button" class="schip'+(TAGF?'':' on')+'" data-tagf="">همه</button>'
       + l.map(t=>'<button type="button" class="schip'+(t===TAGF?' on':'')+'" data-tagf="'+esc(t)+'">#'+ut(t)+'</button>').join('');
   }
+  let SHOW_WK_TAG = false;
   function tagOk(x){ return !TAGF || x.tag===TAGF; }
   function dayStatsTag(y,mo,da){ if(!TAGF) return dayStats(y,mo,da);
     const g = groupDayEntries(y,mo,da).filter(tagOk), u = getUntimedAll(y,mo,da).filter(tagOk);
@@ -4323,6 +4384,7 @@
   let weekStart = startOfWeek(new Date());
 
   function renderWeek(){
+    SHOW_WK_TAG = feat('tagWeek');
     try{ updateGreeting(); }catch(e){}
     navLimit('wPrev', beforeMin(addDays(weekStart,-1))); navLimit('wNext', afterMax(addDays(weekStart,7)));
     const now = new Date(), curH = now.getHours(), curQ = Math.floor(now.getMinutes()/15)*15;
@@ -4398,7 +4460,7 @@
       const ink = cc ? (dark ? '#EEF1EA' : (cc[1]<0 ? '#2b2b2b' : 'hsl('+cc[1]+',45%,20%)')) : D.ink;
       const showTime = rows>=2 && g.mins>=15 && (g.startMin%15!==0 || g.endMin%15!==0);
       return '<span class="chip'+(rows!=null && rows<=1 ? ' r1' : '')+(tagOk(g)?'':' tagOut')+(g.done?' done':'')+(g.priority?' p'+g.priority:'')+(showTime?' timed':'')+'" data-gs="'+g.startMin+'" title="'+fa(g.h)+':'+fa(pad2(g.m))+'" style="background:'+bg+';--bar:'+bar+';--ink:'+ink+(extraStyle||'')+'">'
-           + (showTime ? chipTimeHTML(g) : '') + '<span>'+ut(g.text)+'</span></span>';
+           + (showTime ? chipTimeHTML(g) : '') + '<span>'+ut(g.text)+(g.tag && SHOW_WK_TAG ? ' <span class="wkTag">#'+ut(g.tag)+'</span>' : '')+'</span></span>';
     }
 
     html += '<tbody>';
@@ -5115,6 +5177,7 @@
     try{ document.getElementById('dayBusy').innerHTML = busyCardHTML(y,mo,da); }catch(e){}
     document.getElementById('dayNoteWrap').innerHTML = noteBoxHTML(y,mo,da);
     try{ document.getElementById('dayGame').innerHTML = gameCardHTML(y,mo,da); }catch(e){}
+    try{ renderDayWork(); }catch(e){}
     const st = dayStats(y,mo,da), isToday = isoDate(y,mo,da)===todayISOStr();
     document.getElementById('daySummary').innerHTML = '<div class="daySum">'
       + ringHTML(st.pct, 76, 9, fa(st.pct)+'٪<br><span style="font-size:10px;font-weight:400;color:var(--muted)">پیشرفت</span>')
@@ -5722,7 +5785,7 @@
 
   /* ===================== daily page layout: order and visibility of sections ===================== */
   const DAY_SECS = [ ['quick','⚡ ثبت سریع'], ['add','＋ دکمه‌های افزودن کار'], ['tasks','📋 فهرست کارها'], ['habits','🌿 عادت‌های روز'], ['note','📝 یادداشت روز'],
-    ['summary','📊 خلاصهٔ امروز'], ['focus','🎯 مهم‌ترین‌های روز'], ['count','⏳ شمارش معکوس'], ['game','🏆 بازی و چالش‌ها'], ['tools','📋 انتقال و کپی برنامه'] ];
+    ['summary','📊 خلاصهٔ امروز'], ['work','🕘 ساعت کاری'], ['focus','🎯 مهم‌ترین‌های روز'], ['count','⏳ شمارش معکوس'], ['game','🏆 بازی و چالش‌ها'], ['tools','📋 انتقال و کپی برنامه'] ];
   const DAY_SECS_DEF = DAY_SECS.map(x=>x[0]);
   function dayLayout(){ let L = {}; try{ L = JSON.parse(lsGet('plannerDayLayout')||'{}')||{}; }catch(e){}
     let order = Array.isArray(L.order) ? L.order.filter(k=>DAY_SECS_DEF.includes(k)) : [];
@@ -5829,7 +5892,7 @@
   backupOvl.addEventListener('click', e=>{ if(e.target===backupOvl) backupOvl.classList.remove('open'); });
   /* backup file: all data + app settings (never the lock code); format 2, older files still load */
   const BK_SETTINGS = ['plannerPrefs','plannerPrayer','plannerBusy','plannerNotify','plannerCalPrefs','plannerDayLayout','plannerTags','plannerGame','plannerBestStreak',
-    'plannerBadgesSeen','plannerCheers','plannerReport','plannerRepRange','plannerAutoBackup','plannerBackupRemind','plannerWidgetShowLocked','plannerFirstUseAt','plannerAudit','plannerFeatures'];
+    'plannerBadgesSeen','plannerCheers','plannerReport','plannerRepRange','plannerAutoBackup','plannerBackupRemind','plannerWidgetShowLocked','plannerFirstUseAt','plannerAudit','plannerFeatures','plannerWorkHours'];
   function backupObject(){
     const settings = {}; BK_SETTINGS.forEach(k=>{ const v = lsGet(k); if(v!=null) settings[k] = v; });
     let sys = null; try{ const n = window.PlannerNative; if(n && typeof n.sysConfigJson==='function'){ sys = JSON.parse(n.sysConfigJson('')||'{}');
@@ -6454,7 +6517,7 @@
     ru:['работа','личное','спорт','учёба','семья'], ar:['عمل','شخصي','رياضة','دراسة','عائلة'] }[LANG];
   function getTags(){ try{ const t = JSON.parse(lsGet('plannerTags')||'null'); if(Array.isArray(t)) return t; }catch(e){} return DEFAULT_TAGS.slice(); }
   function setTags(t){ lsSet('plannerTags', JSON.stringify(t)); }
-  function tagChipHTML(tag){ return tag ? '<span class="tagChip">#'+ut(tag)+'</span>' : ''; }
+  function tagChipHTML(tag){ return tag && feat('tagDay') ? '<span class="tagChip">#'+ut(tag)+'</span>' : ''; }
   function updTagUI(){
     const box = document.getElementById('tagBox');
     box.innerHTML = '<button type="button" class="schip'+(curTag?'':' on')+'" data-tag="">بدون برچسب</button>'
@@ -8254,6 +8317,104 @@
     grid.addEventListener('contextmenu', e=>{ if(e.target.closest('.chip')) e.preventDefault(); });
   })();
 
+  /* ===================== 3.3.2: work hours, totalled from timed tasks with a work tag ===================== */
+  const WH = (function(){
+    const KEY = 'plannerWorkHours';
+    function cfg(){ let c = {}; try{ c = JSON.parse(lsGet(KEY)||'{}')||{}; }catch(e){}
+      if(!Array.isArray(c.tags)) c.tags = getTags().filter(t=>/^(کار|پروژه|work|project)$/i.test(t));
+      if(c.mode!=='done') c.mode = 'all'; if(!c.range) c.range = 'week'; return c; }
+    function save(c){ lsSet(KEY, JSON.stringify(c)); }
+    function counts(c, g){ return !c.tags.length || c.tags.includes(g.tag||''); }
+    const dOf = d => [d.getFullYear(), d.getMonth()+1, d.getDate()];
+    const gDate = a => new Date(a[0], a[1]-1, a[2]);
+    function jLabel(d){ const [jy,jm,jd] = toJalaali(...dOf(d)); return fa(jd)+' '+JALALI_MONTHS[jm-1]+' '+fa(jy); }
+    function hm(mins){ return fa(Math.floor(mins/60))+':'+fa(pad2(mins%60)); }
+    function hmLong(mins){ const h = Math.floor(mins/60), m = mins%60;
+      return !mins ? '۰ دقیقه' : (h ? fa(h)+' ساعت' : '') + (h && m ? ' و ' : '') + (m ? fa(m)+' دقیقه' : ''); }
+    function today(){ const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+    function rangeOf(c){ const t = today();
+      if(c.range==='day') return [t, t];
+      if(c.range==='week'){ const s = addDays(t, -((t.getDay()+1)%7)); return [s, addDays(s,6)]; }
+      if(c.range==='month' || c.range==='prev'){ let [jy,jm] = toJalaali(...dOf(t)); if(c.range==='prev'){ jm--; if(jm<1){ jm=12; jy--; } }
+        const s = gDate(toGregorian(jy,jm,1)); let ny = jy, nm = jm+1; if(nm>12){ nm=1; ny++; }
+        return [s, addDays(gDate(toGregorian(ny,nm,1)), -1)]; }
+      const f = c.from ? new Date(c.from+'T00:00') : addDays(t,-29), e = c.to ? new Date(c.to+'T00:00') : t;
+      return f <= e ? [f, e] : [e, f]; }
+    function total(c, from, to){
+      const out = { all:0, done:0, tags:{}, days:[] };
+      for(let d = new Date(from), i = 0; d <= to && i < 1200; d = addDays(d,1), i++){
+        const [y,mo,da] = dOf(d); let all = 0, done = 0;
+        groupDayEntries(y,mo,da).forEach(g=>{ if(!counts(c,g)) return; all += g.mins; if(g.done) done += g.mins;
+          const k = g.tag||'—'; const t = out.tags[k] = out.tags[k] || { all:0, done:0 }; t.all += g.mins; if(g.done) t.done += g.mins; });
+        out.all += all; out.done += done; out.days.push({ d:new Date(d), all, done }); }
+      return out; }
+    const main = (c, x) => c.mode==='done' ? x.done : x.all;
+    const RANGES = [['day','امروز'],['week','این هفته'],['month','این ماه'],['prev','ماه قبل'],['custom','بازهٔ دلخواه']];
+    let last = '';
+    function paint(){
+      const c = cfg(), [from, to] = rangeOf(c), r = total(c, from, to), M = main(c, r);
+      document.getElementById('whRange').innerHTML = RANGES.map(x=>'<button type="button" class="schip'+(c.range===x[0]?' on':'')+'" data-whr="'+x[0]+'">'+x[1]+'</button>').join('');
+      const cu = document.getElementById('whCustom'); cu.style.display = c.range==='custom' ? 'flex' : 'none';
+      document.getElementById('whFrom').textContent = jLabel(from); document.getElementById('whTo').textContent = jLabel(to);
+      const tags = getTags();
+      document.getElementById('whTags').innerHTML = '<button type="button" class="schip'+(c.tags.length?'':' on')+'" data-wht="">همهٔ کارها</button>'
+        + tags.map(t=>'<button type="button" class="schip'+(c.tags.includes(t)?' on':'')+'" data-wht="'+esc(t)+'">#'+ut(t)+'</button>').join('');
+      document.getElementById('whTagNote').textContent = c.tags.length ? 'فقط کارهایی که یکی از این برچسب‌ها را دارند جمع زده می‌شوند. برای هر پروژه یک برچسب بساز تا ساعتش جدا دیده شود.'
+        : 'همهٔ کارهای با زمان مشخص حساب می‌شوند. برای جدا کردن ساعت کاری، برچسب‌هایی مثل #کار یا نام پروژه را انتخاب کن.';
+      document.getElementById('whMode').innerHTML = [['all','همهٔ ساعت‌های ثبت‌شده'],['done','فقط کارهای انجام‌شده']]
+        .map(x=>'<button type="button" class="schip'+(c.mode===x[0]?' on':'')+'" data-whm="'+x[0]+'">'+x[1]+'</button>').join('');
+      const span = from.getTime()===to.getTime() ? jLabel(from) : jLabel(from)+' تا '+jLabel(to);
+      let h = '<div class="whBig">'+hmLong(M)+'</div><div class="whSub">'+span+' – '
+        + (c.mode==='done' ? 'از '+hm(r.all)+' ساعت ثبت‌شده' : hm(r.done)+' ساعت انجام‌شده')+'</div>';
+      const tk = Object.keys(r.tags).sort((a,b)=>main(c,r.tags[b])-main(c,r.tags[a]));
+      if(tk.length > 1 || (tk.length && !c.tags.length)){
+        const mx = Math.max(1, ...tk.map(k=>main(c,r.tags[k])));
+        h += '<div class="fieldLabel">به تفکیک برچسب</div>' + tk.map(k=>'<div class="whRow"><span>'+(k==='—'?'بدون برچسب':'#'+ut(k))+'</span><div class="barTrack"><div class="barFill" style="width:'+Math.round(main(c,r.tags[k])*100/mx)+'%"></div></div><b>'+hm(main(c,r.tags[k]))+'</b></div>').join(''); }
+      let rows = r.days.map(x=>({ k:DAYS_FULL[(x.d.getDay()+1)%7]+' '+jLabel(x.d).replace(/ [۰-۹0-9]+$/,''), v:main(c,x) }));
+      if(r.days.length > 62){ const mm = {}; rows = []; r.days.forEach(x=>{ const [jy,jm] = toJalaali(...dOf(x.d)), k = JALALI_MONTHS[jm-1]+' '+fa(jy);
+        if(!(k in mm)){ mm[k] = rows.length; rows.push({ k, v:0 }); } rows[mm[k]].v += main(c,x); }); }
+      if(rows.length > 1){ const mx = Math.max(1, ...rows.map(x=>x.v));
+        h += '<div class="fieldLabel">'+(r.days.length > 62 ? 'به تفکیک ماه' : 'به تفکیک روز')+'</div>' + rows.map(x=>'<div class="whRow'+(x.v?'':' zero')+'"><span>'+x.k+'</span><div class="barTrack"><div class="barFill" style="width:'+Math.round(x.v*100/mx)+'%"></div></div><b>'+hm(x.v)+'</b></div>').join(''); }
+      document.getElementById('whOut').innerHTML = h;
+      last = 'ساعت کاری – '+span+'\n'+'جمع: '+hmLong(M)+(c.mode==='done'?' (فقط انجام‌شده)':'')+'\n'
+        + (tk.length > 1 ? tk.map(k=>(k==='—'?'بدون برچسب':'#'+k)+': '+hm(main(c,r.tags[k]))).join('\n')+'\n' : '')
+        + (rows.length > 1 ? '\n'+rows.filter(x=>x.v).map(x=>x.k+': '+hm(x.v)).join('\n') : '');
+    }
+    const ovl = document.getElementById('workOvl');
+    function open(){ paint(); ovl.classList.add('open'); }
+    document.getElementById('openWorkBtn').addEventListener('click', open);
+    document.getElementById('whClose').onclick = ()=> ovl.classList.remove('open');
+    ovl.addEventListener('click', e=>{ if(e.target===ovl) return ovl.classList.remove('open');
+      const c = cfg(), b = e.target.closest('[data-whr],[data-wht],[data-whm]'); if(!b) return;
+      if(b.dataset.whr){ c.range = b.dataset.whr; if(c.range==='custom' && !c.from){ const t = today(); c.from = isoDate(...dOf(addDays(t,-29))); c.to = isoDate(...dOf(t)); } }
+      else if(b.dataset.wht!=null){ const t = b.dataset.wht; c.tags = !t ? [] : c.tags.includes(t) ? c.tags.filter(x=>x!==t) : c.tags.concat(t); }
+      else if(b.dataset.whm) c.mode = b.dataset.whm;
+      save(c); paint(); try{ renderDayWork(); }catch(x){} });
+    ['whFrom','whTo'].forEach(id=> document.getElementById(id).onclick = ()=>{ const c = cfg(), [f,t] = rangeOf(c), d = id==='whFrom' ? f : t;
+      openDatePicker(...dOf(d), (y,mo,da)=>{ const c2 = cfg(); c2.range = 'custom'; c2.from = c2.from || isoDate(...dOf(f)); c2.to = c2.to || isoDate(...dOf(t));
+        c2[id==='whFrom'?'from':'to'] = isoDate(y,mo,da); save(c2); paint(); }); });
+    document.getElementById('whCopy').onclick = ()=>{ const done = ()=> toast('گزارش ساعت کاری کپی شد');
+      try{ navigator.clipboard.writeText(last).then(done, fallback); }catch(e){ fallback(); }
+      function fallback(){ const ta = document.createElement('textarea'); ta.value = last; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){} ta.remove(); } };
+    // card on the day page: this day, its week and its month
+    function dayCard(y,mo,da){
+      if(!feat('workHours')) return '';
+      const c = cfg(), d = new Date(y,mo-1,da), ws = addDays(d, -((d.getDay()+1)%7));
+      const [jy,jm] = toJalaali(y,mo,da), ms = gDate(toGregorian(jy,jm,1));
+      let ny = jy, nm = jm+1; if(nm>12){ nm=1; ny++; } const me = addDays(gDate(toGregorian(ny,nm,1)), -1);
+      const D = main(c,total(c,d,d)), W = main(c,total(c,ws,addDays(ws,6))), Mo = main(c,total(c,ms,me));
+      if(!D && !W && !Mo) return '';
+      const isT = isoDate(y,mo,da)===todayISOStr();
+      return '<button type="button" class="whCard" id="whDayCard"><span class="whIco">🕘</span><span class="whT">'+(isT?'ساعت کاری امروز':'ساعت کاری این روز')+'<b>'+hmLong(D)+'</b></span>'
+        + '<span class="whW">هفته '+hm(W)+'<br>'+JALALI_MONTHS[jm-1]+' '+hm(Mo)+'</span></button>'; }
+    document.addEventListener('click', e=>{ if(e.target.closest('#whDayCard')){ const c = cfg(); c.range = 'week'; save(c); open(); } });
+    function syncBtn(){ document.getElementById('openWorkBtn').style.display = feat('workHours') ? '' : 'none'; }
+    document.addEventListener('featchange', syncBtn); syncBtn();
+    return { dayCard, open, total, cfg, hm };
+  })();
+  try{ setTimeout(()=>{ try{ renderDayWork(); }catch(e){} }, 0); }catch(e){}
+  function renderDayWork(){ const el = document.getElementById('dayWork'); if(!el) return; const y = dayCur.getFullYear(), mo = dayCur.getMonth()+1, da = dayCur.getDate(); el.innerHTML = WH.dayCard(y,mo,da); }
+
   /* ---- sheets for the new tools ---- */
   (function(){
     function wire(openId, ovlId, closeId, before){
@@ -8362,6 +8523,7 @@
       openCdBtn:'<path d="M6 2h12M6 22h12M7 2c0 5 10 5 10 10S7 17 7 22M17 2c0 5-10 5-10 10s10 5 10 10"/>',
       openHabitsBtn:'<path d="M11 20A7 7 0 0 1 4 13c0-5 5-9 16-9 0 11-4 16-9 16z"/><path d="M4 21c3-5 6-8 10-10"/>',
       openPomoBtn:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+      openWorkBtn:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/>',
       openEveningBtn:'<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
       openBadgesBtn:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
       openGuideBtn:'<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>',
