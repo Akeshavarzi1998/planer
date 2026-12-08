@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl" data-motion="none">
 <head>
 <meta charset="UTF-8">
-<script>/* 3.3.3: the lock screen is drawn from the first frame only when a passcode exists (no flash otherwise) */try{if(localStorage.getItem('plannerPassHash'))document.documentElement.classList.add('hasLock');}catch(e){}</script>
+<script>/* 3.3.3: the lock screen is drawn from the first frame only when a passcode exists (no flash otherwise) */try{if(localStorage.getItem('plannerPassHash'))document.documentElement.classList.add('hasLock');if(JSON.parse(localStorage.getItem('plannerFeatures')||'{}').anim===0)document.documentElement.classList.add('noAnim');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>برنامه‌ریز</title>
@@ -1364,6 +1364,33 @@
 .clRingB .ring{flex:none;} .clRingB .ringTxt{font-size:11px;color:var(--teal);font-weight:700;}
 .clRingB b{color:var(--teal);font-weight:700;} .clRingB.full b,.clRingB.full .clRingT{color:var(--teal);}
 .agitem.partial .clRingB b{color:#B07A00;}
+#qaFix:empty{display:none;}
+#qaFix{margin:10px 0 4px;padding:10px;border-radius:14px;background:rgba(240,190,60,.12);border:1px solid rgba(200,150,30,.35);}
+.qaFixT{font-size:13px;font-weight:700;color:#8A5A00;margin:2px 2px 8px;}
+.qaFixRow{display:flex;flex-wrap:wrap;gap:6px;}
+.qaFixRow .schip{font-size:13px;min-height:38px;}
+#qaFix .qaFixRest{width:100%;margin:0 0 4px;}
+#qaFix .setNote{margin:2px 2px 10px;}
+.clTplRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px;}
+.clTplL{font-size:12px;color:var(--muted);}
+.clTplChip{display:inline-flex;align-items:center;gap:2px;}
+.clTplChip small{color:var(--muted);font-size:11px;}
+.clTplDel{border:none;background:transparent;color:var(--muted);font-size:13px;min-width:28px;min-height:32px;}
+.clTplSaveBtn{margin-top:6px;}
+html.noAnim *, html.noAnim *::before, html.noAnim *::after{animation-duration:.01ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;transition-delay:0s !important;scroll-behavior:auto !important;}
+.perBox{margin:14px 0 8px;padding:12px;border-radius:18px;background:var(--card,rgba(255,255,255,.7));border:1px solid rgba(0,0,0,.08);}
+.perHead{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.perHT{display:flex;flex-direction:column;gap:2px;min-width:0;} .perHT b{font-size:15px;color:var(--ink);} .perHT small{font-size:12px;color:var(--muted);line-height:1.6;}
+.perRingT{font-size:11px;font-weight:700;color:var(--teal);}
+.perItem{border-top:1px solid rgba(0,0,0,.06);padding:6px 0;}
+.perRow{display:flex;align-items:center;gap:8px;}
+.perTxt{flex:1;min-width:0;text-align:start;background:transparent;border:none;font-family:inherit;font-size:14px;color:var(--ink);padding:8px 0;display:flex;align-items:center;flex-wrap:wrap;gap:4px;}
+.perItem.done .perTxt{color:var(--muted);text-decoration:line-through;}
+.perChev{margin-inline-start:auto;color:var(--muted);font-size:13px;}
+.perBody{padding:2px 6px 6px;margin-inline-start:30px;}
+.perAdd{margin-top:8px;}
+.perStrip{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;}
+.perChip{font-family:inherit;font-size:12px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:transparent;color:var(--ink);padding:6px 12px;min-height:34px;}
 </style>
 <style id="rptCss">
   /* ===================== counselor report page (also used for print / PDF) ===================== */
@@ -1524,6 +1551,7 @@
     <div class="mhead" id="mHead"></div>
     <div class="monthgrid" id="monthGrid"></div>
     <div class="mLegend"><span class="mLegRing"></span><span>داخل دایره: انجام‌شده / همهٔ کارهای روز – گوشهٔ خانه: درصد انجام</span></div>
+    <div id="mPer"></div>
   </div>
 </div>
 
@@ -1535,7 +1563,7 @@
     <button class="tbtn solid" id="yThisBtn" type="button" style="display:none;">امسال</button>
     <button class="marrow" id="yNext">‹</button>
   </div>
-  <div class="scroll"><div class="yearwrap" id="yearWrap"></div></div>
+  <div class="scroll"><div id="yPer"></div><div class="yearwrap" id="yearWrap"></div></div>
 </div>
 
 <!-- REPORT -->
@@ -1654,6 +1682,7 @@
     <div class="fieldLabel">چک‌لیست (زیرکارها)</div>
     <div id="clEdit"></div>
     <div class="clAddRow"><input id="clInput" type="text" placeholder="یک زیرکار بنویس..."><button type="button" class="schip" id="clAdd">افزودن</button></div>
+    <div id="clTplBox"></div>
 
     <div id="attWrap">
       <div class="fieldLabel">پیوست (عکس یا فایل)</div>
@@ -1822,7 +1851,13 @@
         <button class="toggle" type="button" data-f="widgetQuick" data-t="دکمه‌های «ثبت سریع» و «ثبت با صدا» در ابزارک‌ها">دکمه‌های «ثبت سریع» و «ثبت با صدا» در ابزارک‌ها</button>
         <div class="setNote">روی ابزارک‌های صفحهٔ اصلی گوشی، دکمهٔ «+» کادر ثبت سریع را باز می‌کند و دکمهٔ میکروفون مستقیم ثبت با صدا را شروع می‌کند.</div>
         <div class="fieldLabel">نماها</div>
+        <button class="toggle" type="button" data-f="anim" data-t="انیمیشن‌ها (حرکت‌ها، جشن پایان کار، باز و بسته شدن صفحه‌ها)">انیمیشن‌ها (حرکت‌ها، جشن پایان کار، باز و بسته شدن صفحه‌ها)</button>
         <button class="toggle" type="button" data-f="dayCl" data-t="چک‌لیست کارها در صفحهٔ روز (تیک با یک لمس)">چک‌لیست کارها در صفحهٔ روز (تیک با یک لمس)</button>
+        <button class="toggle" type="button" data-f="odFix" data-t="تعیین تکلیف کارهای گذشته (امروز، فردا یا روز و ساعت دیگر)">تعیین تکلیف کارهای گذشته (امروز، فردا یا روز و ساعت دیگر)</button>
+        <button class="toggle" type="button" data-f="clRest" data-t="«بقیه به فردا» برای کار نیمه‌کارهٔ چک‌لیست‌دار">«بقیه به فردا» برای کار نیمه‌کارهٔ چک‌لیست‌دار</button>
+        <button class="toggle" type="button" data-f="clAuto" data-t="با تیک همهٔ موارد چک‌لیست، خود کار هم انجام‌شده شود">با تیک همهٔ موارد چک‌لیست، خود کار هم انجام‌شده شود</button>
+        <button class="toggle" type="button" data-f="clTpl" data-t="قالب‌های چک‌لیست (ذخیره و افزودن با یک لمس)">قالب‌های چک‌لیست (ذخیره و افزودن با یک لمس)</button>
+        <button class="toggle" type="button" data-f="recCl" data-t="چک‌لیست برای کارهای تکرارشونده">چک‌لیست برای کارهای تکرارشونده</button>
         <button class="toggle" type="button" data-f="clRing" data-t="نمودار دایره‌ای پیشرفت کنار کارهای چک‌لیست‌دار">نمودار دایره‌ای پیشرفت کنار کارهای چک‌لیست‌دار</button>
         <button class="toggle" type="button" data-f="doneLast" data-t="کارهای انجام‌شده به پایین فهرست روز بروند">کارهای انجام‌شده به پایین فهرست روز بروند</button>
         <button class="toggle" type="button" data-f="tagDay" data-t="نمایش برچسب‌ها (#) کنار کارها در صفحهٔ روز و فهرست‌ها">نمایش برچسب‌ها (#) کنار کارها در صفحهٔ روز و فهرست‌ها</button>
@@ -1833,6 +1868,7 @@
         <button class="toggle" type="button" data-f="workHours" data-t="جمع خودکار ساعت کاری (روز، هفته، ماه و بازهٔ دلخواه)">جمع خودکار ساعت کاری (روز، هفته، ماه و بازهٔ دلخواه)</button>
         <div class="setNote">زمان کارهای با زمان مشخص که برچسب کاری دارند (مثلاً #کار یا #پروژه) خودکار جمع زده می‌شود. از «ابزارها › 🕘 ساعت کاری» یا کارت صفحهٔ روز.</div>
         <button class="toggle" type="button" data-f="weekReview" data-t="یادآوری مرور هفته (جمعه عصر و شنبه)">یادآوری مرور هفته (جمعه عصر و شنبه)</button>
+        <button class="toggle" type="button" data-f="perTasks" data-t="کارها و هدف‌های ماه و سال (با چک‌لیست) در نمای ماهانه و سالانه">کارها و هدف‌های ماه و سال (با چک‌لیست) در نمای ماهانه و سالانه</button>
         <button class="toggle" type="button" data-f="goals" data-t="هدف‌ها و پروژه‌ها در منوی ابزارها">هدف‌ها و پروژه‌ها در منوی ابزارها</button>
         <button class="toggle" type="button" data-f="attach" data-t="پیوست عکس و فایل به کارها">پیوست عکس و فایل به کارها</button>
         <div class="setNote">فایل‌ها فقط روی همین گوشی نگه داشته می‌شوند و در فایل پشتیبان نمی‌آیند.</div>
@@ -1967,6 +2003,7 @@
     <h2 id="qaTitle"></h2>
     <div class="when" id="qaWhen"></div>
     <div id="qaChecklist"></div>
+    <div id="qaFix"></div>
     <button class="btn save qaBig" id="qaDone" type="button">✓ انجام شد</button>
     <div class="row">
       <button class="btn ghost" id="qaEdit" type="button">✏️ ویرایش</button>
@@ -2236,6 +2273,9 @@
     <input id="recurInput" class="recField" type="text" placeholder="مثلاً ورزش" autocomplete="off">
     <div class="fieldLabel recBig">توضیحات <span class="optTag">اختیاری</span></div>
     <textarea id="recDesc" class="recField" placeholder="جزئیات کار..." style="min-height:74px;"></textarea>
+    <div class="fieldLabel recBig" id="recClLabel">چک‌لیست هر نوبت <span class="optTag">اختیاری – هر خط یک مورد</span></div>
+    <textarea id="recCl" class="recField" placeholder="مثلاً:&#10;گرم کردن&#10;۲۰ دقیقه دویدن&#10;کشش" style="min-height:74px;"></textarea>
+    <div class="setNote" id="recClNote">هر بار که این کار تکرار می‌شود، همین چک‌لیست تازه و بدون تیک می‌آید.</div>
     <div class="remBox" id="recRemBox">
       <button class="remHead" id="recRemHead" type="button"><span>یادآوری هر نوبت</span><span class="remCnt"><span id="recRemCount">۲ اعلان</span> <span class="remChev">⌄</span></span></button>
       <div class="remBody" id="recRemBody">
@@ -3804,7 +3844,36 @@
 نمودار دایره‌ای پیشرفت کنار کارهای چک‌لیست‌دار	Progress ring next to tasks with a checklist	Круг прогресса у задач с чек-листом	حلقة التقدم بجانب المهام ذات القائمة
 کارهای انجام‌شده به پایین فهرست روز بروند	Move done tasks to the bottom of the day list	Выполненные задачи — в конец списка дня	نقل المهام المنجزة إلى أسفل قائمة اليوم
 مورد مانده	left	осталось	متبقٍ
-کامل شد	complete	готово	اكتمل`;
+کامل شد	complete	готово	اكتمل
+چک‌لیست هر نوبت	Checklist for each time	Чек-лист на каждый раз	قائمة لكل مرة
+اختیاری – هر خط یک مورد	optional – one item per line	необязательно – по пункту в строке	اختياري – بند في كل سطر
+هر بار که این کار تکرار می‌شود، همین چک‌لیست تازه و بدون تیک می‌آید.	Each time this task repeats, this checklist comes back fresh, with no ticks.	Каждый раз при повторе задачи чек-лист появляется заново, без отметок.	في كل مرة تتكرر فيها المهمة تعود هذه القائمة جديدة بلا علامات.
+چک‌لیست برای کارهای تکرارشونده	Checklists for repeating tasks	Чек-листы для повторяющихся задач	قوائم للمهام المتكررة
+تعیین تکلیف کارهای گذشته (امروز، فردا یا روز و ساعت دیگر)	Reschedule missed tasks (today, tomorrow or another day and time)	Перенос пропущенных задач (сегодня, завтра или другой день и время)	إعادة جدولة المهام الفائتة (اليوم أو غدًا أو يوم ووقت آخر)
+«بقیه به فردا» برای کار نیمه‌کارهٔ چک‌لیست‌دار	"Rest to tomorrow" for a half-done checklist task	«Остальное на завтра» для частично выполненной задачи	«الباقي إلى الغد» لمهمة قائمتها منجزة جزئيًا
+با تیک همهٔ موارد چک‌لیست، خود کار هم انجام‌شده شود	When every checklist item is ticked, the task is done too	Когда отмечены все пункты, задача тоже выполнена	عند تحديد كل البنود تُعتبر المهمة منجزة
+قالب‌های چک‌لیست (ذخیره و افزودن با یک لمس)	Checklist templates (save, then add with one tap)	Шаблоны чек-листов (сохранить и добавить одним касанием)	قوالب القوائم (احفظ ثم أضف بلمسة)
+موارد انجام‌شده همین‌جا ثبت می‌مانند و این کار انجام‌شده حساب می‌شود.	Done items stay recorded here and this task counts as done.	Выполненные пункты остаются здесь, а задача считается выполненной.	تبقى البنود المنجزة مسجلة هنا وتُحسب المهمة منجزة.
+⏰ زمانش گذشته – کِی انجامش بدهی؟	⏰ Its time has passed – when will you do it?	⏰ Время прошло – когда сделаете?	⏰ فات وقتها – متى ستنجزها؟
+امروز	Today	Сегодня	اليوم
+فردا	Tomorrow	Завтра	غدًا
+📅 روز دیگر…	📅 Another day…	📅 Другой день…	📅 يوم آخر…
+🕘 روز و ساعت دیگر…	🕘 Another day and time…	🕘 Другой день и время…	🕘 يوم ووقت آخر…
+📋 قالب‌ها:	📋 Templates:	📋 Шаблоны:	📋 القوالب:
+💾 ذخیرهٔ این چک‌لیست به‌عنوان قالب	💾 Save this checklist as a template	💾 Сохранить чек-лист как шаблон	💾 حفظ هذه القائمة كقالب
+💾 ذخیره	💾 Save	💾 Сохранить	💾 حفظ
+یک نام برای قالب بنویس	Type a name for the template	Введите название шаблона	اكتب اسمًا للقالب
+همهٔ موارد این قالب از قبل هست	All items of this template are already there	Все пункты шаблона уже есть	كل بنود هذا القالب موجودة
+انیمیشن‌ها (حرکت‌ها، جشن پایان کار، باز و بسته شدن صفحه‌ها)	Animations (motion, finish celebrations, sheets opening and closing)	Анимации (движение, празднование, открытие окон)	الرسوم المتحركة (الحركة، الاحتفال، فتح وإغلاق النوافذ)
+کارها و هدف‌های ماه و سال (با چک‌لیست) در نمای ماهانه و سالانه	Month and year tasks and goals (with checklists) in the month and year views	Задачи и цели месяца и года (с чек-листами) в видах месяца и года	مهام وأهداف الشهر والسنة (مع قوائم) في عرضي الشهر والسنة
+هدف‌های بزرگ امسال را بنویس و برای هرکدام قدم‌هایش را بچین.	Write this year's big goals and lay out the steps for each.	Запишите большие цели года и шаги к каждой.	اكتب أهداف هذا العام الكبيرة ورتّب خطوات كل منها.
+کارهایی که باید تا آخر این ماه انجام شوند.	Tasks to finish by the end of this month.	Задачи, которые нужно сделать до конца месяца.	مهام يجب إنجازها قبل نهاية هذا الشهر.
+قدم تازه…	New step…	Новый шаг…	خطوة جديدة…
+چک‌لیست: قدم اول را بنویس…	Checklist: write the first step…	Чек-лист: первый шаг…	القائمة: اكتب الخطوة الأولى…
+هدف یا کار امسال، مثلاً «۲۰ کتاب بخوانم»	A goal or task for this year, e.g. "read 20 books"	Цель или задача года, например «прочитать 20 книг»	هدف أو مهمة لهذا العام، مثل «قراءة ٢٠ كتابًا»
+کار این ماه، مثلاً «تمدید بیمه»	A task for this month, e.g. "renew insurance"	Задача месяца, например «продлить страховку»	مهمة هذا الشهر، مثل «تجديد التأمين»
+＋ افزودن	＋ Add	＋ Добавить	＋ إضافة
+🗑 حذف	🗑 Delete	🗑 Удалить	🗑 حذف`;
   /* ===================== v2.1: language (fa / en / ru / ar) ===================== */
   // The app is written in Persian. For other languages the screen text is translated as it is drawn:
   // whole strings first, then "{0}" templates, then known phrases inside longer strings.
@@ -4165,8 +4234,13 @@
   // no slotStep marker and is expanded once: each old 15-minute key becomes three 5-minute keys.
   const STEP = 5;
   // every new feature can be switched off in Settings › «⚡ ثبت سریع و امکانات»
-  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1, dayCl:1, doneLast:1, clRing:1, qaHelp:1, clAuto:1, odFix:1, clTpl:1, tagDay:1, tagWeek:0, workHours:1 };
-  function feat(k){ try{ const o = JSON.parse(lsGet('plannerFeatures')||'{}'); if(k in o) return !!o[k]; }catch(e){} return !!FEAT_DEF[k]; }
+  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1, dayCl:1, anim:1, perTasks:1, recCl:1, clRest:1, doneLast:1, clRing:1, qaHelp:1, clAuto:1, odFix:1, clTpl:1, tagDay:1, tagWeek:0, workHours:1 };
+  // the parsed flags are kept until the stored text changes (feat() runs for every row of every view)
+  let _featRaw = null, _featObj = {};
+  function feat(k){ try{ const raw = lsGet('plannerFeatures')||'{}'; if(raw!==_featRaw){ _featObj = JSON.parse(raw)||{}; _featRaw = raw; } if(k in _featObj) return !!_featObj[k]; }catch(e){} return !!FEAT_DEF[k]; }
+  // 3.3.3: animations can be switched off (html.noAnim stops every animation and transition)
+  function syncAnim(){ document.documentElement.classList.toggle('noAnim', !feat('anim')); }
+  syncAnim(); document.addEventListener('featchange', syncAnim);
   function setFeat(k, v){ let o = {}; try{ o = JSON.parse(lsGet('plannerFeatures')||'{}'); }catch(e){} o[k] = v ? 1 : 0; lsSet('plannerFeatures', JSON.stringify(o));
     if(k==='widgetQuick') syncWidgetQuick();
     try{ document.dispatchEvent(new Event('featchange')); }catch(e){} }
@@ -4862,11 +4936,11 @@
       mInput.value = prefill.text; curDone = !!prefill.done;
       hourSel.value = prefill.h; minSel.value = prefill.m;
       curDur = prefill.mins || 15; keysToClear = prefill.keys || []; curPriority = prefill.priority||0; curColor = prefill.color||'';
-      curTag = prefill.tag||''; clEditing = -1; curChecklist = cloneChecklist(keysToClear.length ? 't|'+keysToClear[0] : null); curAtt = cloneAtt(keysToClear.length ? 't|'+keysToClear[0] : null);
+      curTag = prefill.tag||''; clEditing = -1; clTplNaming = false; curChecklist = cloneChecklist(keysToClear.length ? 't|'+keysToClear[0] : null); curAtt = cloneAtt(keysToClear.length ? 't|'+keysToClear[0] : null);
       curRem = (keysToClear.length && entries[keysToClear[0]] && entries[keysToClear[0]].rem) ? JSON.parse(JSON.stringify(entries[keysToClear[0]].rem)) : null;
     } else {
       mInput.value = ''; curDone = false; hourSel.value = 9; minSel.value = 0; curDur = 15; keysToClear = []; curPriority = 0; curColor = '';
-      curTag = ''; clEditing = -1; curChecklist = []; curAtt = []; curRem = null;
+      curTag = ''; clEditing = -1; clTplNaming = false; curChecklist = []; curAtt = []; curRem = null;
     }
     curDoneOrig = curDone; updTagUI(); renderChecklistEdit(); renderAttEdit(); updRemUI(true);
     updDone(); updDurUI(); updPrioUI(prioBox, curPriority); updColorUI(); setColorVisible(true);
@@ -4882,7 +4956,7 @@
     mInput.value = item ? item.text : '';
     curDone = item ? !!item.done : false;
     curPriority = item ? (item.priority||0) : 0; curColor = '';
-    curTag = item ? (item.tag||'') : ''; clEditing = -1; curChecklist = cloneChecklist(item ? 'u|'+item.id : null); curAtt = cloneAtt(item ? 'u|'+item.id : null); curDoneOrig = curDone;
+    curTag = item ? (item.tag||'') : ''; clEditing = -1; clTplNaming = false; curChecklist = cloneChecklist(item ? 'u|'+item.id : null); curAtt = cloneAtt(item ? 'u|'+item.id : null); curDoneOrig = curDone;
     curRem = item && item.rem ? JSON.parse(JSON.stringify(item.rem)) : null;
     updDone(); updPrioUI(prioBox, curPriority); updColorUI(); updTagUI(); renderChecklistEdit(); renderAttEdit();
     mSetTimeToggle.style.display = '';
@@ -5278,7 +5352,8 @@
       + '<div class="daySumStats"><div><i style="background:#C4CBC3"></i>کار ثبت‌شده<b>'+fa(st.total)+'</b></div>'
       + '<div><i style="background:var(--teal)"></i>کار انجام‌شده<b>'+fa(st.done)+'</b></div></div>'
       + '<div class="barTrack"><div class="barFill" style="width:'+st.pct+'%"></div></div>'
-      + (isToday ? '<div class="streakLine">🔥 '+fa(currentStreak())+' روز موفق پیاپی</div>' : '') + '</div></div>';
+      + (isToday ? '<div class="streakLine">🔥 '+fa(currentStreak())+' روز موفق پیاپی</div>' : '') + '</div></div>'
+      + perStripHTML(y,mo,da);
   }
   document.getElementById('dPrev').onclick = ()=>{ if(beforeMin(addDays(dayCur,-1))) return; dayCur = addDays(dayCur,-1); renderDay(); };
   document.getElementById('dNext').onclick = ()=>{ if(afterMax(addDays(dayCur,1))) return; dayCur = addDays(dayCur,1); renderDay(); };
@@ -5344,6 +5419,7 @@
     const ol = [];
     for(let d=1; d<=len; d++){ const [gy,gm,gd] = toGregorian(curJY, curJM, d); occasionsOf(gy,gm,gd).forEach(o=>ol.push({ d, name:o.name, kind:o.kind })); }
     document.getElementById('monthTagFilter').innerHTML = tagFilterHTML();
+    try{ document.getElementById('mPer').innerHTML = perPanelHTML('m:'+curJY+'-'+curJM); }catch(e){}
     document.getElementById('monthGrid').innerHTML = '<div class="mrow">'+html+'</div>'
       + (hl.length ? '<div class="holiList"><div class="holiHead">تعطیلات رسمی این ماه</div>'
         + hl.map(h=>'<div class="holiRow"><b>'+fa(h.d)+' '+JALALI_MONTHS[curJM-1]+'</b><span>'+esc(h.name)+'</span>'+(h.approx?'<small>تقریبی</small>':'')+'</div>').join('')
@@ -5406,6 +5482,7 @@
         + '</div></div>';
     }
     document.getElementById('yearWrap').innerHTML = html;
+    try{ document.getElementById('yPer').innerHTML = perPanelHTML('y:'+yearJY); }catch(e){}
     document.getElementById('yOverdueBtn').onclick = ()=> document.querySelector('.tab[data-view="report"]').click();
     [...document.querySelectorAll('.ymonth')].forEach(el=>{
       el.onclick = ()=>{
@@ -5744,7 +5821,7 @@
   };
   function resetRecurForm(){
     recFreq='daily'; recDows=[]; recPriority=0; recHasTime=false; recEndISO=null; recRemN=2; recEditId=null; recRemT=REM_T_DEF.slice(); recRemOff=REM_OFF_DEF.slice();
-    recDescEl.value=''; recRemBox.classList.remove('open');
+    recDescEl.value=''; recRemBox.classList.remove('open'); document.getElementById('recCl').value='';
     document.getElementById('recurAddBtn').textContent='افزودن'; document.getElementById('recurCancelEdit').style.display='none';
     setRecFreq('daily'); document.getElementById('recEverySel').value = 3; document.getElementById('recDurSel').value = 15;
     [...recDowRow.children].forEach(x=>x.classList.remove('on'));
@@ -5762,6 +5839,7 @@
     const r = recurring.find(x=>x.id===id); if(!r) return;
     resetRecurForm(); recEditId = id;
     recurInput.value = r.text; recDescEl.value = r.desc||'';
+    document.getElementById('recCl').value = Array.isArray(r.cl) ? r.cl.map(x=>x.text).join('\n') : '';
     recRemN = (r.remN!=null) ? r.remN : 1;
     if(Array.isArray(r.remT)) r.remT.forEach((t,i)=>{ recRemT[i] = t; });
     if(Array.isArray(r.remOff)) r.remOff.forEach((o,i)=>{ recRemOff[i] = o; });
@@ -5781,6 +5859,8 @@
     document.getElementById('recurCancelEdit').style.display='';
     recurOvl.querySelector('.sheet').scrollTop = 0; recurInput.focus();
   }
+  function syncRecCl(){ const on = feat('recCl'); ['recClLabel','recCl','recClNote'].forEach(id=>{ const el = document.getElementById(id); if(el) el.style.display = on ? '' : 'none'; }); }
+  syncRecCl(); document.addEventListener('featchange', syncRecCl);
   document.getElementById('recurCancelEdit').onclick = ()=>{ recurInput.value=''; resetRecurForm(); };
 
   function openRecurSheet(){ renderRecurList(); recurOvl.classList.add('open'); }
@@ -5810,7 +5890,7 @@
       return '<div class="recRow"><div style="flex:1;min-width:0;">'
            + '<div class="recTxt">'+(colorSolid(r.color)?'<span class="prioDot" style="background:'+colorSolid(r.color)+'"></span>':'')+prioDotHTML(r.priority)+ut(r.text)+'</div>'
            + (r.desc ? '<div class="recDesc">'+ut(r.desc)+'</div>' : '')
-           + '<div class="recSub">'+sub+(r.remN ? ' – 🔔 '+fa(r.remN) : (r.remN===0?' – 🔕':''))+'</div></div>'
+           + '<div class="recSub">'+sub+(Array.isArray(r.cl) && r.cl.length ? ' – ☑ '+fa(r.cl.length) : '')+(r.remN ? ' – 🔔 '+fa(r.remN) : (r.remN===0?' – 🔕':''))+'</div></div>'
            + '<button class="utbtn" data-recedit="'+r.id+'" type="button">ویرایش</button>'
            + '<button class="utbtn del" data-recdel="'+r.id+'" type="button">حذف</button></div>';
     }).join('');
@@ -5825,6 +5905,9 @@
     const rule = { id: old ? old.id : genId(), text: v, freq: recFreq, dows: recFreq==='weekly' ? recDows.slice() : [], dow: recFreq==='weekly' ? recDows[0] : 0,
                    priority: recPriority, startISO: old ? old.startISO : todayISOStr(), remN: recRemN };
     const desc = recDescEl.value.trim(); if(desc) rule.desc = desc;
+    { const lines = document.getElementById('recCl').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30);
+      const prev = (old && Array.isArray(old.cl)) ? old.cl : [];
+      if(lines.length) rule.cl = lines.map(t=>{ const m = prev.find(x=>x.text===t); return { id: m ? m.id : genId(), text:t }; }); }
     if(recRemN){ if(recHasTime) rule.remOff = recRemOff.slice(0,recRemN); else rule.remT = recRemT.slice(0,recRemN); }
     if(old && old.tag) rule.tag = old.tag;
     if(old && old.pt) rule.pt = old.pt;
@@ -5848,6 +5931,7 @@
       if(gone && gone.pt){ const P = prayerPrefs(); P.aKeys = P.aKeys.filter(k=>k!==gone.pt); setPrayerPrefs(P); }
       recurring = recurring.filter(r=>r.id!==id);
       Object.keys(recurEx).forEach(k=>{ if(k.startsWith(id+'|')) delete recurEx[k]; });
+      Object.keys(checklists).forEach(k=>{ if(k.startsWith('r|'+id+'|')) delete checklists[k]; });
       await saveAll();
       renderRecurList();
       refreshVisibleViews();
@@ -5985,7 +6069,7 @@
   backupOvl.addEventListener('click', e=>{ if(e.target===backupOvl) backupOvl.classList.remove('open'); });
   /* backup file: all data + app settings (never the lock code); format 2, older files still load */
   const BK_SETTINGS = ['plannerPrefs','plannerPrayer','plannerBusy','plannerNotify','plannerCalPrefs','plannerDayLayout','plannerTags','plannerGame','plannerBestStreak',
-    'plannerBadgesSeen','plannerCheers','plannerReport','plannerRepRange','plannerAutoBackup','plannerAutoBackupKeep','plannerBackupRemind','plannerWidgetShowLocked','plannerFirstUseAt','plannerAudit','plannerFeatures','plannerWorkHours'];
+    'plannerBadgesSeen','plannerCheers','plannerReport','plannerRepRange','plannerAutoBackup','plannerAutoBackupKeep','plannerClTpl','plannerBackupRemind','plannerWidgetShowLocked','plannerFirstUseAt','plannerAudit','plannerFeatures','plannerWorkHours'];
   function backupObject(){
     const settings = {}; BK_SETTINGS.forEach(k=>{ const v = lsGet(k); if(v!=null) settings[k] = v; });
     let sys = null; try{ const n = window.PlannerNative; if(n && typeof n.sysConfigJson==='function'){ sys = JSON.parse(n.sysConfigJson('')||'{}');
@@ -6673,7 +6757,7 @@
   // it is copied into checklists only when something on it changes
   function ruleOfEx(exKey){ const id = String(exKey).split('|')[0]; return recurring.find(r=>r.id===id); }
   function clGet(ref){ if(!ref) return null; if(checklists[ref]) return checklists[ref];
-    if(ref.startsWith('r|')){ const r = ruleOfEx(ref.slice(2)); if(r && Array.isArray(r.cl) && r.cl.length) return r.cl.map(x=>({ id:x.id, text:x.text, done:false })); }
+    if(ref.startsWith('r|') && feat('recCl')){ const r = ruleOfEx(ref.slice(2)); if(r && Array.isArray(r.cl) && r.cl.length) return r.cl.map(x=>({ id:x.id, text:x.text, done:false })); }
     return null; }
   function clEnsure(ref){ if(!ref) return null; if(!checklists[ref]){ const l = clGet(ref); checklists[ref] = l ? l.map(x=>Object.assign({}, x)) : []; } return checklists[ref]; }
   // finds a task by its checklist ref and reads or sets its done state (t|key, u|id, r|exKey)
@@ -6710,7 +6794,44 @@
     }
     return '<span class="clBadge">☑ '+fa(l.filter(x=>x.done).length)+'/'+fa(l.length)+'</span>'+ab;
   }
+  /* 3.3.3: checklist templates – save a list once, add it to any task with one tap (plannerClTpl: [{name, items:[text]}]) */
+  function clTpls(){ try{ const a = JSON.parse(lsGet('plannerClTpl')||'[]'); return Array.isArray(a) ? a.filter(t=>t && t.name && Array.isArray(t.items)) : []; }catch(e){ return []; } }
+  function clTplSave(a){ lsSet('plannerClTpl', JSON.stringify(a.slice(0,30))); }
+  let clTplNaming = false;
+  function clTplChipsHTML(attr){
+    const T = clTpls(); if(!T.length) return '';
+    return '<div class="clTplRow"><span class="clTplL">📋 قالب‌ها:</span>'+T.map((t,i)=>'<span class="clTplChip"><button type="button" class="schip" data-'+attr+'="'+i+'">'+ut(t.name)+' <small>('+fa(t.items.length)+')</small></button>'
+      +(attr==='tpladd' ? '<button type="button" class="clTplDel" data-tpldel="'+i+'" aria-label="حذف قالب">✕</button>' : '')+'</span>').join('')+'</div>';
+  }
+  function renderClTpl(){
+    const box = document.getElementById('clTplBox'); if(!box) return;
+    if(!feat('clTpl')){ box.innerHTML = ''; return; }
+    let h = clTplChipsHTML('tpladd');
+    if(curChecklist.length){
+      h += clTplNaming ? '<div class="clAddRow"><input type="text" id="clTplName" placeholder="نام قالب، مثلاً «سفر»"><button type="button" class="schip" data-tplok="1">💾 ذخیره</button></div>'
+        : '<button type="button" class="addRow alt dashed clTplSaveBtn" data-tplsave="1">💾 ذخیرهٔ این چک‌لیست به‌عنوان قالب</button>';
+    }
+    box.innerHTML = h;
+    const n = document.getElementById('clTplName'); if(n) n.focus();
+  }
+  function addTplItems(list, t){ const have = new Set(list.map(x=>x.text)); let n = 0;
+    t.items.forEach(text=>{ if(!have.has(text)){ list.push({ id:genId(), text, done:false }); n++; } }); return n; }
+  document.getElementById('clTplBox').addEventListener('click', e=>{
+    const a = e.target.closest('[data-tpladd]'); if(a){ const t = clTpls()[+a.dataset.tpladd]; if(t){ const n = addTplItems(curChecklist, t); clEditing = -1; renderChecklistEdit(); toast(n ? '✓ '+fa(n)+' مورد از قالب «'+t.name+'» اضافه شد' : 'همهٔ موارد این قالب از قبل هست'); } return; }
+    const d = e.target.closest('[data-tpldel]'); if(d){ const T = clTpls(), t = T[+d.dataset.tpldel]; if(!t) return;
+      askConfirm('قالب «'+t.name+'» حذف شود؟', ()=>{ T.splice(+d.dataset.tpldel,1); clTplSave(T); renderClTpl(); }); return; }
+    if(e.target.closest('[data-tplsave]')){ clTplNaming = true; renderClTpl(); return; }
+    if(e.target.closest('[data-tplok]')) clTplCommit();
+  });
+  document.getElementById('clTplBox').addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.id==='clTplName'){ e.preventDefault(); clTplCommit(); } });
+  function clTplCommit(){
+    const inp = document.getElementById('clTplName'), name = inp ? inp.value.trim() : '';
+    if(!name){ toast('یک نام برای قالب بنویس'); return; }
+    const T = clTpls().filter(t=>t.name!==name); T.unshift({ name, items: curChecklist.map(x=>x.text) }); clTplSave(T);
+    clTplNaming = false; renderClTpl(); toast('✓ قالب «'+name+'» ذخیره شد');
+  }
   function renderChecklistEdit(){
+    try{ renderClTpl(); }catch(e){}
     const box = document.getElementById('clEdit');
     box.innerHTML = curChecklist.map((x,i)=>'<div class="clRow"><button type="button" class="clCheck'+(x.done?' on':'')+'" data-cli="'+i+'">'+(x.done?'✓':'')+'</button>'
       + (i===clEditing ? '<input type="text" class="clTxtIn" data-clin="'+i+'" value="'+esc(x.text)+'"><button type="button" class="clEditBtn" data-clok="'+i+'" aria-label="ثبت">✓</button>'
@@ -6763,6 +6884,7 @@
     clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show','withAct'), 6000);
   }
   function confetti(){
+    if(!feat('anim')) return;
     const box = document.createElement('div'); box.className = 'confetti';
     const colors = ['#E5533D','#F2B33D','#6B7A2E','#2F6FB0','#B0476B','#4C9F70'];
     let html = '';
@@ -7250,6 +7372,7 @@
     // a focus timer only makes sense for something still ahead: hide it for finished or past tasks
     const isPastTask = item.g && item.g.h!=null ? agIsPast(item.y,item.mo,item.da,item.g) : isoDate(item.y,item.mo,item.da) < todayISOStr();
     document.getElementById('qaFocus').style.display = (done || isPastTask) ? 'none' : '';
+    try{ qaRenderFix(item, done, isPastTask); }catch(e){ document.getElementById('qaFix').innerHTML = ''; }
     const b = document.getElementById('qaDone');
     b.textContent = done ? '↩️ برگرداندن به انجام‌نشده' : '✓ انجام شد';
     b.classList.toggle('ghost', done); b.classList.toggle('save', !done);
@@ -7299,6 +7422,9 @@
     if(!qaItem || !qaItem.ref || !e.target.closest('#qaChecklist')) return;
     if(e.target.closest('[data-qaok]')){ await qaClCommit(); return; }
     if(e.target.closest('[data-qaadd]')){ await qaClAdd(); return; }
+    const tp = e.target.closest('[data-qatpl]'); if(tp){ const t = clTpls()[+tp.dataset.qatpl]; if(!t) return; const n = addTplItems(clEnsure(qaItem.ref), t);
+      if(n){ const l = clGet(qaItem.ref), tk = taskByRef(qaItem.ref); if(tk && taskDone(tk) && l.some(x=>!x.done) && feat('clAuto')) clAfterToggle(qaItem.ref); }
+      qaClEdit = -1; await saveAll(); openTaskActions(qaItem); refreshVisibleViews(); toast(n ? '✓ '+fa(n)+' مورد از قالب «'+t.name+'» اضافه شد' : 'همهٔ موارد این قالب از قبل هست'); return; }
     const del = e.target.closest('[data-qadel]'); if(del){ const l = clEnsure(qaItem.ref); l.splice(+del.dataset.qadel,1); if(!l.length) delete checklists[qaItem.ref]; qaClEdit = -1; await saveAll(); qaRenderCL(); refreshVisibleViews(); return; }
     const ed = e.target.closest('[data-qaed]'); if(ed){ if(qaClEdit>=0) await qaClCommit(); qaClEdit = +ed.dataset.qaed; qaRenderCL(); return; }
     const c = e.target.closest('[data-qacl]'); if(!c) return;
@@ -7306,6 +7432,103 @@
     const x = clEnsure(qaItem.ref)[+c.dataset.qacl]; x.done = !x.done; clAfterToggle(qaItem.ref);
     await saveAll(); openTaskActions(qaItem.kind==='timed' ? Object.assign(qaItem, { g: findGroupAt(qaItem.y,qaItem.mo,qaItem.da,qaItem.g.h,qaItem.g.m) || qaItem.g }) : qaItem); refreshVisibleViews();
   });
+  /* 3.3.3: a past task that wasn't done gets choices right in its sheet: today at the next free time,
+     tomorrow, another day, or another day and time; a partly done checklist can send only its rest to tomorrow */
+  function tmFmt(h,m){ return fa(h)+':'+fa(pad2(m)); }
+  function slotsFree(y,mo,da,h,m,mins,ignore){
+    const nk = rangeKeys(y,mo,da,h,m,mins);
+    if(!nk.length || nk.length*STEP < mins) return null;
+    return nk.some(k=>entries[k] && entries[k].text && !(ignore && ignore.indexOf(k)>-1)) ? null : nk;
+  }
+  function nextFreeAt(y,mo,da,fromMin,mins,ignore){
+    for(let t = Math.max(5*60, Math.ceil(fromMin/15)*15); t+mins <= 24*60; t += 15){
+      const nk = slotsFree(y,mo,da,Math.floor(t/60),t%60,mins,ignore); if(nk) return { h:Math.floor(t/60), m:t%60, nk };
+    }
+    return null;
+  }
+  function dayOf(d){ return [d.getFullYear(), d.getMonth()+1, d.getDate()]; }
+  // where a task would land on a day: its own time if free, else the next free time that day, else untimed
+  function landing(item, y,mo,da, fromMin){
+    const g = item.g; if(!g || g.h==null) return { untimed:true };
+    const ign = (item.y===y && item.mo===mo && item.da===da) ? g.keys : null, mins = Math.max(STEP, g.mins||15);
+    const start = fromMin!=null ? fromMin : g.h*60+g.m;
+    return nextFreeAt(y,mo,da,start,mins,ign) || { untimed:true };
+  }
+  function qaRenderFix(item, done, isPast){
+    const box = document.getElementById('qaFix'); box.innerHTML = '';
+    if(done || !isPast || item.kind==='recurring') return;
+    let h = '';
+    const ref = item.ref, l = clGet(ref), dn = l ? l.filter(x=>x.done).length : 0;
+    if(feat('clRest') && l && dn>0 && dn<l.length)
+      h += '<button class="btn save qaFixRest" type="button" data-fix="rest">↪ '+fa(l.length-dn)+' مورد باقی‌مانده به فردا</button>'
+        + '<div class="setNote">موارد انجام‌شده همین‌جا ثبت می‌مانند و این کار انجام‌شده حساب می‌شود.</div>';
+    if(feat('odFix')){
+      const now = new Date(), [ty,tmo,tda] = dayOf(now), [ny,nmo,nda] = dayOf(addDays(now,1));
+      const timed = item.g && item.g.h!=null;
+      const a = timed ? landing(item, ty,tmo,tda, now.getHours()*60+now.getMinutes()+5) : null;
+      const b = timed ? landing(item, ny,nmo,nda) : null;
+      h += '<div class="qaFixT">⏰ زمانش گذشته – کِی انجامش بدهی؟</div><div class="qaFixRow">'
+        + (timed ? (a.untimed ? '' : '<button class="schip" type="button" data-fix="today">امروز، ساعت '+tmFmt(a.h,a.m)+'</button>')
+                 : (isoDate(item.y,item.mo,item.da) < todayISOStr() ? '<button class="schip" type="button" data-fix="today">امروز</button>' : ''))
+        + '<button class="schip" type="button" data-fix="tomorrow">فردا'+(timed && !b.untimed ? '، ساعت '+tmFmt(b.h,b.m) : '')+'</button>'
+        + '<button class="schip" type="button" data-fix="day">📅 روز دیگر…</button>'
+        + (timed ? '<button class="schip" type="button" data-fix="edit">🕘 روز و ساعت دیگر…</button>' : '')
+        + '</div>';
+    }
+    box.innerHTML = h;
+  }
+  // moves a timed or untimed task to a day; timed ones keep their length and land on the first free time
+  function moveTaskTo(item, y,mo,da, fromMin){
+    if(item.kind==='timed'){
+      const g = item.g, ref = 't|'+g.keys[0], L = landing(item, y,mo,da, fromMin);
+      g.keys.forEach(k=> delete entries[k]);
+      if(!L.untimed){ L.nk.forEach(k=>{ entries[k] = timedEntry(g.text, false, g.priority, g.color, g.tag, g.rem); }); moveRef(ref, 't|'+L.nk[0]);
+        return '«'+g.text+'» رفت به '+qaDayText(new Date(y,mo-1,da))+' ساعت '+tmFmt(L.h,L.m); }
+      const it = { id:genId(), text:g.text, done:false, priority:g.priority||0 }; if(g.tag) it.tag = g.tag;
+      (untimed[untimedKey(y,mo,da)] = untimed[untimedKey(y,mo,da)]||[]).push(it); moveRef(ref, 'u|'+it.id);
+      return '«'+g.text+'» رفت به '+qaDayText(new Date(y,mo-1,da))+' (بدون زمان مشخص؛ وقت خالی نبود)';
+    }
+    if(item.kind==='untimed'){
+      const src = (untimed[untimedKey(item.y,item.mo,item.da)]||[]).find(x=>x.id===item.it.id); if(!src) return '';
+      deleteUntimed(item.y,item.mo,item.da,src.id);
+      (untimed[untimedKey(y,mo,da)] = untimed[untimedKey(y,mo,da)]||[]).push(Object.assign({}, src, { done:false }));
+      return '«'+src.text+'» رفت به '+qaDayText(new Date(y,mo-1,da));
+    }
+    return '';
+  }
+  async function qaFixDo(kind){
+    const item = qaItem; if(!item) return;
+    const ov = document.getElementById('qaOvl'), now = new Date();
+    const go = async (y,mo,da,fromMin)=>{ const snap = snapshotData(), msg = moveTaskTo(item, y,mo,da, fromMin); if(!msg) return;
+      ov.classList.remove('open'); await saveAll(); renderWeek(); refreshVisibleViews(); undoToast('↪ '+msg, snap); };
+    if(kind==='today'){ const [y,mo,da] = dayOf(now); await go(y,mo,da, now.getHours()*60+now.getMinutes()+5); return; }
+    if(kind==='tomorrow'){ const [y,mo,da] = dayOf(addDays(now,1)); await go(y,mo,da); return; }
+    if(kind==='day'){ ov.classList.remove('open'); const [y0,mo0,da0] = dayOf(addDays(now,1));
+      openDatePicker(y0,mo0,da0, async (y,mo,da)=>{ await go(y,mo,da); }); return; }
+    if(kind==='edit'){ document.getElementById('qaEdit').click(); return; }
+    if(kind==='rest'){
+      const ref = item.ref, l = clGet(ref); if(!l) return;
+      const doneL = l.filter(x=>x.done).map(x=>Object.assign({}, x)), rest = l.filter(x=>!x.done).map(x=>({ id:genId(), text:x.text, done:false }));
+      if(!doneL.length || !rest.length) return;
+      const snap = snapshotData(), [y,mo,da] = dayOf(addDays(now,1));
+      let newRef, where;
+      if(item.kind==='timed'){
+        const g = item.g, L = landing(item, y,mo,da);
+        g.keys.forEach(k=>{ if(entries[k]) entries[k].done = true; });
+        if(!L.untimed){ L.nk.forEach(k=>{ entries[k] = timedEntry(g.text, false, g.priority, g.color, g.tag, g.rem); }); newRef = 't|'+L.nk[0]; where = 'ساعت '+tmFmt(L.h,L.m); }
+        else { const it = { id:genId(), text:g.text, done:false, priority:g.priority||0 }; if(g.tag) it.tag = g.tag;
+          (untimed[untimedKey(y,mo,da)] = untimed[untimedKey(y,mo,da)]||[]).push(it); newRef = 'u|'+it.id; where = 'بدون زمان مشخص'; }
+      } else {
+        const src = (untimed[untimedKey(item.y,item.mo,item.da)]||[]).find(x=>x.id===item.it.id); if(!src) return;
+        src.done = true; const it = Object.assign({}, src, { id:genId(), done:false });
+        (untimed[untimedKey(y,mo,da)] = untimed[untimedKey(y,mo,da)]||[]).push(it); newRef = 'u|'+it.id; where = 'بدون زمان مشخص';
+      }
+      checklists[ref] = doneL; checklists[newRef] = rest;
+      ov.classList.remove('open'); await saveAll(); renderWeek(); refreshVisibleViews();
+      undoToast('↪ '+fa(rest.length)+' مورد باقی‌مانده رفت به فردا ('+where+')', snap);
+    }
+  }
+  document.getElementById('qaFix').addEventListener('click', e=>{ const b = e.target.closest('[data-fix]'); if(b) qaFixDo(b.dataset.fix); });
   // 3.3.3: the checklist in this sheet can be ticked, edited in place (tap text or ✎) and added to
   let qaClEdit = -1, qaLastItem = null;
   function qaRenderCL(){
@@ -7314,7 +7537,8 @@
     box.innerHTML = cl.map((x,i)=>'<div class="clRow"><button type="button" class="clCheck'+(x.done?' on':'')+'" data-qacl="'+i+'">'+(x.done?'✓':'')+'</button>'
       + (i===qaClEdit ? '<input type="text" class="clTxtIn" data-qain="'+i+'" value="'+esc(x.text)+'"><button type="button" class="clEditBtn" data-qaok="'+i+'" aria-label="ثبت">✓</button><button type="button" class="clDel" data-qadel="'+i+'" aria-label="حذف">✕</button>'
         : '<span class="clTxt'+(x.done?' done':'')+'" data-qaed="'+i+'">'+ut(x.text)+'</span><button type="button" class="clEditBtn" data-qaed="'+i+'" aria-label="ویرایش">✎</button>')+'</div>').join('')
-      + '<div class="clAddRow"><input type="text" id="qaClNew" placeholder="'+(cl.length?'زیرکار تازه…':'افزودن چک‌لیست (زیرکار)…')+'"><button type="button" class="schip" data-qaadd="1">افزودن</button></div>';
+      + '<div class="clAddRow"><input type="text" id="qaClNew" placeholder="'+(cl.length?'زیرکار تازه…':'افزودن چک‌لیست (زیرکار)…')+'"><button type="button" class="schip" data-qaadd="1">افزودن</button></div>'
+      + (feat('clTpl') ? clTplChipsHTML('qatpl') : '');
     const inp = box.querySelector('.clTxtIn'); if(inp){ inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){} }
   }
   async function qaClCommit(){ if(qaClEdit<0 || !qaItem) return; const l = clEnsure(qaItem.ref), inp = document.querySelector('#qaChecklist .clTxtIn');
@@ -7906,6 +8130,7 @@
   let goalDueISO = null;
   function renderGoals(){
     const box = document.getElementById('goalList');
+    const goalsAll = goals; { const goals = goalsAll.filter(g=>!g.per);
     if(!goals.length){ box.innerHTML = '<div class="agempty">هنوز هدفی نساختی. یک هدف یا پروژه بنویس؛ مرحله‌ها و کارهایش را بعد اضافه می‌کنی.</div>'; return; }
     box.innerHTML = goals.map(g=>{ const P = goalProgress(g);
       let due = ''; if(g.due){ const n = daysUntil(g.due), [jy,jm,jd] = toJalaali(...g.due.split('-').map(Number)); due = '<small>موعد: '+fa(jd)+' '+JALALI_MONTHS[jm-1]+(n>=0 ? ' – '+cdLabel(n)+(n>1?' مانده':'') : ' – گذشته')+'</small>'; }
@@ -7914,7 +8139,7 @@
         + '<div class="goalSub">'+fa(P.T.d)+' از '+fa(P.T.t)+' کار – '+fa(P.md)+' از '+fa(P.ms)+' مرحله – برچسب '+tagChipHTML(g.tag)+'</div>'
         + (g.milestones||[]).map(m=>'<div class="clRow"><button type="button" class="clCheck'+(m.done?' on':'')+'" data-gms="'+m.id+'">'+(m.done?'✓':'')+'</button><span class="clTxt'+(m.done?' done':'')+'">'+ut(m.text)+'</span><button type="button" class="clDel" data-gmsdel="'+m.id+'">✕</button></div>').join('')
         + '<div class="clAddRow"><input type="text" class="gmsIn" placeholder="مرحلهٔ تازه، مثلاً «فصل ۱ تمام شود»"><button type="button" class="schip" data-gmsadd="1">افزودن</button></div>'
-        + '<div class="goalActs"><button type="button" class="schip" data-gtask="1">＋ کار برای این هدف</button><button type="button" class="schip" data-gdone="1">'+(g.done?'برگرداندن':'✓ رسیدم!')+'</button><button type="button" class="schip del" data-gdel="1">حذف</button></div></div>'; }).join('');
+        + '<div class="goalActs"><button type="button" class="schip" data-gtask="1">＋ کار برای این هدف</button><button type="button" class="schip" data-gdone="1">'+(g.done?'برگرداندن':'✓ رسیدم!')+'</button><button type="button" class="schip del" data-gdel="1">حذف</button></div></div>'; }).join(''); }
   }
   document.getElementById('goalDue').onclick = ()=>{ const n = new Date();
     openDatePicker(n.getFullYear(), n.getMonth()+1, n.getDate(), (y,mo,da)=>{ goalDueISO = isoDate(y,mo,da); const [jy,jm,jd] = toJalaali(y,mo,da);
@@ -7942,6 +8167,70 @@
   document.getElementById('goalList').addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.classList.contains('gmsIn')){ e.preventDefault(); e.target.closest('.goal').querySelector('[data-gmsadd]').click(); } });
   function paintGoalBtn(){ const b = document.getElementById('openGoalsBtn'); if(b) b.style.display = feat('goals') ? '' : 'none'; }
   document.addEventListener('featchange', paintGoalBtn); paintGoalBtn();
+
+  /* ---- 3.3.3: tasks and goals for a month or a year, each with its own checklist ----
+     kept in goals[] with per:'m:<jy>-<jm>' or per:'y:<jy>' (milestones = its checklist), so backup, merge and undo already cover them */
+  const perOpen = new Set();
+  function perItems(key){ return goals.filter(g=>g.per===key); }
+  function perPct(g){ const m = g.milestones||[]; if(g.done) return 100; return m.length ? Math.round(m.filter(x=>x.done).length*100/m.length) : 0; }
+  function perTitle(key){ if(key[0]==='y') return '🎯 کارها و هدف‌های سال '+fa(+key.slice(2));
+    const [jy,jm] = key.slice(2).split('-').map(Number); return '🗓 کارهای ماه '+JALALI_MONTHS[jm-1]+' '+fa(jy); }
+  function perNow(){ const n = new Date(), [jy,jm] = toJalaali(n.getFullYear(), n.getMonth()+1, n.getDate()); return { m:'m:'+jy+'-'+jm, y:'y:'+jy, jy, jm }; }
+  function perNext(key){ if(key[0]==='y') return 'y:'+(+key.slice(2)+1); const [jy,jm] = key.slice(2).split('-').map(Number); return jm===12 ? 'm:'+(jy+1)+'-1' : 'm:'+jy+'-'+(jm+1); }
+  function perIsPast(key){ const N = perNow(); if(key[0]==='y') return +key.slice(2) < N.jy; const [jy,jm] = key.slice(2).split('-').map(Number); return jy*12+jm < N.jy*12+N.jm; }
+  function perPanelHTML(key){
+    if(!feat('perTasks')) return '';
+    const L = perItems(key), d = L.filter(g=>g.done).length, past = perIsPast(key), isY = key[0]==='y';
+    const avg = L.length ? Math.round(L.reduce((a,g)=>a+perPct(g),0)/L.length) : 0;
+    let h = '<div class="perBox" data-perkey="'+key+'"><div class="perHead">'+(L.length ? ringHTML(avg, 40, 5, '<span class="perRingT">'+fa(avg)+'٪</span>') : '')
+      + '<div class="perHT"><b>'+perTitle(key)+'</b><small>'+(L.length ? fa(d)+' از '+fa(L.length)+' انجام شده'+(d===L.length ? ' – عالی! 🎉' : '') : (isY ? 'هدف‌های بزرگ امسال را بنویس و برای هرکدام قدم‌هایش را بچین.' : 'کارهایی که باید تا آخر این ماه انجام شوند.'))+'</small></div></div>';
+    h += L.map(g=>{ const m = g.milestones||[], md = m.filter(x=>x.done).length, pct = perPct(g), open = perOpen.has(g.id);
+      return '<div class="perItem'+(g.done?' done':'')+'" data-perid="'+g.id+'"><div class="perRow">'
+        + '<button class="tickBtn'+(g.done?' on':'')+'" type="button" data-pertick="1" aria-label="انجام شد"></button>'
+        + '<button type="button" class="perTxt" data-peropen="1">'+ut(g.title)+(m.length ? '<span class="clRingB'+(md===m.length?' full':'')+'">'+ringHTML(pct, 22, 4, md===m.length?'✓':'')+'<span class="clRingT"><b><bdi>'+fa(md)+'/'+fa(m.length)+'</bdi></b></span></span>' : '')+'<span class="perChev">'+(open?'⌃':'⌄')+'</span></button></div>'
+        + (open ? '<div class="perBody">'
+          + m.map(x=>'<div class="clRow"><button type="button" class="clCheck'+(x.done?' on':'')+'" data-perms="'+x.id+'">'+(x.done?'✓':'')+'</button><span class="clTxt'+(x.done?' done':'')+'">'+ut(x.text)+'</span><button type="button" class="clDel" data-permsdel="'+x.id+'" aria-label="حذف">✕</button></div>').join('')
+          + '<div class="clAddRow"><input type="text" class="perMsIn" placeholder="'+(m.length ? 'قدم تازه…' : 'چک‌لیست: قدم اول را بنویس…')+'"><button type="button" class="schip" data-permsadd="1">افزودن</button></div>'
+          + (feat('clTpl') ? clTplChipsHTML('pertpl') : '')
+          + '<div class="goalActs">'+(!g.done && past ? '<button type="button" class="schip" data-pernext="1">↪ به '+(isY?'سال':'ماه')+' بعد</button>' : '')
+          + '<button type="button" class="schip" data-perdel="1">🗑 حذف</button></div></div>' : '')
+        + '</div>'; }).join('');
+    h += '<div class="clAddRow perAdd"><input type="text" class="perIn" placeholder="'+(isY ? 'هدف یا کار امسال، مثلاً «۲۰ کتاب بخوانم»' : 'کار این ماه، مثلاً «تمدید بیمه»')+'"><button type="button" class="schip" data-peradd="1">＋ افزودن</button></div></div>';
+    return h;
+  }
+  function perStripHTML(y,mo,da){
+    if(!feat('perTasks')) return '';
+    const [jy,jm] = toJalaali(y,mo,da), M = perItems('m:'+jy+'-'+jm), Y = perItems('y:'+jy);
+    if(!M.length && !Y.length) return '';
+    const part = (L, lbl, v)=> L.length ? '<button type="button" class="perChip" data-pergo="'+v+'">'+lbl+' '+fa(L.filter(g=>g.done).length)+' از '+fa(L.length)+'</button>' : '';
+    return '<div class="perStrip">'+part(M,'🗓 این ماه:','month')+part(Y,'🎯 امسال:','year')+'</div>';
+  }
+  function perRefresh(){ const v = document.querySelector('.view.active'); try{ if(document.getElementById('viewMonth').classList.contains('active')) renderMonth(); if(document.getElementById('viewYear').classList.contains('active')) renderYear(); }catch(e){} }
+  document.addEventListener('click', async e=>{
+    const go = e.target.closest('[data-pergo]'); if(go){ const t = document.querySelector('.tab[data-view="'+go.dataset.pergo+'"]'); if(t) t.click(); return; }
+    const box = e.target.closest('.perBox'); if(!box) return;
+    const key = box.dataset.perkey, it = e.target.closest('[data-perid]'), g = it ? goals.find(x=>x.id===it.dataset.perid) : null;
+    if(e.target.closest('[data-peradd]')){ const inp = box.querySelector('.perIn'), v = inp.value.trim(); if(!v){ inp.focus(); return; }
+      const ng = { id:genId(), title:v, per:key, milestones:[], done:false }; goals.push(ng); perOpen.add(ng.id);
+      await saveAll(); perRefresh(); const n = document.querySelector('[data-perid="'+ng.id+'"] .perMsIn'); if(n) n.focus(); return; }
+    if(!g) return;
+    if(e.target.closest('[data-peropen]')){ if(perOpen.has(g.id)) perOpen.delete(g.id); else perOpen.add(g.id); perRefresh(); return; }
+    if(e.target.closest('[data-pertick]')){ g.done = !g.done; if(g.done){ try{ if(cheersOn()) confetti(); }catch(x){} toast('🎉 «'+g.title+'» انجام شد'); } }
+    else if(e.target.closest('[data-perms]')){ const m = g.milestones.find(x=>x.id===e.target.closest('[data-perms]').dataset.perms); if(!m) return; m.done = !m.done;
+      if(feat('clAuto')){ const all = g.milestones.every(x=>x.done); if(all && !g.done){ g.done = true; try{ if(cheersOn()) confetti(); }catch(x){} toast('🎉 همهٔ قدم‌ها تمام شد؛ «'+g.title+'» انجام شد'); } else if(!all && g.done) g.done = false; } }
+    else if(e.target.closest('[data-permsdel]')){ g.milestones = g.milestones.filter(x=>x.id!==e.target.closest('[data-permsdel]').dataset.permsdel); }
+    else if(e.target.closest('[data-permsadd]')){ const inp = it.querySelector('.perMsIn'), v = inp.value.trim(); if(!v){ inp.focus(); return; } g.milestones.push({ id:genId(), text:v, done:false }); if(g.done && feat('clAuto')) g.done = false;
+      await saveAll(); perRefresh(); const n = document.querySelector('[data-perid="'+g.id+'"] .perMsIn'); if(n) n.focus(); return; }
+    else if(e.target.closest('[data-pertpl]')){ const t = clTpls()[+e.target.closest('[data-pertpl]').dataset.pertpl]; if(!t) return;
+      const have = new Set(g.milestones.map(x=>x.text)); t.items.forEach(x=>{ if(!have.has(x)) g.milestones.push({ id:genId(), text:x, done:false }); }); }
+    else if(e.target.closest('[data-pernext]')){ const snap = snapshotData(), nk = perNext(g.per); g.per = nk; perOpen.delete(g.id); await saveAll(); perRefresh(); undoToast('↪ «'+g.title+'» رفت به '+(nk[0]==='y' ? 'سال '+fa(+nk.slice(2)) : 'ماه '+JALALI_MONTHS[+nk.split('-')[1]-1]), snap); return; }
+    else if(e.target.closest('[data-perdel]')){ const snap = snapshotData(); goals = goals.filter(x=>x.id!==g.id); await saveAll(); perRefresh(); undoToast('حذف شد', snap); return; }
+    else return;
+    await saveAll(); perRefresh(); try{ if(document.getElementById('viewDay').classList.contains('active')) renderDay(); }catch(x){}
+  });
+  document.addEventListener('keydown', e=>{ if(e.key!=='Enter') return;
+    if(e.target.classList && e.target.classList.contains('perIn')){ e.preventDefault(); e.target.closest('.perBox').querySelector('[data-peradd]').click(); }
+    if(e.target.classList && e.target.classList.contains('perMsIn')){ e.preventDefault(); e.target.closest('.perItem').querySelector('[data-permsadd]').click(); } });
 
   /* ---- countdowns (exams, deadlines, trips) ---- */
   let cdPickISO = null;
