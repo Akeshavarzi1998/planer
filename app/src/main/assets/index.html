@@ -9528,11 +9528,15 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   function maybeAskRating(){
     const N = window.PlannerNative; if(!feat('rate') || !N || !N.rateJson) return;
     let r = {}; try{ r = JSON.parse(lsGet('plannerRate')||'{}'); }catch(e){}
+    // 3.3.3: asked at most twice, then never again: once right after the first full day (more than 5 tasks, every one done,
+    // today or yesterday), and once a week after install. Rating or «دیگر نپرس» ends it; the two never come on the same day.
     if(r.state==='done' || r.state==='never' || (r.asks||0)>=2) return;
-    if(r.at && Date.now()-r.at < 30*86400000) return;
-    // 3.3.3: only right after a full day – more than 5 tasks and every one done (today or yesterday)
+    if(r.at && Date.now()-r.at < 86400000) return;
+    let since = +(lsGet('plannerFirstUseAt')||0); if(!since){ since = +(lsGet('plannerRateSince')||0); if(!since){ since = Date.now(); lsSet('plannerRateSince', String(since)); } }
     const fullDay = d=>{ const st = dayStats(d.getFullYear(), d.getMonth()+1, d.getDate()); return st.total > 5 && st.done === st.total; };
-    const t0 = new Date(); if(!fullDay(t0) && !fullDay(addDays(t0,-1))) return;
+    const t0 = new Date(), full = !r.full && (fullDay(t0) || fullDay(addDays(t0,-1))), week = !r.week && Date.now()-since >= 7*86400000;
+    if(!full && !week) return;
+    if(full) r.full = 1; else r.week = 1;
     const done = Object.values(entries).filter(e=>e && e.done).length + Object.values(untimed).reduce((n,l)=>n+l.filter(x=>x.done).length,0);
     const nm = { bazaar:'بازار', myket:'مایکت', play:'گوگل پلی' }[storeName()] || 'بازار';
     document.getElementById('rateStore').textContent = trText(nm);
