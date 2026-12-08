@@ -73,24 +73,42 @@ public final class PlannerWidgetService extends RemoteViewsService {
             }
             row.setTextViewText(Res.id(context, "item_time"), time);
 
-            // the task's checklist under its title (Settings can turn this off)
+            // the task's checklist under its title, one row per item; a tap ticks just that item (3.3.3).
+            // Settings can turn this off.
             JSONArray sub = item.optJSONArray("sub");
-            StringBuilder lines = new StringBuilder();
-            if (sub != null && SysConfig.get(context).optBoolean("widgetSubs", true)) {
-                for (int i = 0; i < sub.length(); i++) {
-                    JSONObject s = sub.optJSONObject(i);
-                    if (s == null || s.optString("t").trim().length() == 0) {
-                        continue;
-                    }
-                    if (lines.length() > 0) {
-                        lines.append('\n');
-                    }
-                    lines.append(s.optBoolean("d") ? "✓ " : "○ ").append(s.optString("t").trim());
+            boolean showSubs = sub != null && SysConfig.get(context).optBoolean("widgetSubs", true);
+            String ref = item.optString("ref");
+            int shown = 0;
+            for (int i = 0; i < 6; i++) {
+                int sid = Res.id(context, "item_s" + i);
+                int simg = Res.id(context, "item_s" + i + "_img");
+                JSONObject s = showSubs && sub != null && i < sub.length() ? sub.optJSONObject(i) : null;
+                String t = s == null ? "" : s.optString("t").trim();
+                if (t.length() == 0) {
+                    row.setViewVisibility(sid, android.view.View.GONE);
+                    if (simg != 0) row.setViewVisibility(simg, android.view.View.GONE);
+                    continue;
                 }
+                boolean d = s.optBoolean("d");
+                String line = (d ? "✓  " : "○  ") + t;
+                SpannableString sl = new SpannableString(line);
+                if (d) {
+                    sl.setSpan(new StrikethroughSpan(), 3, line.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                }
+                row.setTextViewText(sid, sl);
+                row.setTextColor(sid, d ? (dark ? 0xFF7D857F : 0xFF8A8F86) : (dark ? 0xFFC9D0CA : 0xFF3F4B44));
+                row.setViewVisibility(sid, android.view.View.VISIBLE);
+                String id = s.optString("i");
+                if (id.length() > 0 && ref.length() > 0) {
+                    Intent subFill = new Intent();
+                    subFill.putExtra(WidgetActionReceiver.EXTRA_REF, "c|" + ref + "#" + id);
+                    subFill.putExtra(WidgetActionReceiver.EXTRA_DONE, !d);
+                    row.setOnClickFillInIntent(sid, subFill);
+                    if (simg != 0) row.setOnClickFillInIntent(simg, subFill);
+                }
+                shown++;
             }
-            row.setTextViewText(Res.id(context, "item_sub"), lines.toString());
-            row.setTextColor(Res.id(context, "item_sub"), dark ? 0xFFAEB5AF : 0xFF5F6B63);
-            row.setViewVisibility(Res.id(context, "item_sub"), lines.length() > 0 ? android.view.View.VISIBLE : android.view.View.GONE);
+            row.setViewVisibility(Res.id(context, "item_sub"), android.view.View.GONE);
             row.setViewVisibility(Res.id(context, "item_time"), time.length() > 0 ? android.view.View.VISIBLE : android.view.View.GONE);
 
             row.setTextViewText(Res.id(context, "item_check"), done ? "✓" : "");

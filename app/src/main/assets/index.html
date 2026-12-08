@@ -543,6 +543,15 @@
   body.dark .rateStars button{color:#4A524C;} body.dark .rateStars button.on{color:#F2B33D;} body.dark .rateX{background:#2A302B;}
   .qaLive{display:flex;flex-wrap:wrap;gap:4px;margin:-2px 0 6px;}
   .qaLive:empty,.qaTagRow:empty{display:none;}
+  /* 3.3.3: the quick-add box gets its own full-width row and bigger text, so a whole sentence is readable */
+  .qadd input{flex:1 1 100% !important;font-size:16px !important;min-height:52px;padding-top:10px !important;padding-bottom:10px !important;}
+  .qadd #quickAddBtn, .qadd #quickAddBtn2{flex:1 1 auto;}
+  .qaLive{gap:6px !important;margin:0 0 8px !important;}
+  body.noQaHelp #quickHelpBtn{display:none !important;}
+  .agitem.overdue, .utitem.overdue, .agitem.overdue .tickBtn, .utitem.overdue .tickBtn, .nowOd, .nowDot, .nbArr,
+  td.cell.past .chip:not(.done)::before, td.cell.past .chip:not(.done)::after, .noteRow .noteSave.dirty,
+  html[data-od=pulse] #grid td.cell.past .chip:not(.done){animation-iteration-count:4 !important;}
+  .qaChip{font-size:13.5px !important;padding:4px 10px !important;}
   .qaChip{font-size:11.5px;color:var(--ink);background:var(--olive-soft);border-radius:8px;padding:3px 8px;line-height:1.6;}
   .qaChip.t{background:transparent;border:1px dashed var(--line-strong);color:var(--muted);}
   .qaTagRow{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:none;}
@@ -1786,6 +1795,7 @@
         <button class="toggle" type="button" data-f="qaReview" data-t="بررسی قبل از افزودن">بررسی قبل از افزودن</button>
         <div class="setNote">اول کارتی با عنوان، روز، ساعت، مدت و تکرار نشان می‌دهد تا اگر چیزی درست فهمیده نشده اصلاحش کنی؛ بعد از «افزودن» ثبت می‌شود.</div>
         <button class="toggle" type="button" data-f="qaChips" data-t="نمایش آنچه برنامه از جمله فهمید">نمایش آنچه برنامه از جمله فهمید</button>
+        <button class="toggle" type="button" data-f="qaHelp" data-t="دکمهٔ «؟» (راهنمای ثبت سریع) کنار ثبت سریع">دکمهٔ «؟» (راهنمای ثبت سریع) کنار ثبت سریع</button>
         <button class="toggle" type="button" data-f="tagChips" data-t="برچسب با یک لمس زیر کادر ثبت سریع">برچسب با یک لمس زیر کادر ثبت سریع</button>
         <button class="toggle" type="button" data-f="tagSuggest" data-t="پیشنهاد برچسب و آیکن از روی عنوان">پیشنهاد برچسب و آیکن از روی عنوان</button>
         <button class="toggle" type="button" data-f="voice" data-t="دکمهٔ میکروفون برای گفتن کار">دکمهٔ میکروفون برای گفتن کار</button>
@@ -4124,6 +4134,8 @@
     if(k==='widgetQuick') syncWidgetQuick();
     try{ document.dispatchEvent(new Event('featchange')); }catch(e){} }
   // home-screen widgets read this flag from native settings, so keep both in step
+  function syncQaHelp(){ try{ document.body.classList.toggle('noQaHelp', !feat('qaHelp')); }catch(e){} }
+  document.addEventListener('featchange', syncQaHelp); document.addEventListener('DOMContentLoaded', syncQaHelp); setTimeout(syncQaHelp, 0);
   function syncWidgetQuick(){ try{ const n = window.PlannerNative; if(!n || typeof n.sysConfigJson!=='function') return;
     const want = feat('widgetQuick'); const c = JSON.parse(n.sysConfigJson('')||'{}');
     if(('widgetQuick' in c) && !!c.widgetQuick !== want) n.sysConfigJson(JSON.stringify({ widgetQuick: want })); }catch(e){} }
@@ -4292,13 +4304,18 @@
       }
     }catch(e){}
     entries = expandLegacyEntries(entries);
+    try{ bumpData(); }catch(e){}
     await saveAll();
   }
   async function saveAll(){
+    bumpData();
     const payload = JSON.stringify({slotStep:STEP, entries, untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, goals, attach});
-    const previous = lsGet('plannerEntries');
-    if(previous && previous!==payload) lsSet('plannerEntriesBackup', previous);
-    const ok = lsSet('plannerEntries', payload);
+    // the previous copy is kept as a safety net, but rewritten at most every 10 minutes (it is as big as all the data)
+    const nowT = Date.now();
+    if(nowT - (+lsGet('plannerEntriesBackupAt')||0) > 600000){ const previous = lsGet('plannerEntries');
+      if(previous && previous!==payload && lsSet('plannerEntriesBackup', previous)) lsSet('plannerEntriesBackupAt', String(nowT)); }
+    let ok = lsSet('plannerEntries', payload);
+    if(!ok){ try{ localStorage.removeItem('plannerEntriesBackup'); }catch(e){} ok = lsSet('plannerEntries', payload); }
     if(ok) auditRecord();
     const status = document.getElementById('saveStatus');
     if(status){
@@ -4338,10 +4355,17 @@
       + '</svg><span class="ringTxt">'+inner+'</span></span>';
   }
   // every task of a day: timed blocks, untimed items and recurring occurrences
+  // 3.3.3: day totals are cached until the data changes (saveAll, loading, any refresh); the year view,
+  // streaks, points and reports ask for hundreds of days at a time
+  let DATA_REV = 0, _dsRev = -1, _dsCache = new Map();
+  function bumpData(){ DATA_REV++; }
   function dayStats(y,mo,da){
+    if(_dsRev !== DATA_REV){ _dsCache = new Map(); _dsRev = DATA_REV; }
+    const ck = y*10000+mo*100+da, hit = _dsCache.get(ck); if(hit) return { total:hit.total, done:hit.done, pct:hit.pct };
     const g = groupDayEntries(y,mo,da), u = getUntimedAll(y,mo,da);
     const total = g.length + u.length, done = g.filter(x=>x.done).length + u.filter(x=>x.done).length;
-    return { total, done, pct: total ? Math.round(done*100/total) : 0 };
+    const r = { total, done, pct: total ? Math.round(done*100/total) : 0 }; _dsCache.set(ck, r);
+    return { total:r.total, done:r.done, pct:r.pct };
   }
 
   /* ---- one tag filter shared by the day, week and month views ---- */
@@ -4560,7 +4584,7 @@
     ln.style.left = (grid.offsetLeft + th.offsetLeft)+'px'; ln.style.width = th.offsetWidth+'px';
     ln.dataset.t = fa(h)+':'+fa(pad2(n.getMinutes()));
   }
-  setInterval(()=>{ if(document.getElementById('viewWeek').classList.contains('active')) placeNowLine(); }, 30000);
+  setInterval(()=>{ if(!document.hidden && document.getElementById('viewWeek').classList.contains('active')) placeNowLine(); }, 30000);
   window.addEventListener('resize', ()=>placeNowLine());
 
   function scrollToNow(){
@@ -4840,6 +4864,7 @@
   mDone.onclick = ()=>{ curDone = !curDone; updDone(); };
 
   function refreshVisibleViews(){
+    bumpData();
     renderWeek();
     if(document.getElementById('viewDay').classList.contains('active')) renderDay();
     if(document.getElementById('viewMonth').classList.contains('active')) renderMonth();
@@ -6751,13 +6776,16 @@
   const levelNeed = L => 100*(L-1)*L;              // points needed to reach level L (1:0, 2:200, 3:600, 4:1200 …)
   function levelOf(xp){ let L = 1; while(levelNeed(L+1) <= xp) L++; return L; }
   function levelTitle(L){ let t = LEVELS[0]; LEVELS.forEach(x=>{ if(L>=x[0]) t = x; }); return t; }
+  let _xpRev = -1, _xpDay = '', _xpGood = 0;
   function gameXP(){
     const g = gameGet();
-    let goodDays = 0; const days = new Set();
-    Object.keys(entries).forEach(k=>{ const p = k.split('-'); days.add(p[0]+'-'+p[1]+'-'+p[2]); });
-    Object.keys(untimed).forEach(iso=> days.add(iso));
     const tIso = todayISOStr();
-    days.forEach(iso=>{ if(iso>tIso) return; const [y,mo,da] = iso.split('-').map(Number); if(isGoodDay(dayStats(y,mo,da))) goodDays++; });
+    if(_xpRev !== DATA_REV || _xpDay !== tIso){ _xpRev = DATA_REV; _xpDay = tIso; _xpGood = 0;
+      const days = new Set();
+      Object.keys(entries).forEach(k=>{ const p = k.split('-'); days.add(p[0]+'-'+p[1]+'-'+p[2]); });
+      Object.keys(untimed).forEach(iso=> days.add(iso));
+      days.forEach(iso=>{ if(iso>tIso) return; const [y,mo,da] = iso.split('-').map(Number); if(isGoodDay(dayStats(y,mo,da))) _xpGood++; }); }
+    const goodDays = _xpGood;
     let habitDays = 0; Object.keys(habitLog).forEach(id=>{ habitDays += Object.keys(habitLog[id]||{}).length; });
     const chN = Object.values(g.ch).reduce((a,l)=>a+l.length,0), wkN = Object.keys(g.wk).length;
     const pomoN = Object.values(g.pomo).reduce((a,n)=>a+n,0);
@@ -7248,6 +7276,7 @@
   }
   function pomoLoop(){
     if(!pomoState.running) return;
+    if(document.hidden && pomoState.endAt > Date.now()) return;   // nothing to draw in the background; the end alarm is native
     pomoState.left = Math.max(0, Math.round((pomoState.endAt - Date.now())/1000));
     if(pomoState.left===0){
       pomoState.running = false; clearInterval(pomoTick);
@@ -7265,7 +7294,7 @@
     if(pomoState.running){ pomoState.running=false; clearInterval(pomoTick); pomoNotify(0); pomoPaint(); return; }
     pomoState.running = true; pomoState.endAt = Date.now() + pomoState.left*1000;
     pomoNotify(pomoState.endAt, pomoState.mode==='focus' ? 'دور تمرکز تمام شد؛ وقت استراحته ☕' : 'استراحت تمام شد؛ برگرد سر کار 💪');
-    clearInterval(pomoTick); pomoTick = setInterval(pomoLoop, 500); pomoPaint();
+    clearInterval(pomoTick); pomoTick = setInterval(pomoLoop, 1000); pomoPaint();
   };
   document.getElementById('pomoReset').onclick = ()=>{ pomoState.running=false; clearInterval(pomoTick); pomoNotify(0);
     pomoState.mode='focus'; pomoState.left=POMO.focus*60; pomoPaint(); };
@@ -8715,16 +8744,23 @@
   }
   updateGreeting();
   // realtime: the clock, the current-time cell and the dimmed past slots follow the minute
-  let lastMinute = -1, lastDayIso = todayISOStr();
-  setInterval(()=>{
-    const n = new Date(); if(n.getMinutes()===lastMinute) return; lastMinute = n.getMinutes();
-    updateHeaderClock();
-    if(!appBooted || document.hidden) return;
-    updateGreeting();
-    if(document.getElementById('viewWeek').classList.contains('active')) renderWeek();
-    const iso = todayISOStr();
-    if(iso !== lastDayIso){ lastDayIso = iso; refreshVisibleViews(); try{ window.PlannerWidget.sync(); }catch(e){} }
-  }, 5000);
+  // 3.3.3 (battery): wakes once a minute on the minute instead of every 5 seconds, sleeps while the app is in the
+  // background, and redraws the week only when a time slot has ended
+  let lastMinute = -1, lastDayIso = todayISOStr(), lastSlot = -1, minuteT = null;
+  function minuteTick(){
+    clearTimeout(minuteT);
+    const n = new Date();
+    if(n.getMinutes()!==lastMinute){ lastMinute = n.getMinutes(); updateHeaderClock();
+      if(appBooted && !document.hidden){
+        updateGreeting();
+        const slot = Math.floor((n.getHours()*60+n.getMinutes())/STEP);
+        if(slot!==lastSlot){ lastSlot = slot; if(document.getElementById('viewWeek').classList.contains('active')) renderWeek(); }
+        const iso = todayISOStr();
+        if(iso !== lastDayIso){ lastDayIso = iso; refreshVisibleViews(); try{ window.PlannerWidget.sync(); }catch(e){} } } }
+    if(!document.hidden) minuteT = setTimeout(minuteTick, 60500 - (Date.now()%60000));
+  }
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ lastMinute = -1; minuteTick(); } else clearTimeout(minuteT); });
+  setTimeout(minuteTick, 1000);
 
 
   /* ===================== illustrated guide: chapters, previous / next ===================== */
@@ -9218,7 +9254,7 @@
       return hslHex(DAY_HUES[dow], 58, 58);
     }
     // a task's checklist (its sub-items), at most 6, for the list widget
-    function subOf(ref){ const l = checklists[ref]; return Array.isArray(l) ? l.slice(0,6).map(x=>({ t:String(x.text||''), d:!!x.done })) : []; }
+    function subOf(ref){ const l = checklists[ref]; return Array.isArray(l) ? l.slice(0,6).map(x=>({ t:String(x.text||''), d:!!x.done, i:String(x.id||'') })) : []; }
     function dayPayload(dt){
       const y=dt.getFullYear(), mo=dt.getMonth()+1, da=dt.getDate(), iso=isoDate(y,mo,da);
       const dow = (dt.getDay()+1)%7, [jy,jm,jd] = toJalaali(y,mo,da);
@@ -9262,6 +9298,13 @@
         const i = rest.indexOf('|'), iso = rest.slice(0,i), id = rest.slice(i+1);
         const it = (untimed[iso]||[]).find(x=>x.id===id); if(!it) return false;
         it.done = done; return true;
+      }
+      if(kind==='c|'){   // 3.3.3: a checklist item ticked on the widget: c|<task ref>#<item id>
+        const h = rest.lastIndexOf('#'); if(h<0) return false;
+        let r = rest.slice(0,h); const id = rest.slice(h+1);
+        if(r.startsWith('u|')){ const j = r.indexOf('|',2); if(j>0) r = 'u|'+r.slice(j+1); }
+        const x = (checklists[r]||[]).find(c=>String(c.id)===id); if(!x) return false;
+        x.done = done; return true;
       }
       if(kind==='r|'){
         const cur = recurEx[rest]||{};

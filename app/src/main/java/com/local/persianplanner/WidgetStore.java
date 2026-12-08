@@ -245,6 +245,18 @@ final class WidgetStore {
                     if (override != null && ref.equals(override.optString("ref"))) {
                         copy.put("done", override.optBoolean("done"));
                     }
+                    // a checklist item ticked on the widget: c|<ref>#<item id>
+                    String oref = override == null ? "" : override.optString("ref");
+                    if (oref.startsWith("c|" + ref + "#")) {
+                        String sid = oref.substring(ref.length() + 3);
+                        JSONArray subs = copy.optJSONArray("sub");
+                        for (int k = 0; subs != null && k < subs.length(); k++) {
+                            JSONObject one = subs.optJSONObject(k);
+                            if (one != null && sid.equals(one.optString("i"))) {
+                                one.put("d", override.optBoolean("done"));
+                            }
+                        }
+                    }
                 }
                 result.put(copy);
             } catch (JSONException ignored) {
