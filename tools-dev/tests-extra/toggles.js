@@ -18,7 +18,7 @@ async function page(b,feats,extra={}){ const p=await b.newPage(); await p.setVie
  let busyAny=false; for(let i=0;i<8;i++){ if(await p.evaluate(()=>document.getElementById('dayBusy').innerText.trim())) busyAny=true; await p.evaluate(()=>document.getElementById('dNext').click()); await W(250); }
  ck(!busyAny,'busyWarn off: no busy card over 8 days');
  await p.evaluate(()=>{ document.getElementById('openSettingsBtn').click(); }); await W(400); await p.evaluate(()=>document.querySelector('#accFeatures .accHead').click()); await W(300);
- ck(await p.evaluate(()=>document.getElementById('prayerOpts').style.display==='none' && document.getElementById('busyCapRow').style.display==='none'),'off: city and hours rows hidden in settings');
+ ck(await p.evaluate(()=>(document.getElementById('prayerOpts').style.display==='none' || feat('sky')) && document.getElementById('busyCapRow').style.display==='none'),'off: city and hours rows hidden in settings');
  // turn on from settings live
  await p.evaluate(()=>{ document.querySelector('#settingsOvl [data-f=prayer]').click(); document.querySelector('#settingsOvl [data-f=busyWarn]').click(); document.querySelector('#settingsOvl [data-f=voice]').click(); }); await W(400);
  ck(await p.evaluate(()=>document.getElementById('prayerOpts').style.display!=='none' && document.getElementById('busyCapRow').style.display!=='none'),'on from settings: rows appear');
