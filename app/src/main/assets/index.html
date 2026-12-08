@@ -1360,6 +1360,10 @@
 .bkKeepBtns{display:flex;gap:6px;}
 .bkKeepBtns button{font-family:inherit;font-size:14px;min-width:40px;min-height:36px;border-radius:10px;border:1.5px solid rgba(0,0,0,.18);background:transparent;color:var(--ink);}
 .bkKeepBtns button.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700;}
+.clRingB{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin-inline-start:6px;font-size:11px;color:var(--muted);}
+.clRingB .ring{flex:none;} .clRingB .ringTxt{font-size:11px;color:var(--teal);font-weight:700;}
+.clRingB b{color:var(--teal);font-weight:700;} .clRingB.full b,.clRingB.full .clRingT{color:var(--teal);}
+.agitem.partial .clRingB b{color:#B07A00;}
 </style>
 <style id="rptCss">
   /* ===================== counselor report page (also used for print / PDF) ===================== */
@@ -1819,6 +1823,8 @@
         <div class="setNote">روی ابزارک‌های صفحهٔ اصلی گوشی، دکمهٔ «+» کادر ثبت سریع را باز می‌کند و دکمهٔ میکروفون مستقیم ثبت با صدا را شروع می‌کند.</div>
         <div class="fieldLabel">نماها</div>
         <button class="toggle" type="button" data-f="dayCl" data-t="چک‌لیست کارها در صفحهٔ روز (تیک با یک لمس)">چک‌لیست کارها در صفحهٔ روز (تیک با یک لمس)</button>
+        <button class="toggle" type="button" data-f="clRing" data-t="نمودار دایره‌ای پیشرفت کنار کارهای چک‌لیست‌دار">نمودار دایره‌ای پیشرفت کنار کارهای چک‌لیست‌دار</button>
+        <button class="toggle" type="button" data-f="doneLast" data-t="کارهای انجام‌شده به پایین فهرست روز بروند">کارهای انجام‌شده به پایین فهرست روز بروند</button>
         <button class="toggle" type="button" data-f="tagDay" data-t="نمایش برچسب‌ها (#) کنار کارها در صفحهٔ روز و فهرست‌ها">نمایش برچسب‌ها (#) کنار کارها در صفحهٔ روز و فهرست‌ها</button>
         <button class="toggle" type="button" data-f="tagWeek" data-t="نمایش برچسب‌ها (#) روی کارهای جدول هفتگی">نمایش برچسب‌ها (#) روی کارهای جدول هفتگی</button>
         <div class="setNote">برچسب‌ها پاک نمی‌شوند؛ فقط دیده نمی‌شوند. فیلتر برچسب و گزارش‌ها همچنان کار می‌کنند.</div>
@@ -3794,7 +3800,11 @@
 انتخاب پوشه فقط در اپ اندروید است.	Choosing a folder works only in the Android app.	Выбор папки доступен только в Android-приложении.	اختيار المجلد متاح فقط في تطبيق أندرويد.
 دسترسی به این پوشه داده نشد.	Access to this folder wasn't granted.	Доступ к папке не предоставлен.	لم يُمنح الوصول إلى هذا المجلد.
 انتخاب پوشه باز نشد.	The folder chooser didn't open.	Не удалось открыть выбор папки.	تعذّر فتح اختيار المجلد.
-✓ پوشهٔ پیش‌فرض	✓ Default folder	✓ Папка по умолчанию	✓ المجلد الافتراضي`;
+✓ پوشهٔ پیش‌فرض	✓ Default folder	✓ Папка по умолчанию	✓ المجلد الافتراضي
+نمودار دایره‌ای پیشرفت کنار کارهای چک‌لیست‌دار	Progress ring next to tasks with a checklist	Круг прогресса у задач с чек-листом	حلقة التقدم بجانب المهام ذات القائمة
+کارهای انجام‌شده به پایین فهرست روز بروند	Move done tasks to the bottom of the day list	Выполненные задачи — в конец списка дня	نقل المهام المنجزة إلى أسفل قائمة اليوم
+مورد مانده	left	осталось	متبقٍ
+کامل شد	complete	готово	اكتمل`;
   /* ===================== v2.1: language (fa / en / ru / ar) ===================== */
   // The app is written in Persian. For other languages the screen text is translated as it is drawn:
   // whole strings first, then "{0}" templates, then known phrases inside longer strings.
@@ -4155,7 +4165,7 @@
   // no slotStep marker and is expanded once: each old 15-minute key becomes three 5-minute keys.
   const STEP = 5;
   // every new feature can be switched off in Settings › «⚡ ثبت سریع و امکانات»
-  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1, dayCl:1, qaHelp:1, clAuto:1, odFix:1, clTpl:1, tagDay:1, tagWeek:0, workHours:1 };
+  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1, dayCl:1, doneLast:1, clRing:1, qaHelp:1, clAuto:1, odFix:1, clTpl:1, tagDay:1, tagWeek:0, workHours:1 };
   function feat(k){ try{ const o = JSON.parse(lsGet('plannerFeatures')||'{}'); if(k in o) return !!o[k]; }catch(e){} return !!FEAT_DEF[k]; }
   function setFeat(k, v){ let o = {}; try{ o = JSON.parse(lsGet('plannerFeatures')||'{}'); }catch(e){} o[k] = v ? 1 : 0; lsSet('plannerFeatures', JSON.stringify(o));
     if(k==='widgetQuick') syncWidgetQuick();
@@ -4265,16 +4275,16 @@
       const rref = 'r|'+it.id+'|'+isoDate(y,mo,da);
       return '<div class="utitem'+(isoDate(y,mo,da)<todayISOStr()?(it.done?' past':' past overdue'+(clPartial(rref)?' partial':'')):'')+'" data-recur-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'">'
            + '<button class="tickBtn'+(it.done?' on':'')+'" data-recur-act="toggle" data-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'" type="button" aria-label="'+(it.done?'برگرداندن':'انجام شد')+'"></button>'
-           + '<div class="uttxt'+(it.done?' done':'')+'">'+prioDotHTML(it.priority)+'🔁 '+tp+ut(it.text)+checklistBadge(rref)+dayClHTML(rref)+'</div>'
+           + '<div class="uttxt'+(it.done?' done':'')+'">'+prioDotHTML(it.priority)+'🔁 '+tp+ut(it.text)+checklistBadge(rref,1)+dayClHTML(rref)+'</div>'
            + '</div>';
     }
     return '<div class="utitem'+(isoDate(y,mo,da)<todayISOStr()?(it.done?' past':' past overdue'+(clPartial('u|'+it.id)?' partial':'')):'')+'" data-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'">'
          + '<button class="tickBtn'+(it.done?' on':'')+'" data-untimed-act="toggle" data-uid="'+it.id+'" data-y="'+y+'" data-mo="'+mo+'" data-da="'+da+'" type="button" aria-label="'+(it.done?'برگرداندن':'انجام شد')+'"></button>'
-         + '<div class="uttxt'+(it.done?' done':'')+'">'+prioDotHTML(it.priority)+ut(it.text)+tagChipHTML(it.tag)+checklistBadge('u|'+it.id)+dayClHTML('u|'+it.id)+'</div>'
+         + '<div class="uttxt'+(it.done?' done':'')+'">'+prioDotHTML(it.priority)+ut(it.text)+tagChipHTML(it.tag)+checklistBadge('u|'+it.id,1)+dayClHTML('u|'+it.id)+'</div>'
          + '</div>';
   }
   function untimedSectionHTML(y,mo,da){
-    const list = getUntimedAll(y,mo,da);
+    const list = doneLastOrder(getUntimedAll(y,mo,da));
     if(list.length===0) return '';
     return '<div class="fieldLabel" style="margin:12px 0 4px">کارهای بدون زمان مشخص</div>'
          + list.map(it=>untimedRowHTML(y,mo,da,it)).join('');
@@ -5184,14 +5194,14 @@
       document.getElementById('agAdd').style.display = 'none';
       document.getElementById('agAddUntimed').style.display = 'none';
     } else {
-      const groups = groupDayEntries(y,mo,da);
+      const groups = doneLastOrder(groupDayEntries(y,mo,da));
       if(groups.length===0){ agList.innerHTML = '<div class="agempty">کار زمان‌داری برای این روز ثبت نشده.</div>'; }
       else {
         agList.innerHTML = groups.map((g,i)=>
           '<div class="agitem'+(agIsPast(y,mo,da,g)?(g.done?' past':' past overdue'+(clPartial(checklistRefFor(g))?' partial':'')):'')+'" data-i="'+i+'"'+agColorStyle(g)+'>'
           + '<button class="tickBtn'+(g.done?' on':'')+'" data-tick="'+i+'" type="button" aria-label="'+(g.done?'برگرداندن':'انجام شد')+'"></button>'
           + '<div class="agtime">'+fa(g.h)+':'+fa(pad2(g.m))+' - '+fa(g.endH)+':'+fa(pad2(g.endM))+'</div>'
-          + '<div class="agtxt'+(g.done?' done':'')+'">'+prioDotHTML(g.priority)+ut(g.text)+tagChipHTML(g.tag)+'</div></div>').join('');
+          + '<div class="agtxt'+(g.done?' done':'')+'">'+prioDotHTML(g.priority)+ut(g.text)+tagChipHTML(g.tag)+checklistBadge(checklistRefFor(g),1)+'</div></div>').join('');
         [...agList.children].forEach((el,i)=>{
           el.onclick = async (e)=>{ const g = groups[i];
             // the circle ticks the task right here; the rest of the row opens the quick actions
@@ -5225,7 +5235,7 @@
     document.getElementById('dLabel').innerHTML = DAYS_FULL[dow]+' '+fa(jd)+' '+JALALI_MONTHS[jm-1]+' <span class="dfico">📅</span>';
     { const a = isoDate(y,mo,da), t = todayISOStr(); placeNowBtn('dTodayBtn', a===t ? 0 : (t>a ? 1 : -1)); }
     const tagF = TAGF;
-    const groups = groupDayEntries(y,mo,da).filter(g=>!tagF || g.tag===tagF);
+    const groups = doneLastOrder(groupDayEntries(y,mo,da).filter(g=>!tagF || g.tag===tagF));
     const list = document.getElementById('dayList');
     const usedTags = [...new Set(groupDayEntries(y,mo,da).concat(getUntimedAll(y,mo,da)).map(x=>x.tag).filter(Boolean))];
     document.getElementById('dayTagFilter').innerHTML = tagFilterHTML();
@@ -5235,14 +5245,14 @@
         '<div class="agitem'+(agIsPast(y,mo,da,g)?(g.done?' past':' past overdue'+(clPartial(checklistRefFor(g))?' partial':'')):'')+'" data-i="'+i+'"'+agColorStyle(g)+'>'
         + '<button class="tickBtn'+(g.done?' on':'')+'" data-tick="'+i+'" type="button" aria-label="'+(g.done?'برگرداندن':'انجام شد')+'"></button>'
         + '<div class="agtime">'+fa(g.h)+':'+fa(pad2(g.m))+' - '+fa(g.endH)+':'+fa(pad2(g.endM))+'</div>'
-        + '<div class="agtxt'+(g.done?' done':'')+'">'+prioDotHTML(g.priority)+ut(g.text)+tagChipHTML(g.tag)+checklistBadge(checklistRefFor(g))+dayClHTML(checklistRefFor(g))+'</div></div>').join('');
+        + '<div class="agtxt'+(g.done?' done':'')+'">'+prioDotHTML(g.priority)+ut(g.text)+tagChipHTML(g.tag)+checklistBadge(checklistRefFor(g),1)+dayClHTML(checklistRefFor(g))+'</div></div>').join('');
       [...list.children].forEach((el,i)=>{
         el.onclick = (e)=>{ const g = groups[i];
           if(e.target.closest('[data-tick]')){ setItemDone({ kind:g.isRecurring?'recurring':'timed', y,mo,da, g }, !g.done, true); return; }
           openTimedActions(y,mo,da,g,false); };
       });
     }
-    document.getElementById('dayUntimedWrap').innerHTML = tagF ? (()=>{ const l = getUntimedAll(y,mo,da).filter(x=>x.tag===tagF);
+    document.getElementById('dayUntimedWrap').innerHTML = tagF ? (()=>{ const l = doneLastOrder(getUntimedAll(y,mo,da).filter(x=>x.tag===tagF));
       return l.length ? '<div class="fieldLabel" style="margin:12px 0 4px">کارهای بدون زمان مشخص</div>'+l.map(it=>untimedRowHTML(y,mo,da,it)).join('') : ''; })() : untimedSectionHTML(y,mo,da);
     document.getElementById('dayHabitsWrap').innerHTML = habitsForDayHTML(y,mo,da);
     { const openN = groupDayEntries(y,mo,da).filter(g=>!g.done && !g.isRecurring).length + getUntimed(y,mo,da).filter(it=>!it.done).length;
@@ -6688,9 +6698,16 @@
     if(all && !cur){ setTaskDone(t, true); setTimeout(()=>toast('✓ همهٔ زیرکارها انجام شد؛ خود کار هم انجام‌شده ثبت شد', 2800), 60); }
     else if(!all && cur){ setTaskDone(t, false); }
   }
-  function checklistBadge(ref){
+  // 3.3.3: not-done tasks keep their time order on top, done ones go to the bottom (stable sort)
+  function doneLastOrder(list){ return feat('doneLast') ? list.map((x,i)=>[x,i]).sort((a,b)=>(a[0].done?1:0)-(b[0].done?1:0) || a[1]-b[1]).map(p=>p[0]) : list; }
+  function checklistBadge(ref, ring){
     const a = ref && attach[ref], ab = a && a.length && feat('attach') ? '<span class="clBadge">📎 '+fa(a.length)+'</span>' : '';
     const l = clGet(ref); if(!l || !l.length) return ab;
+    if(ring && feat('clRing')){
+      const d = l.filter(x=>x.done).length, pct = Math.round(d*100/l.length), left = l.length-d;
+      return '<span class="clRingB'+(left?'':' full')+'">'+ringHTML(pct, 24, 4, left ? '' : '✓')
+        + '<span class="clRingT"><b>'+fa(pct)+'٪</b> '+(left ? fa(left)+' '+trText('مورد مانده') : trText('کامل شد'))+'</span></span>'+ab;
+    }
     return '<span class="clBadge">☑ '+fa(l.filter(x=>x.done).length)+'/'+fa(l.length)+'</span>'+ab;
   }
   function renderChecklistEdit(){
