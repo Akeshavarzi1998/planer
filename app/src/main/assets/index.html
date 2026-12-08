@@ -1417,6 +1417,10 @@ html body #grid td.cell .chipStack .chip{flex-basis:auto !important;flex-shrink:
 html body #grid td.cell .chip > span:not(.chipTime){hyphens:none;}
 html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
 .prayGrid.prayLine{display:block;background:none;border:0;border-radius:0;margin:0;padding:8px 10px 10px;font-size:inherit;line-height:1.5;}
+.agtime{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.tRing{display:inline-flex;} .tRing .ringTxt{font-size:9.5px;font-weight:700;color:var(--teal);}
+.tRing.full .ringTxt{font-size:13px;}
+.agitem.overdue.partial .tRing .ringTxt{color:#A87808;}
 </style>
 <style id="rptCss">
   /* ===================== counselor report page (also used for print / PDF) ===================== */
@@ -4472,6 +4476,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     await saveAll();
   }
   async function saveAll(opt){
+    try{ clSweepDirty(); }catch(e){}
     bumpData();
     const payload = JSON.stringify({slotStep:STEP, entries, untimed, backlog, recurring, recurEx, notes, checklists, habits, habitLog, countdowns, goals, attach});
     // the previous copy is kept as a safety net, but rewritten at most every 10 minutes (it is as big as all the data)
@@ -4868,7 +4873,15 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     const list = curChecklist.filter(x=>x.text && x.text.trim());
     if(oldRef && oldRef!==newRef) delete checklists[oldRef];
     if(newRef){ if(keep && list.length) checklists[newRef] = list.map(x=>({id:x.id, text:x.text.trim(), done:!!x.done})); else delete checklists[newRef]; }
+    if(newRef && keep && list.length) clDirty.add(newRef);
   }
+  // 3.3.3: a task whose whole checklist is ticked counts as done (after editing it, and once for older data)
+  const clDirty = new Set();
+  function clFinishIfAll(ref){ const l = clGet(ref); if(!l || !l.length || !l.every(x=>x.done)) return false;
+    const t = taskByRef(ref); if(!t || taskDone(t)!==false) return false; setTaskDone(t, true); return true; }
+  function clSweepDirty(){ if(!clDirty.size || !feat('clAuto')) { clDirty.clear(); return; } clDirty.forEach(r=>{ try{ clFinishIfAll(r); }catch(e){} }); clDirty.clear(); }
+  function clSweepAllOnce(){ if(lsGet('plannerClSweep333') || !feat('clAuto')) return; let n = 0;
+    Object.keys(checklists).forEach(r=>{ try{ if(clFinishIfAll(r)) n++; }catch(e){} }); lsSet('plannerClSweep333','1'); return n; }
 
   const prioBox = document.getElementById('prioBox');
   // stored values kept from older versions: 0 = normal, 1 = low, 2 = important, 3 = urgent
@@ -5327,8 +5340,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
         agList.innerHTML = groups.map((g,i)=>
           '<div class="agitem'+(agIsPast(y,mo,da,g)?(g.done?' past':' past overdue'+(clPartial(checklistRefFor(g))?' partial':'')):'')+'" data-i="'+i+'"'+agColorStyle(g)+'>'
           + '<button class="tickBtn'+(g.done?' on':'')+'" data-tick="'+i+'" type="button" aria-label="'+(g.done?'برگرداندن':'انجام شد')+'"></button>'
-          + '<div class="agtime">'+fa(g.h)+':'+fa(pad2(g.m))+' - '+fa(g.endH)+':'+fa(pad2(g.endM))+'</div>'
-          + '<div class="agtxt'+(g.done?' done':'')+'">'+prioDotHTML(g.priority)+ut(g.text)+tagChipHTML(g.tag)+checklistBadge(checklistRefFor(g),1)+'</div></div>').join('');
+          + '<div class="agtime">'+fa(g.h)+':'+fa(pad2(g.m))+' - '+fa(g.endH)+':'+fa(pad2(g.endM))+clTimeRing(checklistRefFor(g))+'</div>'
+          + '<div class="agtxt'+(g.done?' done':'')+'">'+prioDotHTML(g.priority)+ut(g.text)+tagChipHTML(g.tag)+checklistBadge(checklistRefFor(g),2)+'</div></div>').join('');
         [...agList.children].forEach((el,i)=>{
           el.onclick = async (e)=>{ const g = groups[i];
             // the circle ticks the task right here; the rest of the row opens the quick actions
@@ -5371,8 +5384,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
       list.innerHTML = groups.map((g,i)=>
         '<div class="agitem'+(agIsPast(y,mo,da,g)?(g.done?' past':' past overdue'+(clPartial(checklistRefFor(g))?' partial':'')):'')+'" data-i="'+i+'"'+agColorStyle(g)+'>'
         + '<button class="tickBtn'+(g.done?' on':'')+'" data-tick="'+i+'" type="button" aria-label="'+(g.done?'برگرداندن':'انجام شد')+'"></button>'
-        + '<div class="agtime">'+fa(g.h)+':'+fa(pad2(g.m))+' - '+fa(g.endH)+':'+fa(pad2(g.endM))+'</div>'
-        + '<div class="agtxt'+(g.done?' done':'')+'">'+prioDotHTML(g.priority)+ut(g.text)+tagChipHTML(g.tag)+checklistBadge(checklistRefFor(g),1)+dayClHTML(checklistRefFor(g))+'</div></div>').join('');
+        + '<div class="agtime">'+fa(g.h)+':'+fa(pad2(g.m))+' - '+fa(g.endH)+':'+fa(pad2(g.endM))+clTimeRing(checklistRefFor(g))+'</div>'
+        + '<div class="agtxt'+(g.done?' done':'')+'">'+prioDotHTML(g.priority)+ut(g.text)+tagChipHTML(g.tag)+checklistBadge(checklistRefFor(g),2)+dayClHTML(checklistRefFor(g))+'</div></div>').join('');
       [...list.children].forEach((el,i)=>{
         el.onclick = (e)=>{ const g = groups[i];
           if(e.target.closest('[data-tick]')){ setItemDone({ kind:g.isRecurring?'recurring':'timed', y,mo,da, g }, !g.done, true); return; }
@@ -6837,9 +6850,16 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   }
   // 3.3.3: not-done tasks keep their time order on top, done ones go to the bottom (stable sort)
   function doneLastOrder(list){ return feat('doneLast') ? list.map((x,i)=>[x,i]).sort((a,b)=>(a[0].done?1:0)-(b[0].done?1:0) || a[1]-b[1]).map(p=>p[0]) : list; }
+  // 3.3.3: the progress ring under the time of a task (day list and agenda)
+  function clTimeRing(ref){
+    if(!feat('clRing')) return ''; const l = clGet(ref); if(!l || !l.length) return '';
+    const d = l.filter(x=>x.done).length, pct = Math.round(d*100/l.length), full = d===l.length;
+    return '<span class="tRing'+(full?' full':'')+'">'+ringHTML(pct, 34, 4, full ? '✓' : '<bdi>'+fa(d)+'/'+fa(l.length)+'</bdi>')+'</span>';
+  }
   function checklistBadge(ref, ring){
     const a = ref && attach[ref], ab = a && a.length && feat('attach') ? '<span class="clBadge">📎 '+fa(a.length)+'</span>' : '';
     const l = clGet(ref); if(!l || !l.length) return ab;
+    if(ring===2 && feat('clRing')) return ab;   // the ring sits under the time instead
     if(ring && feat('clRing')){
       const d = l.filter(x=>x.done).length, pct = Math.round(d*100/l.length), left = l.length-d;
       return '<span class="clRingB'+(left?'':' full')+'">'+ringHTML(pct, 24, 4, left ? '' : '✓')
@@ -7435,6 +7455,9 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   }
   async function setItemDone(item, done, withUndo){
     const snap = withUndo ? snapshotData() : null;
+    // 3.3.3: a task marked done has its whole checklist ticked too (setting «clAuto»)
+    if(done && feat('clAuto')){ try{ const r = item.kind==='timed' ? 't|'+item.g.keys[0] : item.kind==='untimed' ? 'u|'+item.it.id : (item.g && item.g.exKey ? 'r|'+item.g.exKey : null);
+      const l = r && clGet(r); if(l && l.length && l.some(x=>!x.done)) clEnsure(r).forEach(x=>{ x.done = true; }); }catch(e){} }
     if(item.kind==='timed'){ item.g.keys.forEach(k=>{ if(entries[k]) entries[k].done = done; }); }
     else if(item.kind==='untimed'){ const it = (untimed[untimedKey(item.y,item.mo,item.da)]||[]).find(x=>x.id===item.it.id); if(it) it.done = done; }
     else if(item.kind==='recurring'){ const k = item.g.exKey, cur = recurEx[k]||{}; const nx = Object.assign({}, cur);
@@ -9437,6 +9460,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     if(appBooted) return; appBooted = true;
     try{ updateGreeting(); }catch(e){}
     await loadAll();
+    try{ if(clSweepAllOnce()) await saveAll(); }catch(e){}
     try{ if(ptSyncRules()) await saveAll(); }catch(e){}
     syncWidgetQuick();
     try{ auditPrev = auditState(); }catch(e){}
