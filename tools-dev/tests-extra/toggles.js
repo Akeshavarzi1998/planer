@@ -48,10 +48,10 @@ async function page(b,feats,extra={}){ const p=await b.newPage(); await p.setVie
  ck(!(await p.evaluate(()=>document.getElementById('rateOvl').classList.contains('open'))),'«دیگر نپرس» stops the card'); await p.close();
  p=await page(b,{},{plannerRate:JSON.stringify({asks:2,state:'later'})});
  ck(!(await p.evaluate(()=>document.getElementById('rateOvl').classList.contains('open'))),'no third ask'); await p.close();
- p=await page(b,{},{plannerRate:JSON.stringify({asks:1,state:'later',at:Date.now()-5*864e5})});
- ck(!(await p.evaluate(()=>document.getElementById('rateOvl').classList.contains('open'))),'30-day gap respected'); await p.close();
- p=await page(b,{},{plannerUseDays:'3'});
- ck(!(await p.evaluate(()=>document.getElementById('rateOvl').classList.contains('open'))),'not before 5 days of use'); await p.close();
+ p=await page(b,{},{plannerRate:JSON.stringify({asks:1,state:'later',week:1,at:Date.now()-5*864e5})});
+ ck(!(await p.evaluate(()=>document.getElementById('rateOvl').classList.contains('open'))),'week ask used: no second ask without a full day (3.3.3)'); await p.close();
+ p=await page(b,{},{plannerFirstUseAt:String(Date.now()-2*864e5)});
+ ck(!(await p.evaluate(()=>document.getElementById('rateOvl').classList.contains('open'))),'not before a week after install (3.3.3)'); await p.close();
  // prayer sanity for all cities, 4 dates
  p=await page(b,{prayer:1}); const cities=await p.evaluate(()=>[...document.getElementById('prayerCity').options].map(o=>o.value));
  ck(cities.length===35,'35 cities in list');

@@ -268,10 +268,11 @@ async function main() {
     const syncs = dom.window.__nativeCalls.widget;
     assert.ok(syncs.length > 0, 'expected a widget sync');
     const days = syncs[syncs.length - 1].days;
-    assert.equal(days[0].iso, '2026-08-22', 'the week widget needs the days since Saturday');
+    assert.ok(days.some(d => d.iso === '2026-08-22'), 'the week widget needs the days since Saturday');
+    assert.equal(days[0].iso, '2026-08-21', 'a week back for the list widget arrows (3.3.3)');
     const today = days.find(d => d.iso === '2026-08-28');
     assert.ok(today, 'today is mirrored');
-    assert.equal(days[days.length - 1].iso, '2026-09-03');
+    assert.equal(days[days.length - 1].iso, '2026-09-11', 'two weeks ahead for the list widget arrows (3.3.3)');
     assert.equal(today.items[0].min, 16 * 60);
     assert.equal(today.items.length, 2);
     assert.ok(today.items.every(i => i.done));

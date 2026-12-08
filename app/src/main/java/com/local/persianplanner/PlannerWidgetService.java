@@ -34,7 +34,7 @@ public final class PlannerWidgetService extends RemoteViewsService {
 
         @Override
         public void onDataSetChanged() {
-            items = WidgetStore.todayItems(context);
+            items = SysConfig.bool(context, "widgetDays") ? WidgetStore.viewItems(context) : WidgetStore.todayItems(context);
         }
 
         @Override

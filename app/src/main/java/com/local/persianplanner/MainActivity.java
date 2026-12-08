@@ -36,7 +36,7 @@ public final class MainActivity extends Activity {
         requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.WHITE);
+        webView.setBackgroundColor(0xFFFAFAF7); // 3.3.3: same as the page background, no white flash on start
         webView.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         setContentView(buildRoot());
         pendingAction = actionOf(getIntent());

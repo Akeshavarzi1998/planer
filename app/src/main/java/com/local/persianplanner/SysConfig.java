@@ -42,6 +42,8 @@ final class SysConfig {
             d.put("widgetGreg", true);     // date widgets also show the Gregorian date
             d.put("widgetCheck", true);    // "today at a glance" widget shows a ✓ button
             d.put("widgetQuick", true);    // widgets show "quick add" and "add by voice" buttons
+            d.put("widgetDays", true);     // 3.3.3: arrows in the list widget to see other days
+            d.put("widgetDoneMsg", true);  // 3.3.3: "all of today's tasks are done" line in the list widget
         } catch (JSONException ignored) {
             // constant keys
         }

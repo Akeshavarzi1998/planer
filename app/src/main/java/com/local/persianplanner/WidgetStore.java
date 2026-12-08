@@ -102,6 +102,44 @@ final class WidgetStore {
         return data(context).has("days");
     }
 
+    private static final String VIEW_OFF = "viewOff";
+    private static final String VIEW_AT = "viewAt";
+
+    /** 3.3.3: how many days the list widget is moved from today (0 = today); resets on a new day. */
+    static synchronized int viewOffset(Context context) {
+        SharedPreferences p = prefs(context);
+        if (!todayIso().equals(p.getString(VIEW_AT, ""))) {
+            return 0;
+        }
+        return p.getInt(VIEW_OFF, 0);
+    }
+
+    static synchronized void setViewOffset(Context context, int off) {
+        prefs(context).edit().putInt(VIEW_OFF, off).putString(VIEW_AT, todayIso()).apply();
+    }
+
+    /** The mirrored day the list widget shows (today moved by the offset), or null. */
+    static JSONObject viewDay(Context context) {
+        int off = viewOffset(context);
+        if (off == 0) {
+            return today(context);
+        }
+        Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.DAY_OF_MONTH, off);
+        return day(context, iso(cal));
+    }
+
+    /** True when a day that far from today is in the mirrored data. */
+    static boolean hasOffset(Context context, int off) {
+        Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.DAY_OF_MONTH, off);
+        return day(context, iso(cal)) != null;
+    }
+
+    static JSONArray viewItems(Context context) {
+        return itemsOf(context, viewDay(context));
+    }
+
     /** Today's items with not-yet-applied widget ticks laid over them. */
     static JSONArray todayItems(Context context) {
         return itemsOf(context, today(context));

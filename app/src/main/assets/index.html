@@ -2,7 +2,10 @@
 <html lang="fa" dir="rtl" data-motion="none">
 <head>
 <meta charset="UTF-8">
-<script>/* 3.3.3: the lock screen is drawn from the first frame only when a passcode exists (no flash otherwise) */try{if(localStorage.getItem('plannerPassHash'))document.documentElement.classList.add('hasLock');if(JSON.parse(localStorage.getItem('plannerFeatures')||'{}').anim===0)document.documentElement.classList.add('noAnim');}catch(e){}</script>
+<script>/* 3.3.3: the lock screen is drawn from the first frame only when a passcode exists (no flash otherwise) */try{if(localStorage.getItem('plannerPassHash'))document.documentElement.classList.add('hasLock');if(JSON.parse(localStorage.getItem('plannerFeatures')||'{}').anim===0)document.documentElement.classList.add('noAnim');}catch(e){}
+/* 3.3.3: the page stays hidden on a plain background of the chosen theme until the first real screen is drawn (no half-built flash on start) */
+try{var H=document.documentElement;if(!H.classList.contains('hasLock')){var P=JSON.parse(localStorage.getItem('plannerPrefs')||'{}'),dk=P.theme==='dark'||(P.theme==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);H.classList.add('booting');H.style.background=dk?'#141A18':'#FAFAF7';setTimeout(function(){H.classList.remove('booting');H.style.background='';},2500);}}catch(e){}</script>
+<style>html.booting body{visibility:hidden;}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>برنامه‌ریز</title>
@@ -44,7 +47,7 @@
   .tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center;}
   .hdrTop{display:flex;align-items:center;justify-content:space-between;gap:8px;}
   h1{font-size:19px;font-weight:800;}
-  .hdrClock{font-size:11px;color:var(--muted);white-space:nowrap;direction:rtl;}
+  .hdrClock{font-size:11px;color:var(--muted);white-space:nowrap;direction:rtl;min-width:0;overflow:hidden;text-overflow:ellipsis;}
   .hdrClock b{font-size:15px;color:var(--teal);font-weight:800;margin-inline-start:3px;}
   .hdrRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;}
   .hdrSub{flex:1;min-width:0;}
@@ -393,6 +396,12 @@
   .recTxt{flex:1;font-size:13px;word-break:break-word;}
   .recSub{font-size:10.5px;color:var(--muted);margin-top:2px;}
   .recInline{font-size:12.5px;color:var(--ink);white-space:nowrap;}
+  .recPerDay{margin-top:8px;display:flex;flex-direction:column;gap:8px;}
+  .recPdRow{display:flex;align-items:center;gap:6px;}
+  .recPdRow b{flex:0 0 auto;min-width:54px;font-size:12.5px;color:var(--ink);}
+  .recPdRow select{flex:1;min-width:0;font-family:inherit;font-size:13px;border:1.5px solid #9FCFC3;border-radius:10px;padding:8px 4px;background:#fff;color:var(--ink);}
+  body.glass .recPdRow select{border-radius:18px;background:rgba(255,255,255,.7);border-color:rgba(60,72,50,.14);}
+  body.dark .recPdRow select{background:#1d2420;color:var(--ink);border-color:#3b463f;}
   .recBig{font-size:14px;font-weight:700;color:var(--ink);margin-top:10px;}
   .optTag{font-size:11px;font-weight:400;color:var(--muted);margin-inline-start:4px;}
   .recField{width:100%;box-sizing:border-box;font-family:inherit;font-size:15px;color:var(--ink);background:#fff;
@@ -405,7 +414,7 @@
   .remBox.open .remChev{transform:rotate(180deg);}
   .remBody{display:none;padding:0 14px 12px;}
   .remBox.open .remBody{display:block;}
-  .remBtns{display:flex;gap:6px;margin-bottom:6px;}
+  .remBtns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;}
   .remBtns button{flex:1;font-family:inherit;font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line-strong);
                   border-radius:10px;padding:7px 4px;cursor:pointer;}
   .remBtns button.on{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:700;}
@@ -737,6 +746,8 @@
     box-shadow:0 4px 14px color-mix(in srgb, var(--teal) 30%, transparent);}
   body.glass .prioChip.on{background:rgba(255,255,255,.95);border-color:rgba(60,72,50,.25);box-shadow:0 2px 8px rgba(40,52,30,.10);}
   body.glass .btn{border-radius:18px;font-weight:600;}
+  /* 3.3.3: gradients start at the border box, so the transparent border never shows a dark repeated stripe */
+  body.glass button{background-origin:border-box;}
   body.glass .save, body.glass .qadd button{background:linear-gradient(135deg, var(--teal), color-mix(in srgb, var(--teal) 72%, #fff));
     box-shadow:0 6px 18px color-mix(in srgb, var(--teal) 32%, transparent);border-radius:18px;}
   body.glass .ghost{background:rgba(255,255,255,.5);border:1px solid rgba(60,72,50,.12);}
@@ -1805,6 +1816,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   <div class="sheet">
     <h2>تنظیمات</h2>
     <div class="setIntro">روی هر بخش بزنید تا باز شود. ابزارهای روزمره در دکمهٔ «ابزارها» هستند.</div>
+    <button class="setItem soft" id="setRateBtn" type="button" style="margin-bottom:10px;"><span>⭐</span><span><b id="setRateT">امتیاز به برنامه‌ریز در بازار</b><small>امتیاز و نظر شما به بهتر شدن برنامه کمک می‌کند</small></span></button>
 
     <div class="acc" id="accNotif">
       <button class="accHead" type="button"><span><b>🔔 یادآوری‌ها و اعلان‌ها</b><small>روشن/خاموش، زمان و صدای یادآوری، خلاصهٔ صبح، مرور شب، ساعات سکوت</small></span><span class="accCaret">˅</span></button>
@@ -1897,6 +1909,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
         <div class="fieldLabel">برنامه‌ریزی</div>
         <button class="toggle" type="button" data-f="workHours" data-t="جمع خودکار ساعت کاری (روز، هفته، ماه و بازهٔ دلخواه)">جمع خودکار ساعت کاری (روز، هفته، ماه و بازهٔ دلخواه)</button>
         <div class="setNote">زمان کارهای با زمان مشخص که برچسب کاری دارند (مثلاً #کار یا #پروژه) خودکار جمع زده می‌شود. از «ابزارها › 🕘 ساعت کاری» یا کارت صفحهٔ روز.</div>
+        <button class="toggle" type="button" data-f="cdDay" data-t="شمارش معکوس رویدادها بالای صفحهٔ روز">شمارش معکوس رویدادها بالای صفحهٔ روز</button>
+        <button class="toggle" type="button" data-f="recDayTime" data-t="ساعت جدا برای هر روز هفته در کارهای تکرارشونده">ساعت جدا برای هر روز هفته در کارهای تکرارشونده</button>
         <button class="toggle" type="button" data-f="weekReview" data-t="یادآوری مرور هفته (جمعه عصر و شنبه)">یادآوری مرور هفته (جمعه عصر و شنبه)</button>
         <button class="toggle" type="button" data-f="game" data-t="بازی‌وارسازی: سطح، امتیاز، چالش‌های روز، هدف هفته و دستاوردها">بازی‌وارسازی: سطح، امتیاز، چالش‌های روز، هدف هفته و دستاوردها</button>
         <button class="toggle" type="button" data-f="perTasks" data-t="کارها و هدف‌های ماه و سال (با چک‌لیست) در نمای ماهانه و سالانه">کارها و هدف‌های ماه و سال (با چک‌لیست) در نمای ماهانه و سالانه</button>
@@ -1988,6 +2002,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
         <div class="fieldLabel">اندازهٔ متن ابزارک‌ها</div>
         <div class="suggest" id="sysWidgetScale"><button class="schip" type="button" data-wscale="0.85">ریز</button><button class="schip" type="button" data-wscale="1">معمولی</button><button class="schip" type="button" data-wscale="1.15">درشت</button><button class="schip" type="button" data-wscale="1.3">خیلی درشت</button></div>
         <button class="toggle" type="button" data-k="widgetSubs" data-t="زیرکارها (چک‌لیست) هر کار در ابزارک «کارهای امروز»">زیرکارها (چک‌لیست) هر کار در ابزارک «کارهای امروز»</button>
+        <button class="toggle" type="button" data-k="widgetDays" data-t="فلش‌های روز قبل و بعد در ابزارک «کارهای امروز»">فلش‌های روز قبل و بعد در ابزارک «کارهای امروز»</button>
+        <button class="toggle" type="button" data-k="widgetDoneMsg" data-t="پیام «کارهای امروز با موفقیت انجام شد» در ابزارک">پیام «کارهای امروز با موفقیت انجام شد» در ابزارک</button>
         <button class="toggle" type="button" data-k="widgetGreg" data-t="تاریخ میلادی در ابزارک تاریخ">تاریخ میلادی در ابزارک تاریخ</button>
         <button class="toggle" type="button" data-k="widgetCheck" data-t="دکمهٔ تیک در ابزارک «امروز در یک نگاه»">دکمهٔ تیک در ابزارک «امروز در یک نگاه»</button>
         <div class="setNote">ابزارک‌ها: کارهای امروز، پیشرفت امروز، تاریخ امروز، امروز در یک نگاه، این هفته. برای افزودن، جای خالی صفحهٔ اصلی را نگه دارید و «ابزارک‌ها» ← «برنامه‌ریز» را بزنید. اگر گوشی اجازه بدهد، ابزارک تاریخ و «امروز در یک نگاه» روی صفحهٔ قفل هم قرار می‌گیرند.</div>
@@ -2180,7 +2196,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     <div class="fieldLabel">هدف یا پروژهٔ تازه</div>
     <input id="goalTitle" class="recField" type="text" autocomplete="off" placeholder="مثلاً قبولی در کنکور یا راه‌اندازی سایت">
     <button class="dateField" id="goalDue" type="button"><span id="goalDueText">موعد (اختیاری)</span><span class="dfico">📅</span></button>
-    <button class="btn save" id="goalAdd" type="button" style="width:100%">افزودن هدف</button>
+    <button class="btn save" id="goalAdd" type="button" style="width:100%;margin-top:10px;">افزودن هدف</button>
     <div class="row"><button class="btn ghost" id="goalClose" type="button">بستن</button></div>
   </div>
 </div>
@@ -2193,6 +2209,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     <div class="fieldLabel">رویداد تازه</div>
     <input id="cdText" class="recField" type="text" placeholder="مثلاً امتحان فیزیک" autocomplete="off">
     <button class="dateField" id="cdDate" type="button"><span id="cdDateText">انتخاب تاریخ</span><span class="dfico">📅</span></button>
+    <button class="toggle" id="cdTimeToggle" type="button">تعیین ساعت (اختیاری)</button>
+    <div class="timeRow" id="cdTimeRow" style="display:none;margin-top:8px;"><select id="cdHour" aria-label="ساعت"></select><select id="cdMin" aria-label="دقیقه"></select></div>
     <div class="row"><button class="btn save" id="cdAdd" type="button">افزودن</button><button class="btn ghost" id="cdClose" type="button">بستن</button></div>
   </div>
 </div>
@@ -2306,7 +2324,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     <div class="fieldLabel recBig">توضیحات <span class="optTag">اختیاری</span></div>
     <textarea id="recDesc" class="recField" placeholder="جزئیات کار..." style="min-height:74px;"></textarea>
     <div class="fieldLabel recBig" id="recClLabel">چک‌لیست هر نوبت <span class="optTag">اختیاری – هر خط یک مورد</span></div>
-    <textarea id="recCl" class="recField" placeholder="مثلاً:&#10;گرم کردن&#10;۲۰ دقیقه دویدن&#10;کشش" style="min-height:74px;"></textarea>
+    <textarea id="recCl" class="recField" placeholder="گرم کردن&#10;۲۰ دقیقه دویدن&#10;کشش" style="min-height:118px;"></textarea>
     <div class="setNote" id="recClNote">هر بار که این کار تکرار می‌شود، همین چک‌لیست تازه و بدون تیک می‌آید.</div>
     <div class="remBox" id="recRemBox">
       <button class="remHead" id="recRemHead" type="button"><span>یادآوری هر نوبت</span><span class="remCnt"><span id="recRemCount">۲ اعلان</span> <span class="remChev">⌄</span></span></button>
@@ -2333,6 +2351,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
       <select id="recMinSel"></select>
       <select id="recDurSel" title="مدت"></select>
     </div>
+    <button class="toggle" id="recPerDayToggle" type="button" style="display:none;">ساعت جدا برای هر روز</button>
+    <div id="recPerDayBox" class="recPerDay" style="display:none;"></div>
 
     <button class="toggle" id="recEndToggle" type="button">تا تاریخ مشخص تکرار شود</button>
     <div class="fieldLabel" id="recEndLabel" style="display:none;">آخرین روزِ تکرار</div>
@@ -3929,7 +3949,22 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
 اوقات شرعی	Prayer times	Время молитв	أوقات الصلاة
 مانده	left	осталось	متبقٍ
 کارها و هدف‌های سال	Tasks and goals of the year	Задачи и цели года	مهام وأهداف السنة
-کارهای ماه	Tasks of the month	Задачи месяца	مهام الشهر`;
+کارهای ماه	Tasks of the month	Задачи месяца	مهام الشهر
+
+شمارش معکوس رویدادها بالای صفحهٔ روز	Event countdowns at the top of the day page	Обратный отсчёт событий вверху страницы дня	العدّ التنازلي للأحداث أعلى صفحة اليوم
+ساعت جدا برای هر روز هفته در کارهای تکرارشونده	Separate time for each weekday in recurring tasks	Отдельное время для каждого дня недели в повторяющихся задачах	وقت منفصل لكل يوم من الأسبوع في المهام المتكررة
+ساعت جدا برای هر روز	Separate time for each day	Отдельное время для каждого дня	وقت منفصل لكل يوم
+✓ ساعت جدا برای هر روز	✓ Separate time for each day	✓ Отдельное время для каждого дня	✓ وقت منفصل لكل يوم
+تعیین ساعت (اختیاری)	Set a time (optional)	Указать время (необязательно)	تحديد الساعة (اختياري)
+✓ ساعت مشخص	✓ Set time	✓ Время указано	✓ ساعة محددة
+این زمان گذشته؛ زمان دیگری انتخاب کن	This time has passed; pick another time	Это время уже прошло; выберите другое	هذا الوقت قد مضى؛ اختر وقتًا آخر
+فلش‌های روز قبل و بعد در ابزارک «کارهای امروز»	Previous/next day arrows in the “Today's tasks” widget	Стрелки «предыдущий/следующий день» в виджете «Задачи на сегодня»	أسهم اليوم السابق والتالي في أداة «مهام اليوم»
+پیام «کارهای امروز با موفقیت انجام شد» در ابزارک	“All of today's tasks are done” message in the widget	Сообщение «Все задачи на сегодня выполнены» в виджете	رسالة «تم إنجاز مهام اليوم بنجاح» في الأداة
+امتیاز به برنامه‌ریز در بازار	Rate the planner on Bazaar	Оценить планировщик в Bazaar	قيّم المخطط في بازار
+امتیاز به برنامه‌ریز در مایکت	Rate the planner on Myket	Оценить планировщик в Myket	قيّم المخطط في مايكت
+امتیاز به برنامه‌ریز در گوگل پلی	Rate the planner on Google Play	Оценить планировщик в Google Play	قيّم المخطط في جوجل بلاي
+امتیاز و نظر شما به بهتر شدن برنامه کمک می‌کند	Your rating and review help make the app better	Ваша оценка и отзыв помогают улучшить приложение	تقييمك ورأيك يساعدان على تحسين التطبيق
+صفحهٔ امتیاز فقط در نسخهٔ نصب‌شده باز می‌شود	The rating page opens only in the installed app	Страница оценки открывается только в установленном приложении	صفحة التقييم تفتح فقط في التطبيق المثبّت`;
   /* ===================== v2.1: language (fa / en / ru / ar) ===================== */
   // The app is written in Persian. For other languages the screen text is translated as it is drawn:
   // whole strings first, then "{0}" templates, then known phrases inside longer strings.
@@ -4290,7 +4325,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   // no slotStep marker and is expanded once: each old 15-minute key becomes three 5-minute keys.
   const STEP = 5;
   // every new feature can be switched off in Settings › «⚡ ثبت سریع و امکانات»
-  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1, dayCl:1, anim:1, perTasks:1, game:1, sky:1, recCl:1, clRest:1, doneLast:1, clRing:1, qaHelp:1, clAuto:1, odFix:1, clTpl:1, tagDay:1, tagWeek:0, workHours:1 };
+  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1, dayCl:1, anim:1, perTasks:1, game:1, sky:1, recCl:1, clRest:1, doneLast:1, clRing:1, qaHelp:1, clAuto:1, odFix:1, clTpl:1, tagDay:1, tagWeek:0, workHours:1, cdDay:1, recDayTime:1 };
   // the parsed flags are kept until the stored text changes (feat() runs for every row of every view)
   let _featRaw = null, _featObj = {};
   function feat(k){ try{ const raw = lsGet('plannerFeatures')||'{}'; if(raw!==_featRaw){ _featObj = JSON.parse(raw)||{}; _featRaw = raw; } if(k in _featObj) return !!_featObj[k]; }catch(e){} return !!FEAT_DEF[k]; }
@@ -4368,6 +4403,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     return false;
   }
   // recurring rules that land on this day, with the per-day done/deleted override applied
+  // 3.3.3: a weekly rule may keep its own start time and length for each weekday (rule.dt[dow] = {h,m,mins})
+  function recDayTime(r, dow){ if(r.h==null || r.freq!=='weekly' || !r.dt || !feat('recDayTime')) return null; const o = r.dt[dow]; return (o && o.h!=null) ? o : null; }
   function getRecurringForDay(y,mo,da){
     const iso = isoDate(y,mo,da);
     const dow = (new Date(y,mo-1,da).getDay()+1)%7; // 0..6 matching DAYS_SHORT (Sat..Fri)
@@ -4377,9 +4414,11 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
       const exK = r.id+'|'+iso, ex = recurEx[exK] || {};
       if(ex.deleted) return;
       let h = (r.h!=null?r.h:null), m = (r.m!=null?r.m:null);
+      let mins = r.mins||15;
       if(r.pt){ try{ const t = ptRuleTime(r, y,mo,da); if(t){ h = t.h; m = t.m; } }catch(e){} }
+      else { const o = recDayTime(r, dow); if(o){ h = o.h; m = o.m; mins = o.mins||15; } }
       out.push({ id:r.id, text:r.text, priority:r.priority||0, color:r.color||'', tag:r.tag||'', done:!!ex.done, isRecurring:true, iso, exKey:exK,
-                 h, m, mins:(r.mins||15), pt:r.pt||'' });
+                 h, m, mins, pt:r.pt||'' });
     });
     return out;
   }
@@ -5825,7 +5864,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   });
   DAYS_SHORT.forEach((d,i)=>{
     const b = document.createElement('button'); b.type='button'; b.className='recDowBtn'; b.textContent = d;
-    b.onclick = ()=>{ const k = recDows.indexOf(i); if(k===-1) recDows.push(i); else recDows.splice(k,1); b.classList.toggle('on'); };
+    b.onclick = ()=>{ const k = recDows.indexOf(i); if(k===-1) recDows.push(i); else recDows.splice(k,1); b.classList.toggle('on'); try{ paintRecPerDay(); }catch(e){} };
     recDowRow.appendChild(b);
   });
   // time selects
@@ -5857,7 +5896,27 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     recFreqDaily.classList.toggle('on', f==='daily'); recFreqWeekly.classList.toggle('on', f==='weekly'); recFreqInterval.classList.toggle('on', f==='interval');
     recDowRow.style.display = f==='weekly' ? 'flex' : 'none'; document.getElementById('recDowLabel').style.display = f==='weekly' ? '' : 'none';
     document.getElementById('recEveryRow').style.display = f==='interval' ? 'flex' : 'none';
+    try{ paintRecPerDay(); }catch(e){}
   }
+  let recPerDay = false, recDt = {};
+  function recMainTime(){ return { h:+document.getElementById('recHourSel').value, m:+document.getElementById('recMinSel').value, mins:+document.getElementById('recDurSel').value||15 }; }
+  function paintRecPerDay(){
+    const tog = document.getElementById('recPerDayToggle'), box = document.getElementById('recPerDayBox');
+    const can = feat('recDayTime') && recHasTime && recFreq==='weekly' && recDows.length>1;
+    tog.style.display = can ? '' : 'none'; const on = can && recPerDay;
+    tog.classList.toggle('on', on); tog.textContent = trText(on ? '✓ ساعت جدا برای هر روز' : 'ساعت جدا برای هر روز');
+    document.getElementById('recTimeRow').style.display = recHasTime && !on ? 'flex' : 'none';
+    document.getElementById('recTimeLabel').style.display = recHasTime && !on ? '' : 'none';
+    box.style.display = on ? 'flex' : 'none'; if(!on){ box.innerHTML = ''; return; }
+    const base = recMainTime(), src = document.getElementById('recHourSel'), msrc = document.getElementById('recMinSel'), dsrc = document.getElementById('recDurSel');
+    box.innerHTML = recDows.slice().sort((a,b)=>a-b).map(d=>{ const o = recDt[d] || (recDt[d] = Object.assign({}, base));
+      const sel = (cls, from, v)=>'<select data-pd="'+d+'" data-pk="'+cls+'" aria-label="'+esc(DAYS_SHORT[d])+'">'+[...from.options].map(x=>'<option value="'+x.value+'"'+(+x.value===+v?' selected':'')+'>'+x.textContent+'</option>').join('')+'</select>';
+      return '<div class="recPdRow"><b>'+DAYS_SHORT[d]+'</b>'+sel('h',src,o.h)+sel('m',msrc,o.m)+sel('mins',dsrc,o.mins)+'</div>'; }).join('');
+  }
+  document.getElementById('recPerDayBox').addEventListener('change', e=>{ const t = e.target.closest('[data-pd]'); if(!t) return;
+    const d = +t.dataset.pd; recDt[d] = recDt[d] || recMainTime(); recDt[d][t.dataset.pk] = +t.value; });
+  document.getElementById('recPerDayToggle').onclick = ()=>{ recPerDay = !recPerDay; if(recPerDay){ const b = recMainTime(); recDows.forEach(d=>{ if(!recDt[d]) recDt[d] = Object.assign({}, b); }); } paintRecPerDay(); };
+  document.addEventListener('featchange', ()=>{ try{ paintRecPerDay(); }catch(e){} });
   recFreqDaily.onclick = ()=> setRecFreq('daily');
   recFreqWeekly.onclick = ()=> setRecFreq('weekly');
   recFreqInterval.onclick = ()=> setRecFreq('interval');
@@ -5867,7 +5926,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     document.getElementById('recTimeToggle').textContent = recHasTime ? '✓ زمان مشخص' : 'تعیین زمان مشخص';
     document.getElementById('recTimeLabel').style.display = recHasTime ? '' : 'none';
     document.getElementById('recTimeRow').style.display = recHasTime ? 'flex' : 'none';
-    updRecRem();
+    paintRecPerDay(); updRecRem();
   };
   document.getElementById('recEndToggle').onclick = ()=>{
     const on = recEndISO===null;
@@ -5897,6 +5956,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     document.getElementById('recEndToggle').classList.remove('on'); document.getElementById('recEndToggle').textContent='تا تاریخ مشخص تکرار شود';
     document.getElementById('recEndLabel').style.display='none'; document.getElementById('recEndField').style.display='none';
     document.getElementById('recEndText').textContent='انتخاب تاریخ';
+    recPerDay = false; recDt = {}; paintRecPerDay();
     updRecRem();
   }
   updRecRem();
@@ -5916,7 +5976,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     recColor = r.color||''; updColorRow(recColorBox, recColor);
     if(r.h!=null){ document.getElementById('recTimeToggle').onclick();
       document.getElementById('recHourSel').value = r.h; document.getElementById('recMinSel').value = r.m;
-      document.getElementById('recDurSel').value = r.mins||15; }
+      document.getElementById('recDurSel').value = r.mins||15;
+      if(r.freq==='weekly' && r.dt){ recDt = JSON.parse(JSON.stringify(r.dt)); recPerDay = true; paintRecPerDay(); } }
     if(r.endISO){ document.getElementById('recEndToggle').onclick(); recEndISO = r.endISO;
       const [jy,jm,jd] = toJalaali(...r.endISO.split('-').map(Number));
       document.getElementById('recEndText').textContent = fa(jd)+' '+JALALI_MONTHS[jm-1]+' '+fa(jy); }
@@ -5950,7 +6011,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     recurList.innerHTML = recurring.map(r=>{
       // each piece in its own span so the translator handles them one by one
       const parts = ['<span>'+recFreqLabel(r)+'</span>'];
-      if(r.h!=null) parts.push('<span>ساعت '+fa(pad2(r.h))+':'+fa(pad2(r.m))+'</span>'+(r.mins&&r.mins!==15 ? ' <span>('+fa(r.mins)+' دقیقه)</span>' : ''));
+      if(r.h!=null && r.dt && r.freq==='weekly' && feat('recDayTime')) parts.push('<span>'+(r.dows||[]).slice().sort((a,b)=>a-b).map(d=>{ const o = r.dt[d] || r; return DAYS_SHORT[d]+' '+fa(pad2(o.h))+':'+fa(pad2(o.m)); }).join('، ')+'</span>');
+      else if(r.h!=null) parts.push('<span>ساعت '+fa(pad2(r.h))+':'+fa(pad2(r.m))+'</span>'+(r.mins&&r.mins!==15 ? ' <span>('+fa(r.mins)+' دقیقه)</span>' : ''));
       if(r.endISO){ const [jy,jm,jd]=toJalaali(...r.endISO.split('-').map(Number)); parts.push('<span>تا '+fa(jd)+' '+JALALI_MONTHS[jm-1]+'</span>'); }
       let sub = parts.join(' – ');
       return '<div class="recRow"><div style="flex:1;min-width:0;">'
@@ -5978,7 +6040,12 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     if(old && old.tag) rule.tag = old.tag;
     if(old && old.pt) rule.pt = old.pt;
     if(recHasTime){ rule.h = +document.getElementById('recHourSel').value; rule.m = +document.getElementById('recMinSel').value;
-      const dur = +document.getElementById('recDurSel').value; if(dur && dur!==15) rule.mins = dur; }
+      const dur = +document.getElementById('recDurSel').value; if(dur && dur!==15) rule.mins = dur;
+      if(recPerDay && recFreq==='weekly' && recDows.length>1 && feat('recDayTime')){ const dt = {};
+        recDows.slice().sort((a,b)=>a-b).forEach(d=>{ const o = recDt[d] || recMainTime(); dt[d] = { h:o.h, m:o.m, mins:o.mins||15 }; });
+        const vals = Object.values(dt), f = vals[0];
+        if(vals.some(o=>o.h!==f.h || o.m!==f.m || o.mins!==f.mins)) rule.dt = dt;
+        rule.h = f.h; rule.m = f.m; if(f.mins!==15) rule.mins = f.mins; else delete rule.mins; } }
     if(recFreq==='interval'){ rule.every = +document.getElementById('recEverySel').value || 2; }
     if(recEndISO){ rule.endISO = recEndISO; }
     if(recColor){ rule.color = recColor; }
@@ -7202,7 +7269,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     if(ref.startsWith('t|')){ const t = keyMs(ref.slice(2)); return [t, t+STEP*60000]; }
     if(ref.startsWith('u|')){ const p = ref.split('|')[1].split('-').map(Number), d = new Date(p[0],p[1]-1,p[2]).getTime(); return [d, d+864e5]; }
     const [rid, iso] = ref.slice(2).split('|'), p = iso.split('-').map(Number), r = recurring.find(x=>x.id===rid)||{};
-    if(r.h!=null){ const t = new Date(p[0],p[1]-1,p[2],r.h,r.m||0).getTime(); return [t, t+(r.mins||15)*60000]; }
+    if(r.h!=null){ const o = recDayTime(r, (new Date(p[0],p[1]-1,p[2]).getDay()+1)%7) || r, t = new Date(p[0],p[1]-1,p[2],o.h,o.m||0).getTime(); return [t, t+(o.mins||15)*60000]; }
     const d = new Date(p[0],p[1]-1,p[2]).getTime(); return [d, d+864e5];
   }
   function auditRecord(){
@@ -8315,17 +8382,37 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   let cdPickISO = null;
   function daysUntil(iso){ return isoDayNum(iso) - isoDayNum(todayISOStr()); }
   function cdLabel(n){ return n===0 ? 'امروز!' : n===1 ? 'فردا' : fa(n)+' روز'; }
+  /* 3.3.3: an event may carry an optional time (t:'HH:MM'); timed events count hours and minutes on their last day */
+  function cdAt(c){ if(!c.t) return null; const [y,mo,d] = c.iso.split('-').map(Number), [h,mi] = c.t.split(':').map(Number); return new Date(y,mo-1,d,h,mi).getTime(); }
+  function cdLeft(c){ const n = daysUntil(c.iso), at = cdAt(c); if(at==null) return { n, past:n<0 };
+    const ms = at - Date.now(); return { n, ms, past: ms<=0 }; }
+  function cdText(c){ const L = cdLeft(c); if(L.past) return 'گذشت';
+    if(L.ms!=null && L.ms < 86400000){ const m = Math.max(1, Math.ceil(L.ms/60000)), h = Math.floor(m/60), mm = m%60;
+      return h ? fa(h)+' ساعت'+(mm ? ' و '+fa(mm)+' دقیقه' : '') : fa(mm)+' دقیقه'; }
+    return cdLabel(L.n); }
+  function cdSort(a,b){ return (a.iso+(a.t||'99')) < (b.iso+(b.t||'99')) ? -1 : 1; }
   function renderCountdowns(){
-    const list = countdowns.filter(c=>daysUntil(c.iso)>=0).sort((a,b)=>a.iso<b.iso?-1:1);
+    const list = countdowns.filter(c=>!cdLeft(c).past).sort(cdSort);
     const box = document.getElementById('cdList');
-    box.innerHTML = countdowns.length ? countdowns.slice().sort((a,b)=>a.iso<b.iso?-1:1).map(c=>{ const n = daysUntil(c.iso), [jy,jm,jd] = toJalaali(...c.iso.split('-').map(Number));
-      return '<div class="cdItem"><span>'+ut(c.text)+'<br><small style="color:var(--muted)">'+fa(jd)+' '+JALALI_MONTHS[jm-1]+' '+fa(jy)+'</small></span>'
-        + '<span class="cdDays">'+(n<0 ? 'گذشت' : cdLabel(n))+'</span><button type="button" class="utbtn del" data-cddel="'+c.id+'">حذف</button></div>'; }).join('')
+    box.innerHTML = countdowns.length ? countdowns.slice().sort(cdSort).map(c=>{ const [jy,jm,jd] = toJalaali(...c.iso.split('-').map(Number));
+      return '<div class="cdItem"><span>'+ut(c.text)+'<br><small style="color:var(--muted)">'+fa(jd)+' '+JALALI_MONTHS[jm-1]+' '+fa(jy)+(c.t ? ' – '+trText('ساعت')+' '+fa(c.t) : '')+'</small></span>'
+        + '<span class="cdDays">'+cdText(c)+'</span><button type="button" class="utbtn del" data-cddel="'+c.id+'">حذف</button></div>'; }).join('')
       : '<div class="agempty">هنوز رویدادی اضافه نکردی.</div>';
     const dc = document.getElementById('dayCountdowns');
-    if(dc) dc.innerHTML = list.length ? '<div class="cdRow">'+list.slice(0,6).map(c=>{ const n = daysUntil(c.iso);
-      return '<span class="cdChip'+(n<=3?' soon':'')+'" role="button" tabindex="0" data-cdopen="1">⏳ <b>'+cdLabel(n)+'</b> تا '+ut(c.text)+'</span>'; }).join('')+'</div>' : '';
+    if(dc) dc.innerHTML = list.length && feat('cdDay') ? '<div class="cdRow">'+list.slice(0,6).map(c=>{ const L = cdLeft(c);
+      return '<span class="cdChip'+(L.n<=3?' soon':'')+'" role="button" tabindex="0" data-cdopen="1">⏳ <b>'+cdText(c)+'</b> تا '+ut(c.text)+(c.t && L.n<=1 ? ' <small>('+fa(c.t)+')</small>' : '')+'</span>'; }).join('')+'</div>' : '';
   }
+  document.addEventListener('featchange', ()=>{ try{ renderCountdowns(); }catch(e){} });
+  setInterval(()=>{ if(!document.hidden && countdowns.some(c=>c.t)) try{ renderCountdowns(); }catch(e){} }, 60000);
+  let cdHasTime = false;
+  (()=>{ const hs = document.getElementById('cdHour'), ms = document.getElementById('cdMin');
+    for(let h=0;h<24;h++) hs.insertAdjacentHTML('beforeend','<option value="'+h+'">'+fa(pad2(h))+'</option>');
+    for(let m=0;m<60;m+=5) ms.insertAdjacentHTML('beforeend','<option value="'+m+'">'+fa(pad2(m))+'</option>');
+    hs.value = '9'; })();
+  function cdSetTime(on){ cdHasTime = on; const t = document.getElementById('cdTimeToggle');
+    t.classList.toggle('on', on); t.textContent = trText(on ? '✓ ساعت مشخص' : 'تعیین ساعت (اختیاری)');
+    document.getElementById('cdTimeRow').style.display = on ? 'flex' : 'none'; }
+  document.getElementById('cdTimeToggle').onclick = ()=> cdSetTime(!cdHasTime);
   document.getElementById('cdDate').onclick = ()=>{
     const n = new Date();
     openDatePicker(n.getFullYear(), n.getMonth()+1, n.getDate(), (y,mo,da)=>{ cdPickISO = isoDate(y,mo,da);
@@ -8334,8 +8421,11 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   document.getElementById('cdAdd').onclick = async ()=>{
     const v = document.getElementById('cdText').value.trim();
     if(!v){ toast('اسم رویداد رو بنویس'); return; } if(!cdPickISO){ toast('تاریخ رو انتخاب کن'); return; }
-    countdowns.push({ id:genId(), text:v, iso:cdPickISO }); cdPickISO = null;
-    document.getElementById('cdText').value=''; document.getElementById('cdDateText').textContent='انتخاب تاریخ';
+    const c = { id:genId(), text:v, iso:cdPickISO };
+    if(cdHasTime) c.t = pad2(+document.getElementById('cdHour').value)+':'+pad2(+document.getElementById('cdMin').value);
+    if(cdLeft(c).past){ toast('این زمان گذشته؛ زمان دیگری انتخاب کن'); return; }
+    countdowns.push(c); cdPickISO = null; cdSetTime(false);
+    document.getElementById('cdText').value=''; document.getElementById('cdDateText').textContent=trText('انتخاب تاریخ');
     await saveAll(); renderCountdowns();
   };
   document.getElementById('cdList').addEventListener('click', async e=>{
@@ -9477,6 +9567,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     setTimeout(scrollToNow, 60);
     try{ if(window.PlannerNotify) window.PlannerNotify.reschedule(); }catch(e){}
     try{ attCleanup(); countUseDay(); syncShortcuts(); window.__plannerTakeAction(); setTimeout(maybeAskRating, 4000); }catch(e){}
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ const H = document.documentElement; if(H.classList.contains('booting')){ H.classList.remove('booting'); H.style.background = ''; } }));
   }
 
 
@@ -9551,6 +9642,11 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     const setR = st=>{ let r = {}; try{ r = JSON.parse(lsGet('plannerRate')||'{}'); }catch(e){} r.state = st; lsSet('plannerRate', JSON.stringify(r)); ovl.classList.remove('open'); };
     document.getElementById('rateGo').onclick = ()=>{ setR('done'); try{ window.PlannerNative.rateJson(); }catch(e){} };
     document.getElementById('rateLater').onclick = ()=> setR('later');
+    // 3.3.3: a permanent "rate the app" item in Settings; rating here also stops the automatic card
+    const sb = document.getElementById('setRateBtn'), paintSb = ()=>{ const nm = { bazaar:'بازار', myket:'مایکت', play:'گوگل پلی' }[storeName()] || 'بازار';
+      document.getElementById('setRateT').textContent = trText('امتیاز به برنامه‌ریز در '+nm); };
+    paintSb(); document.getElementById('openSettingsBtn').addEventListener('click', paintSb);
+    sb.onclick = ()=>{ setR('done'); try{ window.PlannerNative.rateJson(); }catch(e){ toast('صفحهٔ امتیاز فقط در نسخهٔ نصب‌شده باز می‌شود'); } };
     document.getElementById('rateLaterX').onclick = ()=> setR('later');
     const stars = [...document.querySelectorAll('#rateStars [data-star]')];
     const paintStars = n=> stars.forEach(b=>b.classList.toggle('on', +b.dataset.star<=n));
@@ -9862,7 +9958,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
       if(hidden()) return { v:1, hidden:true, days:[] };
       const t0 = new Date(); t0.setHours(0,0,0,0);
       const days = [], back = (t0.getDay()+1)%7; // days since Saturday, for the week widget
-      for(let i=-back;i<7;i++) days.push(dayPayload(addDays(t0,i)));
+      // 3.3.3: a week back and two weeks ahead, so the list widget can show other days
+      for(let i=-Math.max(back,7);i<15;i++) days.push(dayPayload(addDays(t0,i)));
       let streak = 0; try{ streak = currentStreak(); }catch(e){}
       return { v:1, hidden:false, days, streak };
     }

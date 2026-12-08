@@ -52,12 +52,17 @@ public final class PlannerWidgetProvider extends AppWidgetProvider {
     private static void update(Context context, AppWidgetManager manager, int widgetId) {
         RemoteViews views = new FontViews(context, "widget_planner");
 
-        JSONObject day = WidgetStore.today(context);
+        boolean browse = SysConfig.bool(context, "widgetDays");
+        int off = browse ? WidgetStore.viewOffset(context) : 0;
+        JSONObject day = off == 0 ? WidgetStore.today(context) : WidgetStore.viewDay(context);
         boolean hidden = WidgetStore.hidden(context);
         String title = day != null && day.optString("label").length() > 0 ? day.optString("label") : "کارهای امروز";
+        if (off != 0 && day != null) {
+            title = title + (off == -1 ? " (دیروز)" : off == 1 ? " (فردا)" : "");
+        }
         views.setTextViewText(Res.id(context, "widget_title"), title);
 
-        JSONArray items = WidgetStore.todayItems(context);
+        JSONArray items = WidgetStore.itemsOf(context, day);
         int done = 0;
         for (int index = 0; index < items.length(); index++) {
             JSONObject item = items.optJSONObject(index);
@@ -74,10 +79,20 @@ public final class PlannerWidgetProvider extends AppWidgetProvider {
         } else if (!WidgetStore.hasData(context) || day == null) {
             empty = "برای نمایش کارها، یک بار برنامه را باز کنید.";
         } else {
-            empty = "برای امروز کاری ثبت نشده.";
+            empty = off == 0 ? "برای امروز کاری ثبت نشده." : "برای این روز کاری ثبت نشده.";
         }
         views.setTextViewText(Res.id(context, "widget_empty"), empty);
+        // 3.3.3: the empty line shows only when the list really is empty (a drawn-font twin used to stay on top of the tasks)
+        boolean showEmpty = hidden || items.length() == 0;
+        views.setViewVisibility(Res.id(context, "widget_empty"), showEmpty ? android.view.View.VISIBLE : android.view.View.GONE);
+        // 3.3.3: every task of the day done → a short "well done" line under the header
+        boolean allDone = !hidden && items.length() > 0 && done == items.length() && SysConfig.bool(context, "widgetDoneMsg");
+        views.setTextViewText(Res.id(context, "widget_done"), allDone
+                ? (off == 0 ? "🎉 کارهای امروز با موفقیت انجام شد" : off < 0 ? "✓ کارهای این روز انجام شد" : "✓ کارهای این روز از قبل انجام شده")
+                : "");
+        views.setViewVisibility(Res.id(context, "widget_done_box"), allDone ? android.view.View.VISIBLE : android.view.View.GONE);
         boolean dark = SysConfig.dark(context);
+        views.setTextColor(Res.id(context, "widget_done"), dark ? 0xFFC9D88A : 0xFF4E6B1E);
         views.setInt(Res.id(context, "widget_root"), "setBackgroundResource",
                 Res.drawable(context, dark ? "widget_bg_dark" : "widget_bg"));
         views.setTextColor(Res.id(context, "widget_empty"), dark ? 0xFFA9B2AC : 0xFF6B7570);
@@ -86,7 +101,6 @@ public final class PlannerWidgetProvider extends AppWidgetProvider {
         service.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
         service.setData(Uri.parse(service.toUri(Intent.URI_INTENT_SCHEME)));
         views.setRemoteAdapter(Res.id(context, "widget_list"), service);
-        views.setEmptyView(Res.id(context, "widget_list"), Res.id(context, "widget_empty"));
 
         Intent toggle = new Intent(context, WidgetActionReceiver.class);
         toggle.setAction(WidgetActionReceiver.ACTION_TOGGLE);
@@ -96,6 +110,19 @@ public final class PlannerWidgetProvider extends AppWidgetProvider {
 
         PendingIntent open = openApp(context);
         views.setOnClickPendingIntent(Res.id(context, "widget_header"), open);
+        // 3.3.3: arrows to see other days; a tap on the title of another day goes back to today
+        boolean arrows = browse && !hidden;
+        views.setViewVisibility(Res.id(context, "widget_prev"), arrows && WidgetStore.hasOffset(context, off - 1) ? android.view.View.VISIBLE : android.view.View.INVISIBLE);
+        views.setViewVisibility(Res.id(context, "widget_next"), arrows && WidgetStore.hasOffset(context, off + 1) ? android.view.View.VISIBLE : android.view.View.INVISIBLE);
+        if (!browse || hidden) {
+            views.setViewVisibility(Res.id(context, "widget_prev"), android.view.View.GONE);
+            views.setViewVisibility(Res.id(context, "widget_next"), android.view.View.GONE);
+        }
+        views.setOnClickPendingIntent(Res.id(context, "widget_prev"), dayAction(context, WidgetActionReceiver.ACTION_PREV, 7105));
+        views.setOnClickPendingIntent(Res.id(context, "widget_next"), dayAction(context, WidgetActionReceiver.ACTION_NEXT, 7106));
+        if (off != 0) {
+            views.setOnClickPendingIntent(Res.id(context, "widget_header"), dayAction(context, WidgetActionReceiver.ACTION_TODAY, 7107));
+        }
         boolean quick = SysConfig.bool(context, "widgetQuick");
         views.setViewVisibility(Res.id(context, "widget_mic"), quick ? android.view.View.VISIBLE : android.view.View.GONE);
         views.setOnClickPendingIntent(Res.id(context, "widget_open"), quick ? SmallWidgets.quick(context, "new", 7103) : open);
@@ -114,6 +141,12 @@ public final class PlannerWidgetProvider extends AppWidgetProvider {
         launch.putExtra("plannerAction", "today");
         return PendingIntent.getActivity(context, 7101, launch,
                 PendingIntent.FLAG_UPDATE_CURRENT | immutable());
+    }
+
+    private static PendingIntent dayAction(Context context, String action, int code) {
+        Intent intent = new Intent(context, WidgetActionReceiver.class);
+        intent.setAction(action);
+        return PendingIntent.getBroadcast(context, code, intent, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
     }
 
     private static PendingIntent refreshIntent(Context context) {

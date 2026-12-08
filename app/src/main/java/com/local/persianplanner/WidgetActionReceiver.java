@@ -8,6 +8,9 @@ import android.content.Intent;
 public final class WidgetActionReceiver extends BroadcastReceiver {
     static final String ACTION_TOGGLE = "com.local.persianplanner.widget.TOGGLE";
     static final String ACTION_REFRESH = "com.local.persianplanner.widget.REFRESH";
+    static final String ACTION_PREV = "com.local.persianplanner.widget.PREV";
+    static final String ACTION_NEXT = "com.local.persianplanner.widget.NEXT";
+    static final String ACTION_TODAY = "com.local.persianplanner.widget.TODAY";
     static final String EXTRA_REF = "ref";
     static final String EXTRA_DONE = "done";
 
@@ -19,6 +22,13 @@ public final class WidgetActionReceiver extends BroadcastReceiver {
             if (ref != null && ref.length() > 0) {
                 mark(context, ref, intent.getBooleanExtra(EXTRA_DONE, true));
             }
+        } else if (ACTION_PREV.equals(action) || ACTION_NEXT.equals(action)) {
+            int off = WidgetStore.viewOffset(context) + (ACTION_PREV.equals(action) ? -1 : 1);
+            if (WidgetStore.hasOffset(context, off)) {
+                WidgetStore.setViewOffset(context, off);
+            }
+        } else if (ACTION_TODAY.equals(action)) {
+            WidgetStore.setViewOffset(context, 0);
         }
         PlannerWidgetProvider.refreshAll(context);
     }
