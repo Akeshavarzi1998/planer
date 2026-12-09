@@ -34,7 +34,33 @@ public final class PlannerWidgetService extends RemoteViewsService {
 
         @Override
         public void onDataSetChanged() {
-            items = SysConfig.bool(context, "widgetDays") ? WidgetStore.viewItems(context) : WidgetStore.todayItems(context);
+            JSONArray raw = SysConfig.bool(context, "widgetDays") ? WidgetStore.viewItems(context) : WidgetStore.todayItems(context);
+            items = SysConfig.bool(context, "widgetGroups") ? grouped(raw) : raw;
+        }
+
+        /** 3.3.4: timed tasks under «کار با زمان مشخص», the rest under «کار بدون زمان مشخص»; order kept inside each group. */
+        private static JSONArray grouped(JSONArray raw) {
+            JSONArray timed = new JSONArray(), untimed = new JSONArray(), out = new JSONArray();
+            for (int i = 0; i < raw.length(); i++) {
+                JSONObject item = raw.optJSONObject(i);
+                if (item == null) {
+                    continue;
+                }
+                (WidgetStore.minutes(item) >= 0 ? timed : untimed).put(item);
+            }
+            try {
+                if (timed.length() > 0) {
+                    out.put(new JSONObject().put("hdr", "کار با زمان مشخص"));
+                    for (int i = 0; i < timed.length(); i++) out.put(timed.opt(i));
+                }
+                if (untimed.length() > 0) {
+                    out.put(new JSONObject().put("hdr", "کار بدون زمان مشخص"));
+                    for (int i = 0; i < untimed.length(); i++) out.put(untimed.opt(i));
+                }
+            } catch (org.json.JSONException e) {
+                return raw;
+            }
+            return out;
         }
 
         @Override
@@ -52,6 +78,12 @@ public final class PlannerWidgetService extends RemoteViewsService {
             JSONObject item = items.optJSONObject(position);
             if (item == null) {
                 return FontViews.done(row);
+            }
+            if (item.has("hdr")) {
+                RemoteViews head = new FontViews(context, "widget_section");
+                head.setTextViewText(Res.id(context, "section_text"), item.optString("hdr"));
+                head.setTextColor(Res.id(context, "section_text"), SysConfig.dark(context) ? 0xFFB5C46A : 0xFF6B7A2E);
+                return FontViews.done(head);
             }
             boolean done = item.optBoolean("done");
             String text = item.optString("text");
@@ -137,13 +169,13 @@ public final class PlannerWidgetService extends RemoteViewsService {
 
         @Override
         public int getViewTypeCount() {
-            return 1;
+            return 2;
         }
 
         @Override
         public long getItemId(int position) {
             JSONObject item = items.optJSONObject(position);
-            return item == null ? position : item.optString("ref").hashCode();
+            return item == null ? position : item.has("hdr") ? ("hdr|" + item.optString("hdr")).hashCode() : item.optString("ref").hashCode();
         }
 
         @Override

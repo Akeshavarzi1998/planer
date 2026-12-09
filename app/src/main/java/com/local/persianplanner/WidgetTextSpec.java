@@ -26,6 +26,7 @@ final class WidgetTextSpec {
         "widget_item|item_s4|13|0|#5F6B63|s|2|",
         "widget_item|item_s5|13|0|#5F6B63|s|2|",
         "widget_item|item_time|12|1|#6B7A2E|c|2|",
+        "widget_section|section_text|12|1|#6B7A2E|s|1|کار با زمان مشخص",
         "widget_planner|widget_title|14|1|#FFFFFF|s|1|کارهای امروز",
         "widget_planner|widget_count|12|0|#EEF0E2|s|1|",
         "widget_planner|widget_done|13|1|#4E6B1E|c|2|",

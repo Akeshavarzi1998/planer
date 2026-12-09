@@ -19,18 +19,15 @@
         android:paddingTop="8dp"
         android:paddingBottom="8dp">
 
-        <TextView
+        <ImageView
             android:id="@+id/widget_prev"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_marginEnd="4dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="@drawable/wq_btn_bg"
             android:contentDescription="روز قبل"
-            android:gravity="center"
-            android:text="›"
-            android:textColor="#FFFFFF"
-            android:textSize="20sp"
-            android:textStyle="bold"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/wq_chev_prev"
             android:visibility="gone" />
 
         <FrameLayout
@@ -42,6 +39,9 @@
             android:id="@+id/widget_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:gravity="center"
             android:ellipsize="end"
             android:maxLines="1"
             android:text="کارهای امروز"
@@ -53,30 +53,28 @@
             android:id="@+id/widget_title_img"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="start|center_vertical"
+            android:layout_gravity="center"
             android:adjustViewBounds="true"
             android:scaleType="fitEnd"
             android:visibility="gone" />
         </FrameLayout>
 
-        <TextView
+        <ImageView
             android:id="@+id/widget_next"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_marginEnd="4dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="@drawable/wq_btn_bg"
             android:contentDescription="روز بعد"
-            android:gravity="center"
-            android:text="‹"
-            android:textColor="#FFFFFF"
-            android:textSize="20sp"
-            android:textStyle="bold"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/wq_chev_next"
             android:visibility="gone" />
 
         <TextView
             android:id="@+id/widget_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:layout_marginEnd="6dp"
             android:textColor="#EEF0E2"
             android:textSize="12sp" />
