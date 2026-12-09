@@ -19,7 +19,7 @@ html="$(unzip -p "$apk" assets/index.html)"
 
 [[ "$badging" == *"name='com.local.persianplanner'"* ]]
 [[ "$badging" == *"versionCode='33004'"* ]]
-[[ "$badging" == *"versionName='3.3.4'"* ]]
+[[ "$badging" == *"versionName='3.3.3.3'"* ]]
 [[ "$badging" == *"targetSdkVersion:'36'"* ]]
 [[ "$permissions" == *"android.permission.POST_NOTIFICATIONS"* ]]
 [[ "$permissions" == *"android.permission.RECEIVE_BOOT_COMPLETED"* ]]

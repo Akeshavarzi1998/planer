@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.local.persianplanner"
     android:versionCode="33004"
-    android:versionName="3.3.4">
+    android:versionName="3.3.3.3">
 
     <uses-sdk
         android:minSdkVersion="21"

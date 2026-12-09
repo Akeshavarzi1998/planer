@@ -1,4 +1,4 @@
-# تحویل فنی ۳.۳.۴ (33004) – بعد از 3.3.3 (commit 9d8cde1)
+# تحویل فنی ۳.۳.۴ – نام نمایشی 3.3.3.3 (versionCode 33004) – بعد از 3.3.3 (commit 9d8cde1)
 
 ## داده و ذخیره
 - `plannerEntries` حالا فشرده است: `{slotStep, savedAt, ep: packEntries(entries), ...}`. `applyData` اگر `entries` نبود `ep` را با `unpackEntries` باز می‌کند. پشتیبان‌ها هنوز `entries` ساده دارند.
@@ -19,3 +19,6 @@
 
 ## نسخهٔ بعد
 versionCode باید بیشتر از 33004 باشد؛ manifest، package.json، scripts/build_release.sh، HANDOFF_MANIFEST.json، tests/test_apk_contract.sh و tools-dev/tests-extra/contract_myket.sh را عوض کنید.
+
+## نام نسخه
+به خواست کاربر versionName = `3.3.3.3` (manifest، APP_VERSION، build_release.sh، هر دو contract)، versionCode = 33004. package.json: `3.3.3-3` (npm نسخهٔ چهاربخشی نمی‌پذیرد).
