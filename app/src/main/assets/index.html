@@ -9893,7 +9893,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   document.addEventListener('featchange', syncShortcuts);
 
   /* ---- gentle rating prompt: after a few days of real use, at most twice, in the store this APK came from ---- */
-  const APP_VERSION = '3.3.3.3';
+  const APP_VERSION = '3.4';
   function storeName(){ try{ return JSON.parse(window.PlannerNative.storeJson()||'{}').store || 'bazaar'; }catch(e){ return 'bazaar'; } }
   function countUseDay(){
     const t = todayISOStr(); if(lsGet('plannerUseLast')===t) return;

@@ -6,3 +6,4 @@
 /tools/ecj-*.jar
 /.signing/
 *.log
+dist/
