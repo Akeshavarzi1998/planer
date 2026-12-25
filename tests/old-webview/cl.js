@@ -10,7 +10,7 @@ const {open,sleep}=require('./cdp.js');const [,,app,...vs]=process.argv;
  const n=()=>J(`document.querySelectorAll('#qaChecklist .clRow').length`);
  const day2=()=>J(`(function(){const r='r|rr1|'+isoDate(...(function(d){return [d.getFullYear(),d.getMonth()+1,d.getDate()]})(new Date(Date.now()+864e5)));return (clGet(r)||[]).length})()`);
  out.push('open '+await openIt());const s=[await n()];
- for(let i=0;i<2;i++){await b.tap('#qaChecklist .clEditBtn[data-qaed]');await b.tap('#qaChecklist [data-qadel]');s.push(await n());}
+ for(let i=0;i<2;i++){await b.tap('#qaChecklist .clEditBtn[data-qaed]');await b.tap('#qaChecklist [data-qadel]');await J("choiceOvl.classList.contains('open')&&document.getElementById('choiceA').click()");await sleep(400);s.push(await n());}
  await b.tap('#qaClose');await b.S('Page.reload');await sleep(2200);await b.tap('.tab[data-view=day]');await openIt();s.push('reload '+await n());
  await J(`document.getElementById('qaClNew').value='تازه'`);await b.tap('#qaChecklist [data-qaadd]');s.push('add '+await n());
  s.push('tomorrow '+await day2());

@@ -899,7 +899,20 @@ try{var H=document.documentElement;if(!H.classList.contains('hasLock')){var P=JS
     border:1px solid var(--line-strong);border-radius:12px;cursor:pointer;}
   body.glass{--muted:#6F786F;}
   body.glass.dark{--muted:#9AA59D;}
-  .ovdBulk{margin:-2px 0 8px;}
+  .ovdBulk{margin:-2px 0 8px;display:flex;flex-wrap:wrap;gap:6px;}
+  body.dark .ovdItem{background:#232A26;border-color:#5A3A35;border-inline-start-color:#E8705F;} body.dark .ovdWhen{color:#F0968A;} body.dark #toast .undoBtn{color:#8A5A00;}
+  .ovdItem.sel{display:flex;align-items:center;gap:10px;cursor:pointer;} .ovdItem.sel .ovdTxt{margin-bottom:0;}
+  .ovdItem.sel .ovdBody{flex:1;min-width:0;}
+  .ovdTick{flex:0 0 auto;position:relative;width:24px;height:24px;border-radius:50%;border:1.8px solid #B9BFB6;}
+  .ovdItem.on .ovdTick{background:var(--teal);border-color:var(--teal);}
+  .ovdItem.on .ovdTick::after{content:"";position:absolute;left:7.5px;top:3.5px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);}
+  .ovdBar{position:-webkit-sticky;position:sticky;bottom:8px;z-index:5;background:#fff;border:1px solid var(--line-strong);border-radius:14px;padding:10px;margin:8px 0;}
+  body.dark .ovdBar{background:#262B26;}
+  .ovdBarN{font-size:13px;font-weight:700;margin-bottom:8px;}
+  .ovdBarBtns{display:flex;flex-wrap:wrap;gap:6px;} .ovdBarBtns .schip{flex:1 1 auto;min-height:40px;font-size:13px;}
+  .ovdBar .schip:disabled{opacity:.45;}
+  .ovdBar .holiNote{margin:8px 0 0;}
+  .choiceRow{display:flex;flex-wrap:wrap;gap:10px;} .choiceRow .btn{flex:1 1 40%;} .choiceRow #choiceNo{flex-basis:100%;}
   .marrow .navChev{display:inline-flex;} .marrow .navChev svg{width:18px;height:18px;}
   html[dir="ltr"] .marrow .navChev svg{transform:scaleX(-1);}
 
@@ -1804,6 +1817,17 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   </div>
 </div>
 
+<div class="ovl" id="choiceOvl" role="dialog" aria-modal="true" aria-labelledby="choiceMsg">
+  <div class="sheet">
+    <p id="choiceMsg"></p>
+    <div class="row choiceRow">
+      <button class="btn save" id="choiceA" type="button"></button>
+      <button class="btn ghost" id="choiceB" type="button"></button>
+      <button class="btn ghost" id="choiceNo" type="button"></button>
+    </div>
+  </div>
+</div>
+
 <div class="ovl" id="exitOvl" role="dialog" aria-modal="true" aria-labelledby="exitMsg">
   <div class="sheet">
     <p id="exitMsg">می‌خواهید از برنامه خارج شوید؟</p>
@@ -1964,6 +1988,9 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
         <button class="toggle" type="button" data-f="nowCl" data-t="چک‌لیست و تیک در کارت «همین الان / کار بعدی امروز»">چک‌لیست و تیک در کارت «همین الان / کار بعدی امروز»</button>
         <button class="toggle" type="button" data-f="perTop" data-t="کارهای ماه و سال بالای صفحهٔ ماهانه و سالانه">کارهای ماه و سال بالای صفحهٔ ماهانه و سالانه</button>
         <button class="toggle" type="button" data-f="exitAsk" data-t="پرسش «خارج می‌شوید؟» با دکمهٔ برگشت">پرسش «خارج می‌شوید؟» با دکمهٔ برگشت</button>
+        <button class="toggle" type="button" data-f="editAsk" data-t="پرسش پیش از بستن نوشتهٔ ذخیره‌نشده">پرسش پیش از بستن نوشتهٔ ذخیره‌نشده</button>
+        <button class="toggle" type="button" data-f="clDelAsk" data-t="پرسش «فقط این روز یا همهٔ روزها» هنگام حذف زیرکار تکرارشونده">پرسش «فقط این روز یا همهٔ روزها» هنگام حذف زیرکار تکرارشونده</button>
+        <button class="toggle" type="button" data-f="ovMulti" data-t="انتخاب چند کار عقب‌افتاده و انتقال با هم">انتخاب چند کار عقب‌افتاده و انتقال با هم</button>
         <button class="toggle" type="button" data-f="odFix" data-t="تعیین تکلیف کارهای گذشته (امروز، فردا یا روز و ساعت دیگر)">تعیین تکلیف کارهای گذشته (امروز، فردا یا روز و ساعت دیگر)</button>
         <button class="toggle" type="button" data-f="clRest" data-t="«بقیه به فردا» برای کار نیمه‌کارهٔ چک‌لیست‌دار">«بقیه به فردا» برای کار نیمه‌کارهٔ چک‌لیست‌دار</button>
         <button class="toggle" type="button" data-f="clAuto" data-t="با تیک همهٔ موارد چک‌لیست، خود کار هم انجام‌شده شود">با تیک همهٔ موارد چک‌لیست، خود کار هم انجام‌شده شود</button>
@@ -4066,7 +4093,29 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
 انتقال به روز و ساعت دلخواه	Move to a day and time you pick	Перенести на выбранные день и время	نقل إلى يوم ووقت من اختيارك
 کار به امروز آمد	Task moved to today	Задача перенесена на сегодня	نُقلت المهمة إلى اليوم
 این ساعت کار دیگری دارد؛ ساعت دیگری را انتخاب کنید	Another task is at this time; pick another time	На это время уже есть задача; выберите другое	توجد مهمة أخرى في هذا الوقت؛ اختر وقتًا آخر
-این زمان گذشته است؛ زمان دیگری را انتخاب کنید	This time has passed; pick another time	Это время уже прошло; выберите другое	هذا الوقت مضى؛ اختر وقتًا آخر`;
+این زمان گذشته است؛ زمان دیگری را انتخاب کنید	This time has passed; pick another time	Это время уже прошло; выберите другое	هذا الوقت مضى؛ اختر وقتًا آخر
+پرسش پیش از بستن نوشتهٔ ذخیره‌نشده	Ask before closing unsaved text	Спрашивать перед закрытием несохранённого текста	السؤال قبل إغلاق نص غير محفوظ
+پرسش «فقط این روز یا همهٔ روزها» هنگام حذف زیرکار تکرارشونده	Ask “this day only or every day” when deleting a recurring subtask	Спрашивать «только этот день или все дни» при удалении подзадачи повтора	السؤال «هذا اليوم فقط أم كل الأيام» عند حذف مهمة فرعية متكررة
+انتخاب چند کار عقب‌افتاده و انتقال با هم	Select several overdue tasks and move them together	Выбирать несколько просроченных задач и переносить вместе	اختيار عدة مهام متأخرة ونقلها معًا
+نوشته‌ات هنوز ذخیره نشده. ذخیره شود؟	Your text isn’t saved yet. Save it?	Текст ещё не сохранён. Сохранить?	نصّك لم يُحفظ بعد. هل تحفظه؟
+تغییرها هنوز ذخیره نشده. کنار گذاشته شود؟	Your changes aren’t saved yet. Discard them?	Изменения не сохранены. Отменить их?	التغييرات لم تُحفظ بعد. هل تتجاهلها؟
+ذخیره نشود	Don’t save	Не сохранять	عدم الحفظ
+ادامهٔ نوشتن	Keep writing	Продолжить	متابعة الكتابة
+«{0}» از کدام روزها حذف شود؟	Delete “{0}” from which days?	Из каких дней удалить «{0}»?	من أي أيام تُحذف «{0}»؟
+فقط امروز	Today only	Только сегодня	اليوم فقط
+فقط همین روز	This day only	Только этот день	هذا اليوم فقط
+«{0}» از همهٔ روزها حذف شد	“{0}” deleted from every day	«{0}» удалено из всех дней	حُذفت «{0}» من كل الأيام
+انتخاب چند کار	Select several	Выбрать несколько	اختيار عدة مهام
+انتخاب همه	Select all	Выбрать все	اختيار الكل
+پایان انتخاب	Done selecting	Закончить выбор	إنهاء الاختيار
+{0} کار انتخاب شد	{0} selected	Выбрано: {0}	تم اختيار {0}
+کارها را انتخاب کن	Select tasks	Выберите задачи	اختر المهام
+به امروز	To today	На сегодня	إلى اليوم
+روز دلخواه…	Pick a day…	Выбрать день…	اختيار يوم…
+کار زمان‌دار سر ساعت خودش می‌رود؛ اگر پر باشد، اولین وقت خالی بعد از آن.	A timed task keeps its own time; if that is taken, it goes to the next free time.	Задача со временем сохранит своё время; если оно занято – ближайшее свободное.	المهمة ذات الوقت تحتفظ بوقتها؛ وإن كان مشغولًا فأول وقت فارغ بعده.
+{0} کار به امروز منتقل شد	{0} tasks moved to today	Перенесено на сегодня: {0}	نُقلت {0} مهام إلى اليوم
+{0} کار به فردا منتقل شد	{0} tasks moved to tomorrow	Перенесено на завтра: {0}	نُقلت {0} مهام إلى الغد
+{0} کار به روز انتخابی منتقل شد	{0} tasks moved to the chosen day	Перенесено на выбранный день: {0}	نُقلت {0} مهام إلى اليوم المختار`;
   /* ===================== v2.1: language (fa / en / ru / ar) ===================== */
   // The app is written in Persian. For other languages the screen text is translated as it is drawn:
   // whole strings first, then "{0}" templates, then known phrases inside longer strings.
@@ -4433,7 +4482,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   // no slotStep marker and is expanded once: each old 15-minute key becomes three 5-minute keys.
   const STEP = 5;
   // every new feature can be switched off in Settings › «⚡ ثبت سریع و امکانات»
-  const FEAT_DEF = { exitAsk:1, qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1, dayCl:1, anim:1, perTasks:1, game:1, sky:1, recCl:1, clRest:1, doneLast:1, clRing:1, qaHelp:1, clAuto:1, odFix:1, clTpl:1, tagDay:1, tagWeek:0, workHours:1, cdDay:1, recDayTime:1, nowCl:1, perTop:1 };
+  const FEAT_DEF = { exitAsk:1, editAsk:1, clDelAsk:1, ovMulti:1, qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1, dayCl:1, anim:1, perTasks:1, game:1, sky:1, recCl:1, clRest:1, doneLast:1, clRing:1, qaHelp:1, clAuto:1, odFix:1, clTpl:1, tagDay:1, tagWeek:0, workHours:1, cdDay:1, recDayTime:1, nowCl:1, perTop:1 };
   // the parsed flags are kept until the stored text changes (feat() runs for every row of every view)
   let _featRaw = null, _featObj = {};
   function feat(k){ try{ const raw = lsGet('plannerFeatures')||'{}'; if(raw!==_featRaw){ _featObj = JSON.parse(raw)||{}; _featRaw = raw; } if(k in _featObj) return !!_featObj[k]; }catch(e){} return !!FEAT_DEF[k]; }
@@ -5196,6 +5245,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     durBox.style.display=''; document.getElementById('durLabel').style.display='';
     timeRow.style.display = ''; timeLabel.style.display = '';
     mSetTimeToggle.style.display = 'none';
+    document.getElementById('clInput').value = ''; editSig0 = editSig();
     ovl.classList.add('open'); setTimeout(()=>mInput.focus(),50);
   }
   // opens the shared edit sheet for a task that belongs to a day but has no fixed hour
@@ -5211,6 +5261,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     mSetTimeToggle.style.display = '';
     setUntimedWantsTime(false); // also calls renderMWhen()
     updRemUI(false);
+    document.getElementById('clInput').value = ''; editSig0 = editSig();
     ovl.classList.add('open'); setTimeout(()=>mInput.focus(),50);
   }
 
@@ -5345,8 +5396,17 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   });
 
   document.getElementById('mCancel').addEventListener('click', closeEdit);
-  ovl.addEventListener('click', e=>{ if(e.target===ovl) closeEdit(); });
+  ovl.addEventListener('click', e=>{ if(e.target===ovl && !ovl.leaveAsk()) closeEdit(); });
   function closeEdit(){ ovl.classList.remove('open'); }
+  let editSig0 = '';
+  function editSig(){ return JSON.stringify([mInput.value.trim(), curDone, curPriority, curColor, curTag, curDur, hourSel.value, minSel.value, curY, curMo, curDa, curWantsTime,
+    curChecklist, curAtt, curRem, document.getElementById('clInput').value.trim()]); }
+  function editHasText(){ return !!(mInput.value.trim() || curChecklist.length || curAtt.length || document.getElementById('clInput').value.trim()); }
+  guardSheet(ovl, {
+    dirty: ()=> editSig()!==editSig0 && (editHasText() || !!(editMode==='untimed' ? curUntimedId : keysToClear.length)),   // a new task with nothing written needs no question
+    canSave: ()=> !!mInput.value.trim(),
+    save: ()=>{ addChecklistItem(); document.getElementById('mSave').click(); },
+    drop: closeEdit });
 
   // custom confirm
   const cOvl = document.getElementById('confirmOvl');
@@ -5356,6 +5416,28 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   document.getElementById('confirmNo').onclick = ()=>{ cOvl.classList.remove('open'); confirmAction = null; };
   cOvl.addEventListener('click', e=>{ if(e.target===cOvl){ cOvl.classList.remove('open'); confirmAction=null; } });
   function askConfirm(msg, action){ document.getElementById('confirmMsg').textContent = msg; confirmAction = action; cOvl.classList.add('open'); }
+
+  // a question with two answers and a way back: a and b are [label, action]; closing it any other way = the way back
+  const choiceOvl = document.getElementById('choiceOvl');
+  function askChoice(msg, a, b, noLabel){
+    document.getElementById('choiceMsg').textContent = msg;
+    [['choiceA',a],['choiceB',b]].forEach(p=>{ const el = document.getElementById(p[0]); el.style.display = p[1] ? '' : 'none'; if(!p[1]) return;
+      el.textContent = p[1][0]; el.onclick = async ()=>{ choiceOvl.classList.remove('open'); await p[1][1](); }; });
+    document.getElementById('choiceNo').textContent = noLabel || 'انصراف';
+    choiceOvl.classList.add('open');
+  }
+  document.getElementById('choiceNo').onclick = ()=> choiceOvl.classList.remove('open');
+  choiceOvl.addEventListener('click', e=>{ if(e.target===choiceOvl) choiceOvl.classList.remove('open'); });
+  // unsaved text: a sheet given a guard asks before Back, ×, a swipe down or a tap outside closes it (setting «editAsk»)
+  function guardSheet(el, o){
+    el.leaveAsk = ()=>{
+      if(!feat('editAsk') || !el.classList.contains('open') || !o.dirty()) return false;
+      try{ if(document.activeElement && el.contains(document.activeElement)) document.activeElement.blur(); }catch(e){}
+      askChoice(o.canSave() ? 'نوشته‌ات هنوز ذخیره نشده. ذخیره شود؟' : 'تغییرها هنوز ذخیره نشده. کنار گذاشته شود؟',
+        o.canSave() ? ['ذخیره', o.save] : null, ['ذخیره نشود', o.drop], 'ادامهٔ نوشتن');
+      return true;
+    };
+  }
 
   /* ===================== day grouping (shared by month/year/agenda) ===================== */
   function groupDayEntries(y,mo,da){
@@ -5454,7 +5536,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   function overdueTask(item){
     if(item.type==='untimed'){ const it = getUntimed(item.y,item.mo,item.da).find(x=>x.id===item.id); return it ? { kind:'untimed', y:item.y,mo:item.mo,da:item.da, it, ref:'u|'+it.id } : null; }
     if(item.type==='timed'){ const g = findGroupAt(item.y,item.mo,item.da,item.h,item.m); return g && !g.isRecurring ? { kind:'timed', y:item.y,mo:item.mo,da:item.da, g, ref:'t|'+g.keys[0] } : null; }
-    return null;
+    const r = getRecurringForDay(item.y,item.mo,item.da).find(x=>x.id===item.id);
+    return r ? { kind:'recurring', y:item.y,mo:item.mo,da:item.da, g:r, ref:'r|'+r.exKey } : null;
   }
   async function moveOverdueToToday(item){
     const t = new Date(), task = overdueTask(item); if(!task) return;
@@ -5756,16 +5839,34 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   const rptOpenBtnEl = (()=>{ const b = document.createElement('button'); b.className='addRow rptOpenBtn'; b.id='rptOpen'; b.type='button';
     b.textContent='📄 گزارش برای مشاور (PDF، نمودار، اعتبار تیک‌ها)'; b.style.marginTop='10px';
     const w = document.getElementById('repWrap'); w.parentNode.insertBefore(b, w); return b; })();
+  // choosing several overdue tasks to move together (setting «ovMulti»); null = not choosing
+  let ovSel = null;
+  const ovKey = x=> x.type+'|'+(x.exKey || x.id || x.keys[0]);
+  document.querySelectorAll('.tab').forEach(t=> t.addEventListener('click', ()=>{ ovSel = null; }, true));
+  async function moveOverdueSel(items, y,mo,da){
+    const now = new Date(), day = isoDate(y,mo,da), today = todayISOStr();
+    if(day<today){ toast('این زمان گذشته است؛ زمان دیگری را انتخاب کنید', 3200); return; }
+    const snap = snapshotData(), nowMin = now.getHours()*60+now.getMinutes()+5; let n = 0;
+    items.forEach(x=>{ const task = overdueTask(x); if(!task) return;
+      const own = task.g && task.g.h!=null ? task.g.h*60+task.g.m : null;   // its own hour, or the next free time after it
+      if(moveTaskTo(task, y,mo,da, day===today && own!=null ? Math.max(own, nowMin) : undefined)) n++; });
+    ovSel = null; await saveAll(); refreshVisibleViews();
+    const tm = addDays(now,1);
+    undoToast(fa(n)+(day===today ? ' کار به امروز منتقل شد' : day===isoDate(tm.getFullYear(),tm.getMonth()+1,tm.getDate()) ? ' کار به فردا منتقل شد' : ' کار به روز انتخابی منتقل شد'), snap);
+  }
   function renderReport(){
     const wrap = document.getElementById('repWrap');
     const chartHtml = weeklyChartHTML();
 
     const overdue = getOverdueItems();
+    if(ovSel && (overdue.length<2 || !feat('ovMulti'))) ovSel = null;
+    const sel = ovSel;
     let ovHtml = '<div class="repsec overdue">عقب‌افتاده در ۱۴ روز اخیر'
                + (overdue.length ? '<span class="ovdCountPill">'+fa(overdue.length)+'</span>' : '')
                + '</div>'
-               + (overdue.length>1 ? '<div class="ovdBulk"><button type="button" class="schip" id="ovAllToday">همه به امروز</button></div>' : '');
-    const showAll = !!window.__ovShowAll, LIMIT = 8;
+               + (overdue.length>1 ? '<div class="ovdBulk">'+(sel ? '<button type="button" class="schip" id="ovSelAll">انتخاب همه</button><button type="button" class="schip" id="ovSelEnd">پایان انتخاب</button>'
+                   : '<button type="button" class="schip" id="ovAllToday">همه به امروز</button>'+(feat('ovMulti') ? '<button type="button" class="schip" id="ovSelGo">انتخاب چند کار</button>' : ''))+'</div>' : '');
+    const showAll = !!window.__ovShowAll || !!sel, LIMIT = 8;
     if(overdue.length===0){
       ovHtml += '<div class="repempty">چیزی عقب نیفتاده 🎉</div>';
     } else {
@@ -5774,23 +5875,45 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
         const [jy,jm,jd] = toJalaali(item.y,item.mo,item.da);
         const whenTxt = JALALI_MONTHS[jm-1]+' '+fa(jd)+(item.type==='timed' ? ' — '+fa(item.h)+':'+fa(pad2(item.m)) : item.type==='recurring' ? ' — 🔁 تکرارشونده' : ' — بدون زمان مشخص');
         const actionsHtml = item.type==='recurring'
-          ? '<button class="utbtn" type="button" data-ovact="done" data-ovidx="'+i+'">انجام شد</button>'
+          ? (feat('odFix') ? '<button class="utbtn" type="button" data-ovact="when" data-ovidx="'+i+'">روز و ساعت دلخواه</button>' : '')
+          + '<button class="utbtn" type="button" data-ovact="done" data-ovidx="'+i+'">انجام شد</button>'
           + '<button class="utbtn del" type="button" data-ovact="skip" data-ovidx="'+i+'">رد کردن این نوبت</button>'
           : '<button class="utbtn" type="button" data-ovact="today" data-ovidx="'+i+'">انتقال به امروز</button>'
           + (feat('odFix') ? '<button class="utbtn" type="button" data-ovact="when" data-ovidx="'+i+'">روز و ساعت دلخواه</button>' : '')
           + '<button class="utbtn" type="button" data-ovact="done" data-ovidx="'+i+'">انجام شد</button>'
           + '<button class="utbtn del" type="button" data-ovact="del" data-ovidx="'+i+'">حذف</button>';
+        if(sel) return '<div class="ovdItem sel'+(sel.has(ovKey(item))?' on':'')+'" role="checkbox" aria-checked="'+sel.has(ovKey(item))+'" tabindex="0" data-ovsel="'+i+'">'
+             + '<span class="ovdTick"></span><div class="ovdBody"><div class="ovdWhen">'+whenTxt+'</div><div class="ovdTxt">'+ut(item.text)+'</div></div></div>';
         return '<div class="ovdItem" data-ovact="edit" data-ovidx="'+i+'">'
              + '<div class="ovdWhen">'+whenTxt+'</div>'
              + '<div class="ovdTxt">'+ut(item.text)+'</div>'
              + '<div class="ovdActions">'+actionsHtml+'</div></div>';
       }).join('')
       + (!showAll && overdue.length>LIMIT ? '<button type="button" class="addRow alt" id="ovMore">نمایش همه ('+fa(overdue.length)+')</button>' : '')
+      + (sel ? '<div class="ovdBar" id="ovSelBar"><div class="ovdBarN" id="ovSelN"></div><div class="ovdBarBtns"><button type="button" class="schip" data-ovmv="today">به امروز</button>'
+          + '<button type="button" class="schip" data-ovmv="tomorrow">به فردا</button><button type="button" class="schip" data-ovmv="day">روز دلخواه…</button></div>'
+          + '<div class="holiNote">کار زمان‌دار سر ساعت خودش می‌رود؛ اگر پر باشد، اولین وقت خالی بعد از آن.</div></div>' : '')
       + '<div class="holiNote">کارهای ناتمامِ قدیمی‌تر از ۱۴ روز اینجا نمی‌آیند تا فهرست شلوغ نشود؛ در نمای روزانه و ماهانه و جستجو هنوز هستند.</div>';
     }
     wrap.innerHTML = chartHtml + '<div id="rptOpenSlot"></div>' + ovHtml;
     document.getElementById('rptOpenSlot').appendChild(rptOpenBtnEl);
     const more = document.getElementById('ovMore'); if(more) more.onclick = ()=>{ window.__ovShowAll = true; renderReport(); };
+    const selGo = document.getElementById('ovSelGo'); if(selGo) selGo.onclick = ()=>{ ovSel = new Set(); renderReport(); };
+    if(sel){
+      const rows = [...wrap.querySelectorAll('[data-ovsel]')], btns = [...wrap.querySelectorAll('[data-ovmv]')];
+      const paint = ()=>{ rows.forEach(el=>{ const on = sel.has(ovKey(overdue[+el.dataset.ovsel])); el.classList.toggle('on', on); el.setAttribute('aria-checked', String(on)); });
+        document.getElementById('ovSelN').textContent = sel.size ? fa(sel.size)+' کار انتخاب شد' : 'کارها را انتخاب کن';
+        btns.forEach(b=>{ b.disabled = !sel.size; }); };
+      const flip = el=>{ const k = ovKey(overdue[+el.dataset.ovsel]); if(sel.has(k)) sel.delete(k); else sel.add(k); paint(); };
+      rows.forEach(el=>{ el.onclick = ()=> flip(el); el.onkeydown = e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); flip(el); } }; });
+      document.getElementById('ovSelAll').onclick = ()=>{ const all = sel.size===overdue.length; sel.clear(); if(!all) overdue.forEach(x=> sel.add(ovKey(x))); paint(); };
+      document.getElementById('ovSelEnd').onclick = ()=>{ ovSel = null; renderReport(); };
+      btns.forEach(b=>{ b.onclick = ()=>{ const items = overdue.filter(x=> sel.has(ovKey(x))), n = new Date(), tm = addDays(n,1);
+        if(b.dataset.ovmv==='today') moveOverdueSel(items, n.getFullYear(), n.getMonth()+1, n.getDate());
+        else if(b.dataset.ovmv==='tomorrow') moveOverdueSel(items, tm.getFullYear(), tm.getMonth()+1, tm.getDate());
+        else openDatePicker(tm.getFullYear(), tm.getMonth()+1, tm.getDate(), (y,mo,da)=> moveOverdueSel(items, y,mo,da)); }; });
+      paint();
+    }
     const allT = document.getElementById('ovAllToday');
     if(allT) allT.onclick = ()=> askConfirm('همهٔ '+fa(overdue.filter(x=>x.type!=='recurring').length)+' کار عقب‌افتاده به امروز منتقل شوند؟', async ()=>{
       const snap = snapshotData();
@@ -6139,13 +6262,22 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
       document.getElementById('recEndText').textContent = fa(jd)+' '+JALALI_MONTHS[jm-1]+' '+fa(jy); }
     updRecRem();
     document.getElementById('recurAddBtn').textContent='💾 ذخیرهٔ تغییرات';
-    document.getElementById('recurCancelEdit').style.display='';
+    document.getElementById('recurCancelEdit').style.display=''; recSig0 = recSig();
     recurOvl.querySelector('.sheet').scrollTop = 0; recurInput.focus();
   }
   function syncRecCl(){ const on = feat('recCl'); ['recClLabel','recCl','recClNote'].forEach(id=>{ const el = document.getElementById(id); if(el) el.style.display = on ? '' : 'none'; }); }
   syncRecCl(); document.addEventListener('featchange', syncRecCl);
   document.getElementById('recurCancelEdit').onclick = ()=>{ recurInput.value=''; resetRecurForm(); };
 
+  let recSig0 = '';
+  function recTexts(){ return [recurInput.value.trim(), recDescEl.value.trim(), document.getElementById('recCl').value.trim()]; }
+  function recSig(){ return JSON.stringify([recTexts(), recFreq, recDows, recPriority, recColor, recHasTime, recEndISO, recRemN, recRemT, recRemOff, recPerDay, recDt,
+    ['recEverySel','recHourSel','recMinSel','recDurSel'].map(i=>document.getElementById(i).value)]); }
+  guardSheet(recurOvl, {
+    dirty: ()=> recEditId ? recSig()!==recSig0 : recTexts().some(Boolean),
+    canSave: ()=> !!recurInput.value.trim(),
+    save: async ()=>{ await document.getElementById('recurAddBtn').onclick(); if(!recurInput.value) recurOvl.classList.remove('open'); },   // still filled in = something is missing (no weekday picked)
+    drop: ()=>{ recurInput.value=''; resetRecurForm(); recurOvl.classList.remove('open'); } });
   function openRecurSheet(){ renderRecurList(); recurOvl.classList.add('open'); }
   // edit one recurring task directly: the sheet opens on that rule with a "save" button
   function openRecurFor(x){
@@ -6180,8 +6312,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     }).join('');
   }
   document.getElementById('openRecurBtn').onclick = openRecurSheet;
-  document.getElementById('recurClose').onclick = ()=> recurOvl.classList.remove('open');
-  recurOvl.addEventListener('click', e=>{ if(e.target===recurOvl) recurOvl.classList.remove('open'); });
+  document.getElementById('recurClose').onclick = ()=>{ if(!recurOvl.leaveAsk()) recurOvl.classList.remove('open'); };
+  recurOvl.addEventListener('click', e=>{ if(e.target===recurOvl && !recurOvl.leaveAsk()) recurOvl.classList.remove('open'); });
   document.getElementById('recurAddBtn').onclick = async ()=>{
     const v = recurInput.value.trim(); if(!v) return;
     if(recFreq==='weekly' && recDows.length===0){ askConfirm('حداقل یک روزِ هفته رو انتخاب کن.', ()=>{}); return; }
@@ -6703,7 +6835,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     openScheduleFromBacklog(task.g||task.it);
     schedMove = task;
     document.getElementById('schedTitle').textContent = 'انتقال به روز و ساعت دلخواه';
-    if(task.kind==='timed'){
+    if(task.g && task.g.h!=null){
       schedHour.value = task.g.h; schedMin.value = task.g.m; schedDurVal = Math.max(STEP, task.g.mins||15); updSchedDurUI();
       if(schedHour.selectedIndex<0) schedHour.value = 9;
       if(schedMin.selectedIndex<0) schedMin.value = 0;
@@ -6711,10 +6843,13 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
       if(+schedHour.value*60 + +schedMin.value <= now.getHours()*60+now.getMinutes()){ const t = addDays(now,1); schedY = t.getFullYear(); schedMo = t.getMonth()+1; schedDa = t.getDate(); updSchedDateLabel(); }
     } else schedUntimedToggle.click();
   }
-  // puts a timed or untimed task on a day; keys = its time slots there, null = no fixed time
+  // puts a task on a day; keys = its time slots there, null = no fixed time. A recurring occurrence becomes a task of its own
+  // there and leaves its old day; the rule and its other days stay as they are
   function placeTask(task, y,mo,da, keys){
-    const src = task.g || task.it, from = task.kind==='timed' ? 't|'+task.g.keys[0] : 'u|'+task.it.id, dk = untimedKey(y,mo,da);
-    if(task.kind==='timed') task.g.keys.forEach(k=> delete entries[k]); else deleteUntimed(task.y,task.mo,task.da,task.it.id);
+    const src = task.g || task.it, from = task.kind==='timed' ? 't|'+task.g.keys[0] : task.kind==='recurring' ? 'r|'+task.g.exKey : 'u|'+task.it.id, dk = untimedKey(y,mo,da);
+    if(task.kind==='timed') task.g.keys.forEach(k=> delete entries[k]);
+    else if(task.kind==='recurring'){ const l = clGet(from); if(l && l.length) checklists[from] = l; else delete checklists[from]; recurEx[task.g.exKey] = { deleted:true }; }
+    else deleteUntimed(task.y,task.mo,task.da,task.it.id);
     if(keys){ keys.forEach(k=>{ entries[k] = timedEntry(src.text, false, src.priority||0, src.color, src.tag, task.kind==='timed' ? src.rem : undefined); }); moveRef(from, 't|'+keys[0]); return; }
     const it = task.kind==='untimed' ? Object.assign({}, task.it, { done:false }) : { id:genId(), text:src.text, done:false, priority:src.priority||0 };
     if(src.tag) it.tag = src.tag;
@@ -7217,6 +7352,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     if(!t){ t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
     t.innerHTML = esc(msg)+' <button type="button" class="undoBtn">برگرداندن</button>'; t.classList.add('show','withAct');
     t.querySelector('.undoBtn').onclick = async ()=>{ applyData(JSON.parse(snap)); await saveAll(); renderWeek(); refreshVisibleViews();
+      if(qaItem && document.getElementById('qaOvl').classList.contains('open')) qaRenderCL();
       t.classList.remove('show','withAct'); };
     clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show','withAct'), 6000);
   }
@@ -7776,6 +7912,21 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     openPomodoro((it.g||it.it).text);
   };
   document.getElementById('qaClose').onclick = ()=> document.getElementById('qaOvl').classList.remove('open');
+  const clSame = (a,b)=> a.id===b.id || a.text===b.text;
+  function clInRule(ref, x){ const r = clRuleOf(ref); return !!r && r.cl.some(y=>clSame(y,x)); }
+  function clRemove(ref, x){ const l = clEnsure(ref), i = l.findIndex(y=>y.id===x.id); if(i>=0) l.splice(i,1);
+    // an emptied occurrence of a recurring task stays stored as an empty list; without it the rule's own checklist would come back
+    if(!l.length && !clRuleOf(ref)) delete checklists[ref]; }
+  async function qaClDrop(ref, x){ clRemove(ref, x); await saveAll(); qaRenderCL(); refreshVisibleViews(); }
+  // from every day: the rule, this day and the days from today on; what was recorded on earlier days stays as it was
+  async function qaClDropAll(ref, x){
+    const r = clRuleOf(ref); if(!r) return;
+    const snap = snapshotData(), today = todayISOStr(), pre = 'r|'+r.id+'|';
+    r.cl = r.cl.filter(y=>!clSame(y,x)); if(!r.cl.length) delete r.cl;
+    Object.keys(checklists).forEach(k=>{ if(!k.startsWith(pre) || (k!==ref && k.slice(pre.length)<today)) return;
+      const y = checklists[k].find(z=>clSame(z,x)); if(y) clRemove(k, y); });
+    await saveAll(); qaRenderCL(); refreshVisibleViews(); undoToast('«'+x.text+'» از همهٔ روزها حذف شد', snap);
+  }
   document.getElementById('qaOvl').addEventListener('click', async e=>{
     if(e.target.id==='qaOvl'){ e.target.classList.remove('open'); return; }
     if(!qaItem || !qaItem.ref || !e.target.closest('#qaChecklist')) return;
@@ -7784,9 +7935,13 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     const tp = e.target.closest('[data-qatpl]'); if(tp){ const t = clTpls()[+tp.dataset.qatpl]; if(!t) return; const n = addTplItems(clEnsure(qaItem.ref), t);
       if(n){ const l = clGet(qaItem.ref), tk = taskByRef(qaItem.ref); if(tk && taskDone(tk) && l.some(x=>!x.done) && feat('clAuto')) clAfterToggle(qaItem.ref); }
       qaClEdit = -1; await saveAll(); openTaskActions(qaItem); refreshVisibleViews(); toast(n ? '✓ '+fa(n)+' مورد از قالب «'+t.name+'» اضافه شد' : 'همهٔ موارد این قالب از قبل هست'); return; }
-    const del = e.target.closest('[data-qadel]'); if(del){ const l = clEnsure(qaItem.ref); l.splice(+del.dataset.qadel,1);
-      // an emptied occurrence of a recurring task stays stored as an empty list; without it the rule's own checklist would come back
-      if(!l.length && !clRuleOf(qaItem.ref)) delete checklists[qaItem.ref]; qaClEdit = -1; await saveAll(); qaRenderCL(); refreshVisibleViews(); return; }
+    const del = e.target.closest('[data-qadel]'); if(del){ const ref = qaItem.ref, x = (clGet(ref)||[])[+del.dataset.qadel]; if(!x) return;
+      qaClEdit = -1;
+      // still part of the rule's own checklist: ask whether it goes from this day only or from every day (setting «clDelAsk»)
+      if(feat('clDelAsk') && clInRule(ref, x)) askChoice('«'+x.text+'» از کدام روزها حذف شود؟',
+        [ref.split('|')[2]===todayISOStr() ? 'فقط امروز' : 'فقط همین روز', ()=> qaClDrop(ref, x)], ['همهٔ روزها', ()=> qaClDropAll(ref, x)]);
+      else await qaClDrop(ref, x);
+      return; }
     const ed = e.target.closest('[data-qaed]'); if(ed){ if(qaClEdit>=0) await qaClCommit(); qaClEdit = +ed.dataset.qaed; qaRenderCL(); return; }
     const c = e.target.closest('[data-qacl]'); if(!c) return;
     if(qaClEdit>=0) await qaClCommit();
@@ -7811,16 +7966,17 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   // where a task would land on a day: its own time if free, else the next free time that day, else untimed
   function landing(item, y,mo,da, fromMin){
     const g = item.g; if(!g || g.h==null) return { untimed:true };
-    const ign = (item.y===y && item.mo===mo && item.da===da) ? g.keys : null, mins = Math.max(STEP, g.mins||15);
+    const ign = (item.kind!=='recurring' && item.y===y && item.mo===mo && item.da===da) ? g.keys : null, mins = Math.max(STEP, g.mins||15);
     const start = fromMin!=null ? fromMin : g.h*60+g.m;
     return nextFreeAt(y,mo,da,start,mins,ign) || { untimed:true };
   }
   function qaRenderFix(item, done, isPast){
     const box = document.getElementById('qaFix'); box.innerHTML = '';
-    if(done || !isPast || item.kind==='recurring') return;
+    const rec = item.kind==='recurring', rule = rec && item.g.exKey ? ruleOfEx(item.g.exKey) : null;
+    if(done || !isPast || (rec && (!rule || rule.pt))) return;   // a missed prayer is not carried over
     let h = '';
     const ref = item.ref, l = clGet(ref), dn = l ? l.filter(x=>x.done).length : 0;
-    if(feat('clRest') && l && dn>0 && dn<l.length)
+    if(feat('clRest') && !rec && l && dn>0 && dn<l.length)
       h += '<button class="btn save qaFixRest" type="button" data-fix="rest">↪ '+fa(l.length-dn)+' مورد باقی‌مانده به فردا</button>'
         + '<div class="setNote">موارد انجام‌شده همین‌جا ثبت می‌مانند و این کار انجام‌شده حساب می‌شود.</div>';
     if(feat('odFix')){
@@ -7854,6 +8010,11 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
       deleteUntimed(item.y,item.mo,item.da,src.id);
       (untimed[untimedKey(y,mo,da)] = untimed[untimedKey(y,mo,da)]||[]).push(Object.assign({}, src, { done:false }));
       return '«'+src.text+'» رفت به '+qaDayText(new Date(y,mo-1,da));
+    }
+    if(item.kind==='recurring'){
+      const g = item.g, L = landing(item, y,mo,da, fromMin), to = '«'+g.text+'» رفت به '+qaDayText(new Date(y,mo-1,da));
+      placeTask(item, y,mo,da, L.untimed ? null : L.nk);
+      return to + (!L.untimed ? ' ساعت '+tmFmt(L.h,L.m) : g.h!=null ? ' (بدون زمان مشخص؛ وقت خالی نبود)' : '');
     }
     return '';
   }
@@ -9723,6 +9884,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     if(tm && tm.style.display!=='none'){ document.getElementById('toolsToggle').click(); return true; }
     const rp = document.getElementById('rptPage');
     if(rp && rp.classList.contains('open')){ document.getElementById('rptPageClose').click(); return true; }
+    if(ovSel && document.getElementById('viewReport').classList.contains('active')){ ovSel = null; renderReport(); return true; }
     const home = document.querySelector('.tab[data-view="week"]');
     if(home && !home.classList.contains('active')){ home.click(); return true; }
     if(!feat('exitAsk') || !(window.PlannerNative && window.PlannerNative.exitApp)) return false;
@@ -9795,7 +9957,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     const sheet = ovl.querySelector('.sheet'); if(!sheet || sheet.querySelector('.sheetX')) return;
     const x = document.createElement('button'); x.type = 'button'; x.className = 'sheetX'; x.setAttribute('aria-label','بستن'); x.title = 'بستن';
     x.innerHTML = '<svg viewBox="0 0 12 12" fill="none"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>';
-    x.onclick = e=>{ e.stopPropagation();
+    x.onclick = e=>{ e.stopPropagation(); if(ovl.leaveAsk && ovl.leaveAsk()) return;
       // use the sheet's own close / cancel button when it has one, so its clean-up runs too
       // a real "close" button wins over a "cancel" one (in some sheets «انصراف» only cancels an edit and keeps the sheet open)
       const bs = [...sheet.querySelectorAll('button')].filter(b=>b!==x);
