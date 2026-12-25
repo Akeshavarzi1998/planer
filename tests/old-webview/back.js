@@ -1,0 +1,21 @@
+const {open,sleep}=require('./cdp.js');const [,,app,...vs]=process.argv;
+(async()=>{await Promise.all(vs.map(async v=>{const b=await open(v,{w:412,h:846});
+ await b.init(`localStorage.setItem('plannerOnboarded','1');window.__exit=0;window.PlannerNative={exitApp:function(){window.__exit++}};`);
+ await b.go('file://'+app+'/app/src/main/assets/index.html',2200);const J=e=>b.ev(e);
+ const back=async()=>{const r=await J('!!plannerBack()');await sleep(350);return r};
+ const st=()=>J(`[(document.querySelector('.view.active')||{}).id,[].map.call(document.querySelectorAll('.ovl.open'),function(x){return x.id}).join('+'),document.getElementById('toolsMenu').style.display!=='none'?'menu':'',document.getElementById('rptPage').classList.contains('open')?'rpt':'',__exit].join(',')`);
+ const res=[];const T=(n,g,w)=>{res.push((g===w?'ok ':'FAIL ')+n+(g===w?'':' got '+g+' want '+w));};
+ await b.tap('.tab[data-view=month]');await back();T('month->week',await st(),'viewWeek,,,,0');
+ await b.tap('#toolsToggle');await back();T('menu closes',await st(),'viewWeek,,,,0');
+ await b.tap('.tab[data-view=day]');await b.tap('#dAdd');await back();T('sheet closes, stays on day',await st(),'viewDay,,,,0');
+ await b.tap('#toolsToggle');await b.tap('#openSettingsBtn');await b.tap('#accFeatures .accHead');T('settings page open',await J("document.querySelector('#settingsOvl .sheet').classList.contains('inPage')"),true);
+ await back();T('settings page->list',await st(),'viewDay,settingsOvl,,,0');await back();T('settings closes',await st(),'viewDay,,,,0');
+ await J("askConfirm('x',function(){window.__bad=1})");await back();T('confirm = cancel',await st()+(await J('window.__bad||0'))+(await J('confirmAction===null')),'viewDay,,,,00true');
+ await J("document.getElementById('rptPage').classList.add('open')");await back();T('report page closes',await st(),'viewDay,,,,0');
+ await back();T('day->week',await st(),'viewWeek,,,,0');
+ await back();T('asks',await st(),'viewWeek,exitOvl,,,0');await sleep(300);await b.shot('/tmp/s/exit-'+v+'.png');
+ await back();T('back again = stay',await st(),'viewWeek,,,,0');
+ await back();await b.tap('#exitStay');T('stay',await st(),'viewWeek,,,,0');
+ await back();await b.tap('#exitGo');T('leave',await st(),'viewWeek,,,,1');
+ await J("setFeat&&setFeat('exitAsk',0)");T('setting off: leaves directly',await back(),false);
+ console.log(v,res.join('\n   '),b.errs);b.close();}));process.exit()})().catch(e=>{console.log(e);process.exit(1)})

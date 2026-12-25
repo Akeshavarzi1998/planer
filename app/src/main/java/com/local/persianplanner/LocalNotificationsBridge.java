@@ -46,6 +46,11 @@ public final class LocalNotificationsBridge {
     }
 
     @JavascriptInterface
+    public void exitApp() {
+        activity.exitApp();
+    }
+
+    @JavascriptInterface
     public void requestNotificationsPermission(String callbackId) {
         activity.requestNotificationAccess(callbackId);
     }

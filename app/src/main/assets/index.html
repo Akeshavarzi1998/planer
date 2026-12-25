@@ -1528,6 +1528,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   }
 </style>
 </head>
+<script src="./compat.js"></script>
 <body>
 
 <div class="lockWrap hidden boot" id="lockWrap">
@@ -1803,6 +1804,16 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   </div>
 </div>
 
+<div class="ovl" id="exitOvl" role="dialog" aria-modal="true" aria-labelledby="exitMsg">
+  <div class="sheet">
+    <p id="exitMsg">می‌خواهید از برنامه خارج شوید؟</p>
+    <div class="row">
+      <button class="btn save" id="exitStay" type="button">ماندن در برنامه</button>
+      <button class="btn ghost" id="exitGo" type="button">خروج</button>
+    </div>
+  </div>
+</div>
+
 <!-- notification / reminder settings sheet -->
 <div class="ovl" id="notifOvl">
   <div class="sheet">
@@ -1952,6 +1963,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
         <button class="toggle" type="button" data-f="dayCl" data-t="چک‌لیست کارها در صفحهٔ روز (تیک با یک لمس)">چک‌لیست کارها در صفحهٔ روز (تیک با یک لمس)</button>
         <button class="toggle" type="button" data-f="nowCl" data-t="چک‌لیست و تیک در کارت «همین الان / کار بعدی امروز»">چک‌لیست و تیک در کارت «همین الان / کار بعدی امروز»</button>
         <button class="toggle" type="button" data-f="perTop" data-t="کارهای ماه و سال بالای صفحهٔ ماهانه و سالانه">کارهای ماه و سال بالای صفحهٔ ماهانه و سالانه</button>
+        <button class="toggle" type="button" data-f="exitAsk" data-t="پرسش «خارج می‌شوید؟» با دکمهٔ برگشت">پرسش «خارج می‌شوید؟» با دکمهٔ برگشت</button>
         <button class="toggle" type="button" data-f="odFix" data-t="تعیین تکلیف کارهای گذشته (امروز، فردا یا روز و ساعت دیگر)">تعیین تکلیف کارهای گذشته (امروز، فردا یا روز و ساعت دیگر)</button>
         <button class="toggle" type="button" data-f="clRest" data-t="«بقیه به فردا» برای کار نیمه‌کارهٔ چک‌لیست‌دار">«بقیه به فردا» برای کار نیمه‌کارهٔ چک‌لیست‌دار</button>
         <button class="toggle" type="button" data-f="clAuto" data-t="با تیک همهٔ موارد چک‌لیست، خود کار هم انجام‌شده شود">با تیک همهٔ موارد چک‌لیست، خود کار هم انجام‌شده شود</button>
@@ -2331,7 +2343,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
 <!-- scheduling sheet: give a backlog item a day (and optionally an hour) -->
 <div class="ovl" id="schedOvl">
   <div class="sheet">
-    <h2>زمان‌بندی کار</h2>
+    <h2 id="schedTitle">زمان‌بندی کار</h2>
     <p id="schedTaskText" style="font-weight:700;"></p>
     <div class="fieldLabel">روز</div>
     <button type="button" class="dateField" id="schedDateField">
@@ -2550,6 +2562,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
 <script>
   /* ===================== shared helpers ===================== */
   // interface language (settings → «زبان برنامه»); read before anything is drawn
+  window.__plannerScriptOk = 1; // compat.js shows an "update WebView" note when this line never ran
   const LANG = (function(){ try{ const p = JSON.parse(localStorage.getItem('plannerPrefs')||'{}'); return ['fa','en','ru','ar'].includes(p.lang) ? p.lang : 'fa'; }catch(e){ return 'fa'; } })();
   document.documentElement.lang = LANG; document.documentElement.dir = (LANG==='en' || LANG==='ru') ? 'ltr' : 'rtl';
   const LOC = {
@@ -4043,12 +4056,26 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
 ذی‌القعده	Dhu al-Qadah	Зуль-када	ذو القعدة
 ذی‌الحجه	Dhu al-Hijjah	Зуль-хиджа	ذو الحجةدسته‌بندی «کار با زمان مشخص» و «کار بدون زمان مشخص» در ابزارک «کارهای امروز»	Group "Timed tasks" and "Untimed tasks" in the "Today's tasks" widget	Группы «Задачи со временем» и «Задачи без времени» в виджете «Задачи на сегодня»	تجميع «مهام بوقت محدد» و«مهام بلا وقت محدد» في أداة «مهام اليوم»
 چک‌لیست و تیک در کارت «همین الان / کار بعدی امروز»	Checklist and tick on the "Right now / Next today" card	Чек-лист и отметка в карточке «Сейчас / Следующая сегодня»	قائمة التحقق والتأشير في بطاقة «الآن / المهمة التالية اليوم»
-کارهای ماه و سال بالای صفحهٔ ماهانه و سالانه	Month and year tasks at the top of the month and year pages	Задачи месяца и года вверху страниц месяца и года	مهام الشهر والسنة أعلى صفحتي الشهر والسنة`;
+کارهای ماه و سال بالای صفحهٔ ماهانه و سالانه	Month and year tasks at the top of the month and year pages	Задачи месяца и года вверху страниц месяца и года	مهام الشهر والسنة أعلى صفحتي الشهر والسنة
+می‌خواهید از برنامه خارج شوید؟	Do you want to leave the app?	Выйти из приложения?	هل تريد الخروج من التطبيق؟
+ماندن در برنامه	Stay	Остаться	البقاء
+خروج	Leave	Выйти	خروج
+پرسش «خارج می‌شوید؟» با دکمهٔ برگشت	Ask before leaving with the Back button	Спрашивать перед выходом по кнопке «Назад»	السؤال قبل الخروج بزر الرجوع
+روز و ساعت دلخواه	Pick day and time	Выбрать день и время	اختيار اليوم والوقت
+🕘 روز و ساعت دلخواه…	🕘 Pick day and time…	🕘 Выбрать день и время…	🕘 اختيار اليوم والوقت…
+انتقال به روز و ساعت دلخواه	Move to a day and time you pick	Перенести на выбранные день и время	نقل إلى يوم ووقت من اختيارك
+کار به امروز آمد	Task moved to today	Задача перенесена на сегодня	نُقلت المهمة إلى اليوم
+این ساعت کار دیگری دارد؛ ساعت دیگری را انتخاب کنید	Another task is at this time; pick another time	На это время уже есть задача; выберите другое	توجد مهمة أخرى في هذا الوقت؛ اختر وقتًا آخر
+این زمان گذشته است؛ زمان دیگری را انتخاب کنید	This time has passed; pick another time	Это время уже прошло; выберите другое	هذا الوقت مضى؛ اختر وقتًا آخر`;
   /* ===================== v2.1: language (fa / en / ru / ar) ===================== */
   // The app is written in Persian. For other languages the screen text is translated as it is drawn:
   // whole strings first, then "{0}" templates, then known phrases inside longer strings.
   // Text the user typed is wrapped in <bdi class="u"> and is never touched.
   const I18N_RTL = LANG==='fa' || LANG==='ar';
+  // newer regex features are built from strings: an engine that lacks them must not reject the whole script
+  function rxTry(src, flags, old){ try{ return new RegExp(src, flags); }catch(e){ return old; } }
+  const RX_NOT_WORD = rxTry('[\\s\\p{P}\\p{S}]', 'gu', /[\s!-\/:-@\[-`{-~\u00A1-\u00BF\u00D7\u00F7\u060C\u061B\u061F\u066A-\u066D\u2010-\u2027\u2030-\u205E\u2190-\u2BFF\uD800-\uDFFF]/g);
+  const RX_LETTER = rxTry('\\p{L}', 'gu', /[A-Za-z\u00AA\u00B5\u00BA\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02C1\u0370-\u0373\u0376-\u03FF\u0400-\u0481\u048A-\u052F\u0620-\u064A\u066E-\u06D3\u06D5\u06FA-\u06FF]/g);
   const I18N = (function(){
     if(LANG==='fa') return null;
     const col = {en:1, ru:2, ar:3}[LANG];
@@ -4060,13 +4087,15 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
         const parts = k.split(/(\{\d\})/), idx = [];
         let rx = '^';
         for(const s of parts){ const m = /^\{(\d)\}$/.exec(s); if(m){ rx += '(.+?)'; idx.push(+m[1]); } else rx += s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
-        tpl.push({ rx:new RegExp(rx+'$'), idx, v, short: k.replace(/\{\d\}/g,'').replace(/[\s\p{P}\p{S}]/gu,'').length < 6 });
+        tpl.push({ rx:new RegExp(rx+'$'), idx, v, short: k.replace(/\{\d\}/g,'').replace(RX_NOT_WORD,'').length < 6 });
       } else exact.set(k, v);
     }
     // phrases for replacing inside longer strings: longest first, only whole Persian words
     const keys = [...exact.keys()].filter(k=>/[؀-ۿ]/.test(k) && k.length>1 && !/[\n]/.test(k)).sort((a,b)=>b.length-a.length);
     const L = '\\u0600-\\u06FF\\u200c';
-    const frag = keys.length ? new RegExp('(?<!['+L+'])('+keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?!['+L+'])','g') : null;
+    const body = '('+keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?!['+L+'])';
+    // no lookbehind before Chrome 62: there the character in front is captured and put back (group 1)
+    const frag = keys.length ? rxTry('(?<!['+L+'])()'+body, 'g', null) || new RegExp('(^|[^'+L+'])'+body, 'g') : null;
     tpl.sort((a,b)=>b.rx.source.length-a.rx.source.length);
     return { exact, tpl, frag };
   })();
@@ -4099,8 +4128,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     // a list ("۹ صبح، ۲ بعدازظهر"): translate each item
     if(/،\s/.test(core)){ const parts = core.split(/،\s*/), tr = parts.map(p=>trText(p)); if(tr.every(p=>!/[\u0600-\u06FF]/.test(p))) return m0[1] + tr.join(LANG==='ar' ? '، ' : ', ') + m0[3]; }
     // known phrases inside a longer string; if most of it would stay Persian, leave it whole rather than mix languages
-    if(I18N.frag && !window.__noFrag){ I18N.frag.lastIndex = 0; v = core.replace(I18N.frag, k => I18N.exact.get(k));
-      const left = (v.match(/[\u0600-\u06FF]/g)||[]).length, all = (v.match(/[\p{L}]/gu)||[]).length;
+    if(I18N.frag && !window.__noFrag){ I18N.frag.lastIndex = 0; v = core.replace(I18N.frag, (all, pre, k) => pre + I18N.exact.get(k));
+      const left = (v.match(/[\u0600-\u06FF]/g)||[]).length, all = (v.match(RX_LETTER)||[]).length;
       if(LANG==='ar' || left <= all*0.25) return done(v); }
     return done(core);
   }
@@ -4404,7 +4433,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   // no slotStep marker and is expanded once: each old 15-minute key becomes three 5-minute keys.
   const STEP = 5;
   // every new feature can be switched off in Settings › «⚡ ثبت سریع و امکانات»
-  const FEAT_DEF = { qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1, dayCl:1, anim:1, perTasks:1, game:1, sky:1, recCl:1, clRest:1, doneLast:1, clRing:1, qaHelp:1, clAuto:1, odFix:1, clTpl:1, tagDay:1, tagWeek:0, workHours:1, cdDay:1, recDayTime:1, nowCl:1, perTop:1 };
+  const FEAT_DEF = { exitAsk:1, qaReview:0, qaChips:1, tagChips:1, tagSuggest:1, voice:1, shortcuts:1, rate:1, qrSync:1, goals:1, tagFilter:1, weekReview:1, attach:1, encBackup:1, prayer:0, prayerNotif:0, prayerAdd:0, busyWarn:1, widgetQuick:1, dayCl:1, anim:1, perTasks:1, game:1, sky:1, recCl:1, clRest:1, doneLast:1, clRing:1, qaHelp:1, clAuto:1, odFix:1, clTpl:1, tagDay:1, tagWeek:0, workHours:1, cdDay:1, recDayTime:1, nowCl:1, perTop:1 };
   // the parsed flags are kept until the stored text changes (feat() runs for every row of every view)
   let _featRaw = null, _featObj = {};
   function feat(k){ try{ const raw = lsGet('plannerFeatures')||'{}'; if(raw!==_featRaw){ _featObj = JSON.parse(raw)||{}; _featRaw = raw; } if(k in _featObj) return !!_featObj[k]; }catch(e){} return !!FEAT_DEF[k]; }
@@ -5421,21 +5450,20 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     if(n>0){ el.textContent = n>99 ? '+۹۹' : fa(n); el.style.display='flex'; el.title = fa(n)+' کار عقب‌افتاده؛ برای دیدن و جابه‌جایی‌شان بزن'; }
     else el.style.display='none';
   }
+  // an overdue row as the task sheet knows it, so moving keeps its tag, priority, checklist and attachments
+  function overdueTask(item){
+    if(item.type==='untimed'){ const it = getUntimed(item.y,item.mo,item.da).find(x=>x.id===item.id); return it ? { kind:'untimed', y:item.y,mo:item.mo,da:item.da, it, ref:'u|'+it.id } : null; }
+    if(item.type==='timed'){ const g = findGroupAt(item.y,item.mo,item.da,item.h,item.m); return g && !g.isRecurring ? { kind:'timed', y:item.y,mo:item.mo,da:item.da, g, ref:'t|'+g.keys[0] } : null; }
+    return null;
+  }
   async function moveOverdueToToday(item){
-    const t = new Date(), ty=t.getFullYear(), tmo=t.getMonth()+1, tda=t.getDate();
-    if(item.type==='untimed'){
-      deleteUntimed(item.y,item.mo,item.da,item.id);
-    } else {
-      item.keys.forEach(k=> delete entries[k]);
-    }
-    const k = untimedKey(ty,tmo,tda);
-    if(!untimed[k]) untimed[k] = [];
-    untimed[k].push({ id: genId(), text: item.text, done:false });
+    const t = new Date(), task = overdueTask(item); if(!task) return;
+    placeTask(task, t.getFullYear(), t.getMonth()+1, t.getDate(), null);
     await saveAll();
   }
   async function markOverdueDone(item){
     if(item.type==='untimed') toggleUntimedDone(item.y,item.mo,item.da,item.id);
-    else if(item.type==='recurring'){ const cur = recurEx[item.exKey]||{}; recurEx[item.exKey] = {...cur, done:true}; }
+    else if(item.type==='recurring'){ const cur = recurEx[item.exKey]||{}; recurEx[item.exKey] = Object.assign({}, cur, {done:true}); }
     else item.keys.forEach(k=>{ if(entries[k]) entries[k].done = true; });
     await saveAll();
   }
@@ -5749,6 +5777,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
           ? '<button class="utbtn" type="button" data-ovact="done" data-ovidx="'+i+'">انجام شد</button>'
           + '<button class="utbtn del" type="button" data-ovact="skip" data-ovidx="'+i+'">رد کردن این نوبت</button>'
           : '<button class="utbtn" type="button" data-ovact="today" data-ovidx="'+i+'">انتقال به امروز</button>'
+          + (feat('odFix') ? '<button class="utbtn" type="button" data-ovact="when" data-ovidx="'+i+'">روز و ساعت دلخواه</button>' : '')
           + '<button class="utbtn" type="button" data-ovact="done" data-ovidx="'+i+'">انجام شد</button>'
           + '<button class="utbtn del" type="button" data-ovact="del" data-ovidx="'+i+'">حذف</button>';
         return '<div class="ovdItem" data-ovact="edit" data-ovidx="'+i+'">'
@@ -5772,7 +5801,8 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
         e.stopPropagation();
         const item = overdue[+el.dataset.ovidx], act = el.dataset.ovact;
         if(act==='edit'){ openOverdueEdit(item); return; }
-        if(act==='today') await moveOverdueToToday(item);
+        if(act==='when'){ openScheduleMove(overdueTask(item)); return; }
+        if(act==='today'){ const snap = snapshotData(); await moveOverdueToToday(item); undoToast('کار به امروز آمد', snap); }
         else if(act==='done') await markOverdueDone(item);
         else if(act==='del') await deleteOverdue(item);
         else if(act==='skip') await deleteOverdue(item);
@@ -5808,7 +5838,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     const RS = window.__repShow || (window.__repShow = { d:60, p:60 });
     const D = [...dataDays()].filter(iso=>iso.length===10).sort(), tIso = todayISOStr(), memo = new Map();
     const groupsOf = iso=>{ let l = memo.get(iso); if(!l){ const [y,mo,da] = iso.split('-').map(Number);
-      l = groupDayEntries(y,mo,da).filter(g=>!g.isRecurring).map(g=>({ ...g, y, mo, da })); memo.set(iso, l); } return l; };
+      l = groupDayEntries(y,mo,da).filter(g=>!g.isRecurring).map(g=>Object.assign({}, g, { y, mo, da })); memo.set(iso, l); } return l; };
     const done = []; let i = D.length-1;
     for(; i>=0 && done.length < RS.d; i--){ const l = groupsOf(D[i]).filter(g=>g.done); done.unshift(...l); }
     const moreDone = i >= 0;
@@ -5855,7 +5885,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
       const act = recurBtn.dataset.recurAct, uid = recurBtn.dataset.uid,
             y = +recurBtn.dataset.y, mo = +recurBtn.dataset.mo, da = +recurBtn.dataset.da;
       const exK = uid+'|'+isoDate(y,mo,da);
-      if(act==='toggle'){ const cur = recurEx[exK]||{}; recurEx[exK] = {...cur, done: !cur.done}; if(!cur.done) setTimeout(()=>cheer(y,mo,da), 50); }
+      if(act==='toggle'){ const cur = recurEx[exK]||{}; recurEx[exK] = Object.assign({}, cur, {done: !cur.done}); if(!cur.done) setTimeout(()=>cheer(y,mo,da), 50); }
       else if(act==='skip'){ recurEx[exK] = { deleted:true }; }
       await saveAll();
       renderWeek();
@@ -6666,7 +6696,32 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     schedY=y; schedMo=mo; schedDa=da; updSchedDateLabel();
   });
 
+  // opens the same sheet for a task that already has a day: pick another day, with or without a time
+  let schedMove = null;
+  function openScheduleMove(task){
+    if(!task) return;
+    openScheduleFromBacklog(task.g||task.it);
+    schedMove = task;
+    document.getElementById('schedTitle').textContent = 'انتقال به روز و ساعت دلخواه';
+    if(task.kind==='timed'){
+      schedHour.value = task.g.h; schedMin.value = task.g.m; schedDurVal = Math.max(STEP, task.g.mins||15); updSchedDurUI();
+      if(schedHour.selectedIndex<0) schedHour.value = 9;
+      if(schedMin.selectedIndex<0) schedMin.value = 0;
+      const now = new Date();   // its hour is already over today: start from tomorrow
+      if(+schedHour.value*60 + +schedMin.value <= now.getHours()*60+now.getMinutes()){ const t = addDays(now,1); schedY = t.getFullYear(); schedMo = t.getMonth()+1; schedDa = t.getDate(); updSchedDateLabel(); }
+    } else schedUntimedToggle.click();
+  }
+  // puts a timed or untimed task on a day; keys = its time slots there, null = no fixed time
+  function placeTask(task, y,mo,da, keys){
+    const src = task.g || task.it, from = task.kind==='timed' ? 't|'+task.g.keys[0] : 'u|'+task.it.id, dk = untimedKey(y,mo,da);
+    if(task.kind==='timed') task.g.keys.forEach(k=> delete entries[k]); else deleteUntimed(task.y,task.mo,task.da,task.it.id);
+    if(keys){ keys.forEach(k=>{ entries[k] = timedEntry(src.text, false, src.priority||0, src.color, src.tag, task.kind==='timed' ? src.rem : undefined); }); moveRef(from, 't|'+keys[0]); return; }
+    const it = task.kind==='untimed' ? Object.assign({}, task.it, { done:false }) : { id:genId(), text:src.text, done:false, priority:src.priority||0 };
+    if(src.tag) it.tag = src.tag;
+    (untimed[dk] = untimed[dk]||[]).push(it); moveRef(from, 'u|'+it.id);
+  }
   function openScheduleFromBacklog(item){
+    schedMove = null; document.getElementById('schedTitle').textContent = 'زمان‌بندی کار';
     schedItem = item;
     schedTaskText.textContent = item.text;
     const today = new Date();
@@ -6690,14 +6745,24 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   document.getElementById('schedSave').onclick = async ()=>{
     if(!schedItem || !schedY) return;
     const y = schedY, mo = schedMo, da = schedDa;
+    const slots = schedIsUntimed ? null : rangeKeys(y,mo,da,+schedHour.value,+schedMin.value,schedDurVal);
+    const own = schedMove && schedMove.kind==='timed' ? schedMove.g.keys : [];
+    if(slots && slots.some(k=> entries[k] && entries[k].text && own.indexOf(k)<0)){ toast('این ساعت کار دیگری دارد؛ ساعت دیگری را انتخاب کنید', 3200); return; }
+    if(schedMove){
+      const now = new Date(), day = isoDate(y,mo,da), today = todayISOStr();
+      if(day<today || (slots && day===today && +schedHour.value*60 + +schedMin.value < now.getHours()*60+now.getMinutes())){ toast('این زمان گذشته است؛ زمان دیگری را انتخاب کنید', 3200); return; }
+      const snap = snapshotData(), text = schedItem.text, at = slots ? ' ساعت '+tmFmt(+schedHour.value,+schedMin.value) : '';
+      placeTask(schedMove, y,mo,da, slots);
+      schedItem = schedMove = null; schedOvl.classList.remove('open');
+      await saveAll(); renderWeek(); refreshVisibleViews(); updateOverdueBadge();
+      undoToast('↪ «'+text+'» رفت به '+qaDayText(new Date(y,mo-1,da))+at, snap); return;
+    }
     if(schedIsUntimed){
       const k = untimedKey(y,mo,da);
       if(!untimed[k]) untimed[k] = [];
       untimed[k].push({ id: genId(), text: schedItem.text, done:false });
     } else {
-      const h = +schedHour.value, m = +schedMin.value;
-      const keys = rangeKeys(y,mo,da,h,m,schedDurVal);
-      keys.forEach(k=> entries[k] = { text: schedItem.text, done:false });
+      slots.forEach(k=> entries[k] = { text: schedItem.text, done:false });
     }
     backlog = backlog.filter(x=>x.id!==schedItem.id);
     schedItem = null;
@@ -7020,8 +7085,9 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
   // 3.3.3: a recurring task's occurrence (ref r|<rule id>|<day>) starts from the rule's own checklist, fresh each day;
   // it is copied into checklists only when something on it changes
   function ruleOfEx(exKey){ const id = String(exKey).split('|')[0]; return recurring.find(r=>r.id===id); }
+  function clRuleOf(ref){ const r = ref.startsWith('r|') ? ruleOfEx(ref.slice(2)) : null; return r && Array.isArray(r.cl) && r.cl.length ? r : null; }
   function clGet(ref){ if(!ref) return null; if(checklists[ref]) return checklists[ref];
-    if(ref.startsWith('r|') && feat('recCl')){ const r = ruleOfEx(ref.slice(2)); if(r && Array.isArray(r.cl) && r.cl.length) return r.cl.map(x=>({ id:x.id, text:x.text, done:false })); }
+    if(feat('recCl')){ const r = clRuleOf(ref); if(r) return r.cl.map(x=>({ id:x.id, text:x.text, done:false })); }
     return null; }
   function clEnsure(ref){ if(!ref) return null; if(!checklists[ref]){ const l = clGet(ref); checklists[ref] = l ? l.map(x=>Object.assign({}, x)) : []; } return checklists[ref]; }
   // finds a task by its checklist ref and reads or sets its done state (t|key, u|id, r|exKey)
@@ -7548,7 +7614,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
       + '<div class="rKey"><span><i style="background:#257de0"></i>انجام‌شده</span><span><i style="background:#E4E9EF"></i>برنامه‌ریزی‌شده</span></div>';
   }
   function chartTags(R){
-    const list = Object.keys(R.tags).map(k=>({ k, ...R.tags[k] })).sort((a,b)=>b.t-a.t).slice(0,8);
+    const list = Object.keys(R.tags).map(k=>Object.assign({ k }, R.tags[k])).sort((a,b)=>b.t-a.t).slice(0,8);
     if(!list.length) return '<div class="rNote">در این بازه کاری ثبت نشده.</div>';
     return list.map(x=>{ const p = Math.round(x.d*100/x.t); return '<div class="rTag" title="'+fa(x.d)+' از '+fa(x.t)+'"><span class="rTagN">'+(x.k==='—'?'بدون برچسب':'#'+esc(x.k))+'</span>'
       + '<span class="rTagBar"><b style="width:'+p+'%"></b></span><span class="rTagV">'+fa(p)+'٪ <small>('+fa(x.d)+'/'+fa(x.t)+')</small></span></div>'; }).join('');
@@ -7718,7 +7784,9 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     const tp = e.target.closest('[data-qatpl]'); if(tp){ const t = clTpls()[+tp.dataset.qatpl]; if(!t) return; const n = addTplItems(clEnsure(qaItem.ref), t);
       if(n){ const l = clGet(qaItem.ref), tk = taskByRef(qaItem.ref); if(tk && taskDone(tk) && l.some(x=>!x.done) && feat('clAuto')) clAfterToggle(qaItem.ref); }
       qaClEdit = -1; await saveAll(); openTaskActions(qaItem); refreshVisibleViews(); toast(n ? '✓ '+fa(n)+' مورد از قالب «'+t.name+'» اضافه شد' : 'همهٔ موارد این قالب از قبل هست'); return; }
-    const del = e.target.closest('[data-qadel]'); if(del){ const l = clEnsure(qaItem.ref); l.splice(+del.dataset.qadel,1); if(!l.length) delete checklists[qaItem.ref]; qaClEdit = -1; await saveAll(); qaRenderCL(); refreshVisibleViews(); return; }
+    const del = e.target.closest('[data-qadel]'); if(del){ const l = clEnsure(qaItem.ref); l.splice(+del.dataset.qadel,1);
+      // an emptied occurrence of a recurring task stays stored as an empty list; without it the rule's own checklist would come back
+      if(!l.length && !clRuleOf(qaItem.ref)) delete checklists[qaItem.ref]; qaClEdit = -1; await saveAll(); qaRenderCL(); refreshVisibleViews(); return; }
     const ed = e.target.closest('[data-qaed]'); if(ed){ if(qaClEdit>=0) await qaClCommit(); qaClEdit = +ed.dataset.qaed; qaRenderCL(); return; }
     const c = e.target.closest('[data-qacl]'); if(!c) return;
     if(qaClEdit>=0) await qaClCommit();
@@ -7765,7 +7833,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
                  : (isoDate(item.y,item.mo,item.da) < todayISOStr() ? '<button class="schip" type="button" data-fix="today">امروز</button>' : ''))
         + '<button class="schip" type="button" data-fix="tomorrow">فردا'+(timed && !b.untimed ? '، ساعت '+tmFmt(b.h,b.m) : '')+'</button>'
         + '<button class="schip" type="button" data-fix="day">📅 روز دیگر…</button>'
-        + (timed ? '<button class="schip" type="button" data-fix="edit">🕘 روز و ساعت دیگر…</button>' : '')
+        + '<button class="schip" type="button" data-fix="when">🕘 روز و ساعت دلخواه…</button>'
         + '</div>';
     }
     box.innerHTML = h;
@@ -7798,7 +7866,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     if(kind==='tomorrow'){ const [y,mo,da] = dayOf(addDays(now,1)); await go(y,mo,da); return; }
     if(kind==='day'){ ov.classList.remove('open'); const [y0,mo0,da0] = dayOf(addDays(now,1));
       openDatePicker(y0,mo0,da0, async (y,mo,da)=>{ await go(y,mo,da); }); return; }
-    if(kind==='edit'){ document.getElementById('qaEdit').click(); return; }
+    if(kind==='when'){ ov.classList.remove('open'); openScheduleMove(item); return; }
     if(kind==='rest'){
       const ref = item.ref, l = clGet(ref); if(!l) return;
       const doneL = l.filter(x=>x.done).map(x=>Object.assign({}, x)), rest = l.filter(x=>!x.done).map(x=>({ id:genId(), text:x.text, done:false }));
@@ -8962,7 +9030,7 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     return tm + un.filter(it=>!it.done).length*30;
   }
   function hmText(min){ const h = Math.floor(min/60), m = min%60; return (h ? fa(h)+' ساعت' : '') + (h && m ? ' و ' : '') + (m ? fa(m)+' دقیقه' : ''); }
-  const PRIO_RANK = p=> ({1:0, 0:1, 2:2, 3:3})[+p||0] ?? 1;
+  const PRIO_RANK = p=>{ const r = ({1:0, 0:1, 2:2, 3:3})[+p||0]; return r==null ? 1 : r; };
   function busyPlan(y,mo,da){
     if(!feat('busyWarn')) return null;
     const iso = isoDate(y,mo,da); if(iso < todayISOStr()) return null;
@@ -9634,8 +9702,10 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
       showToc(); document.querySelector('.gLangNote').style.display = (typeof LANG!=='undefined' && LANG!=='fa') ? '' : 'none'; });
     window.__guide = { show, showToc, inChapter: ()=> cur>=0 && ovl.classList.contains('open') };
   })();
-  // Android back button: leave a guide chapter, then close the top sheet or the tools menu, before leaving the app
+  // Android back (button or edge swipe): one step at a time. Open list, guide chapter, settings page, top sheet, tools menu,
+  // report page, then the weekly table (the first screen); only from there it asks before leaving. true = handled here.
   window.plannerBack = function(){
+    if(!lockWrap.classList.contains('hidden')) return false;   // locked: leave right away, nothing behind the lock is touched
     if(window.__selPop && window.__selPop.isOpen()){ window.__selPop.close(); return true; }
     if(window.__guide && window.__guide.inChapter()){ window.__guide.showToc(); return true; }
     // 3.3.4: inside a settings page (or a search) back returns to the settings list
@@ -9646,13 +9716,24 @@ html body #grid td.cell .chip.longW{font-size:9.5px;letter-spacing:-.2px;}
     const open = [...document.querySelectorAll('.ovl.open')];
     if(open.length){
       const top = open.sort((a,b)=> (+getComputedStyle(a).zIndex||0) - (+getComputedStyle(b).zIndex||0)).pop();
-      const x = top.querySelector('.sheetX'); if(x) x.click(); else top.classList.remove('open');
+      const x = top.querySelector('.sheetX') || top.querySelector('#confirmNo'); if(x) x.click(); else top.classList.remove('open');
       return true;
     }
     const tm = document.getElementById('toolsMenu');
     if(tm && tm.style.display!=='none'){ document.getElementById('toolsToggle').click(); return true; }
-    return false;
+    const rp = document.getElementById('rptPage');
+    if(rp && rp.classList.contains('open')){ document.getElementById('rptPageClose').click(); return true; }
+    const home = document.querySelector('.tab[data-view="week"]');
+    if(home && !home.classList.contains('active')){ home.click(); return true; }
+    if(!feat('exitAsk') || !(window.PlannerNative && window.PlannerNative.exitApp)) return false;
+    document.getElementById('exitOvl').classList.add('open'); return true;
   };
+  (function(){
+    const o = document.getElementById('exitOvl'), stay = ()=> o.classList.remove('open');
+    document.getElementById('exitStay').onclick = stay;
+    o.addEventListener('click', e=>{ if(e.target===o) stay(); });
+    document.getElementById('exitGo').onclick = ()=>{ stay(); try{ window.PlannerNative.exitApp(); }catch(e){} };
+  })();
 
   // a sheet opened later always comes on top of the sheet that opened it (e.g. "delete?" over the task menu)
   (function(){

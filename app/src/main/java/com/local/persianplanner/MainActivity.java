@@ -286,13 +286,20 @@ public final class MainActivity extends Activity {
                         if (value != null && value.contains("1")) {
                             return;
                         }
-                        if (webView != null && webView.canGoBack()) {
-                            webView.goBack();
-                        } else {
-                            finish();
-                        }
+                        // the page is a single screen, so there is no web history to walk back through
+                        finish();
                     }
                 });
+    }
+
+    /** «خروج» in the page's exit question. */
+    public void exitApp() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                finish();
+            }
+        });
     }
 
     @Override
