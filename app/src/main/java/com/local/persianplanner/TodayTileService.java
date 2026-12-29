@@ -16,16 +16,16 @@ public final class TodayTileService extends TileService {
             return;
         }
         tile.setIcon(Icon.createWithResource(this, Res.drawable(this, "ic_tile_tasks")));
-        tile.setLabel("کارهای امروز");
+        tile.setLabel(T.t(this, "کارهای امروز"));
         String sub;
         if (WidgetStore.hidden(this)) {
-            sub = "رمز فعال است";
+            sub = T.t(this, "رمز فعال است");
         } else if (WidgetStore.today(this) == null) {
-            sub = "برنامه را باز کنید";
+            sub = T.t(this, "یک بار برنامه را باز کنید");
         } else {
             JSONArray items = WidgetStore.todayItems(this);
             int left = items.length() - WidgetStore.doneCount(items);
-            sub = items.length() == 0 ? "کاری ثبت نشده" : left == 0 ? "همه انجام شد ✓" : PersianDate.fa(left + " کار مانده");
+            sub = items.length() == 0 ? T.t(this, "کاری ثبت نشده") : left == 0 ? T.t(this, "همه انجام شد") + " ✓" : T.t(this, "{0} کار مانده", left);
         }
         if (Build.VERSION.SDK_INT >= 29) {
             tile.setSubtitle(sub);

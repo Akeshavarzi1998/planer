@@ -118,10 +118,10 @@ final class Occasions {
 
     /** e.g. «۶ دسامبر ۲۰۲۶ – ۲۶ جمادی‌الثانی ۱۴۴۸». */
     static String otherCalendars(Context context, PersianDate today, JSONObject cfg) {
-        StringBuilder sb = new StringBuilder(today.gregorianText());
+        StringBuilder sb = new StringBuilder(T.gregorian(context, today));
         int[] h = hijri(context, Calendar.getInstance(), cfg.optInt("hijriAdj", 0));
         if (h != null) {
-            sb.append(" – ").append(PersianDate.fa(h[2] + " " + HIJRI_MONTHS[h[1] - 1] + " " + h[0]));
+            sb.append(" – ").append(T.n(context, h[2]) + " " + T.t(context, HIJRI_MONTHS[h[1] - 1]) + " " + T.n(context, h[0]));
         }
         return sb.toString();
     }

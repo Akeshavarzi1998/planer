@@ -60,6 +60,7 @@ public final class AlarmScheduler {
         intent.putExtra("body", record.body);
         intent.putExtra("channelId", record.channelId);
         intent.putExtra("sound", record.sound);
+        intent.putExtra("extra", record.extra);
         return PendingIntent.getBroadcast(context, record.id, intent, baseFlags | immutableFlag());
     }
 

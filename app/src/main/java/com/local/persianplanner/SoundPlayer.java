@@ -10,14 +10,19 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
-/** Plays a reminder sound on the alarm stream at the volume chosen in Settings (at most 20 seconds). */
+/** Plays a reminder sound on the alarm stream at the volume chosen in Settings (once, or again and again for the chosen length). */
 final class SoundPlayer {
     private static MediaPlayer current;
 
     private SoundPlayer() {
     }
 
-    static synchronized void play(Context context, Uri uri, int volumePercent) {
+    static void play(Context context, Uri uri, int volumePercent) {
+        play(context, uri, volumePercent, false, 20000);
+    }
+
+    /** With loop the sound starts again until lengthMillis is over (3.5); without it, once, at most lengthMillis. */
+    static synchronized void play(Context context, Uri uri, int volumePercent, boolean loop, long lengthMillis) {
         stop();
         if (uri == null || volumePercent <= 0) {
             return;
@@ -49,6 +54,7 @@ final class SoundPlayer {
             // a gentle curve: 50% on the slider sounds about half as loud
             v = v * v;
             player.setVolume(v, v);
+            player.setLooping(loop);
             player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
                 @Override
                 public void onCompletion(MediaPlayer mp) {
@@ -73,7 +79,7 @@ final class SoundPlayer {
                         }
                     }
                 }
-            }, 20000);
+            }, lengthMillis);
         } catch (Exception ignored) {
             // no sound is better than a crash in the alarm receiver
         }

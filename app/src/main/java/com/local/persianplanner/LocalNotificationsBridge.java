@@ -113,11 +113,12 @@ public final class LocalNotificationsBridge {
                         : IsoTimeParser.parse(String.valueOf(rawAt));
                 NotificationStore.Record record = new NotificationStore.Record(
                         id,
-                        item.optString("title", "برنامه‌ریز"),
+                        item.optString("title", T.t(activity, "برنامه‌ریز")),
                         item.optString("body", ""),
                         item.optString("channelId", NotificationPublisher.DEFAULT_CHANNEL_ID),
                         item.optString("sound", "default"),
-                        triggerAt
+                        triggerAt,
+                        item.optJSONObject("extra") == null ? "" : item.optJSONObject("extra").toString()
                 );
                 NotificationActionReceiver.rememberRef(activity, id, item.optString("ref", ""));
                 NotificationStore.put(activity, record);
@@ -183,6 +184,7 @@ public final class LocalNotificationsBridge {
     public String widgetSyncJson(String raw) {
         try {
             WidgetStore.saveData(activity, raw);
+            endFinished();
             OngoingNotifier.clearDismissed(activity);
             PlannerWidgetProvider.refreshAll(activity);
             return "{}";
@@ -197,6 +199,108 @@ public final class LocalNotificationsBridge {
             String result = WidgetStore.takePending(activity);
             PlannerWidgetProvider.refreshAll(activity);
             return result;
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    /** 3.5: tasks ticked inside the app are no longer in progress, and their snoozed reminder is not needed. */
+    private void endFinished() {
+        java.util.Set<String> done = new java.util.HashSet<String>();
+        JSONArray days = WidgetStore.data(activity).optJSONArray("days");
+        for (int i = 0; days != null && i < days.length(); i++) {
+            JSONObject day = days.optJSONObject(i);
+            JSONArray items = day == null ? null : day.optJSONArray("items");
+            for (int k = 0; items != null && k < items.length(); k++) {
+                JSONObject x = items.optJSONObject(k);
+                if (x != null && x.optBoolean("done")) {
+                    done.add(x.optString("ref"));
+                }
+            }
+        }
+        for (String ref : ProgressFlow.refs(activity)) {
+            if (done.contains(ref)) {
+                ProgressFlow.finish(activity, ref);
+            }
+        }
+        for (NotificationStore.Record record : NotificationStore.all(activity)) {
+            if (record.opt().optBoolean("snz") && done.contains(NotificationActionReceiver.refFor(activity, record.id))) {
+                AlarmScheduler.cancel(activity, record.id);
+                NotificationStore.remove(activity, record.id);
+            }
+        }
+    }
+
+    /** 3.5: tasks in progress. raw: {} or {"act":"start|stop","ref","title","end"}; answer {"list":[…]}. */
+    @JavascriptInterface
+    public String progressJson(String raw) {
+        try {
+            JSONObject o = raw == null || raw.length() == 0 ? new JSONObject() : new JSONObject(raw);
+            String act = o.optString("act");
+            if ("start".equals(act)) {
+                ProgressFlow.start(activity, o.optString("ref"), o.optString("title"), o.optLong("end"));
+                PlannerWidgetProvider.refreshAll(activity);
+            } else if ("stop".equals(act)) {
+                ProgressFlow.finish(activity, o.optString("ref"));
+                PlannerWidgetProvider.refreshAll(activity);
+            }
+            return new JSONObject().put("list", ProgressFlow.list(activity)).toString();
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    /** 3.5: what the test-alarm page and "report a problem" show about this phone. Nothing is sent anywhere. */
+    @JavascriptInterface
+    public String deviceJson() {
+        return DeviceInfo.json(activity).toString();
+    }
+
+    /** 3.5: opens one of the phone's settings pages: notif, exact, battery, autostart, sound, app. */
+    @JavascriptInterface
+    public String openSettingsJson(String what) {
+        try {
+            return new JSONObject().put("ok", DeviceInfo.open(activity, what)).toString();
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    /** 3.5: puts plain text on the clipboard. */
+    @JavascriptInterface
+    public String copyTextJson(final String text) {
+        final boolean[] ok = { false };
+        final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    android.content.ClipboardManager board = (android.content.ClipboardManager) activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                    board.setPrimaryClip(android.content.ClipData.newPlainText("planner", text));
+                    ok[0] = true;
+                } catch (RuntimeException ignored) {
+                    // the page tells the user to copy by hand
+                }
+                done.countDown();
+            }
+        });
+        try {
+            done.await(2, java.util.concurrent.TimeUnit.SECONDS);
+            return new JSONObject().put("ok", ok[0]).toString();
+        } catch (Exception error) {
+            return error(error);
+        }
+    }
+
+    /** 3.5: asks the launcher to put one of the app's widgets on the home screen (Android 8+). */
+    @JavascriptInterface
+    public String pinWidgetJson(String which) {
+        try {
+            Class<?> type = SmallWidgets.provider(which);
+            android.appwidget.AppWidgetManager manager = android.appwidget.AppWidgetManager.getInstance(activity);
+            boolean ok = Build.VERSION.SDK_INT >= 26 && type != null && manager != null && manager.isRequestPinAppWidgetSupported()
+                    && manager.requestPinAppWidget(new android.content.ComponentName(activity, type), null, null);
+            return new JSONObject().put("ok", ok).toString();
         } catch (Exception error) {
             return error(error);
         }
@@ -217,10 +321,19 @@ public final class LocalNotificationsBridge {
             JSONObject result = new JSONObject(cfg.toString());
             result.put("sdk", Build.VERSION.SDK_INT);
             result.put("tiles", Build.VERSION.SDK_INT >= 24);
+            result.put("canPin", canPin());
             result.put("canAddTile", Build.VERSION.SDK_INT >= 33);
             return result.toString();
         } catch (Exception error) {
             return error(error);
+        }
+    }
+
+    private boolean canPin() {
+        try {
+            return Build.VERSION.SDK_INT >= 26 && android.appwidget.AppWidgetManager.getInstance(activity).isRequestPinAppWidgetSupported();
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 
@@ -237,7 +350,7 @@ public final class LocalNotificationsBridge {
                     date ? DateTileService.class : TodayTileService.class);
             android.graphics.drawable.Icon icon = android.graphics.drawable.Icon.createWithResource(activity,
                     Res.drawable(activity, date ? "ic_tile_date" : "ic_tile_tasks"));
-            bar.requestAddTileService(component, date ? "تاریخ امروز" : "کارهای امروز", icon,
+            bar.requestAddTileService(component, T.t(activity, date ? "تاریخ امروز" : "کارهای امروز"), icon,
                     activity.getMainExecutor(), new java.util.function.Consumer<Integer>() {
                         @Override
                         public void accept(Integer result) {
@@ -605,7 +718,7 @@ public final class LocalNotificationsBridge {
             share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             Intent chooser = Intent.createChooser(
                     share,
-                    options.optString("dialogTitle", options.optString("title", "اشتراک‌گذاری"))
+                    options.optString("dialogTitle", options.optString("title", T.t(activity, "اشتراک‌گذاری")))
             );
             activity.startActivity(chooser);
             return "{}";
@@ -693,7 +806,11 @@ public final class LocalNotificationsBridge {
             int vol = o.optInt("vol", -1);
             if ("stop".equals(sound)) {
                 SoundPlayer.stop();
+                Vib.stop(activity);
                 return "{}";
+            }
+            if (o.optInt("vib", 0) > 0) {
+                Vib.play(activity, o.optInt("vib"), 0);
             }
             android.net.Uri uri = NotificationPublisher.soundUri(activity, sound);
             if (uri == null) {

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">شاهد مهام اليوم وأنجزها دون فتح التطبيق</string>
+    <string name="progress_widget_description">نسبة إنجاز مهام اليوم</string>
+    <string name="widget_date_description">تاريخ اليوم الشمسي مع اسم اليوم</string>
+    <string name="widget_glance_description">تاريخ اليوم والمهمة الحالية أو التالية مع زر الإنجاز</string>
+    <string name="widget_week_description">أيام هذا الأسبوع وعدد المهام المتبقية</string>
+    <string name="tile_date_label">تاريخ اليوم</string>
+    <string name="tile_today_label">مهام اليوم</string>
+    <string name="widget_list_label">مهام اليوم</string>
+    <string name="widget_progress_label">تقدّم اليوم</string>
+    <string name="widget_glance_label">اليوم في لمحة</string>
+    <string name="widget_week_label">هذا الأسبوع</string>
+    <string name="widget_month_label">شهري</string>
+    <string name="widget_month_description">كل أيام الشهر وعدد المهام المتبقية</string>
+    <string name="widget_prayer_label">مواقيت الصلاة اليوم</string>
+    <string name="widget_prayer_description">مواقيت الصلاة حسب مدينتك</string>
+    <string name="widget_water_label">ماء اليوم</string>
+    <string name="widget_water_description">عُدّ أكواب الماء بلمسة واحدة</string>
+    <string name="widget_custom_label">ودجتي</string>
+    <string name="widget_custom_description">ودجت تصمّمه بنفسك من إعدادات التطبيق</string>
+</resources>

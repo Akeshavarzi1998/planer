@@ -37,6 +37,8 @@ public final class PlannerProgressWidgetProvider extends AppWidgetProvider {
 
     private static void update(Context context, AppWidgetManager manager, int widgetId) {
         RemoteViews views = new FontViews(context, "widget_progress");
+        T.direction(context, views, "progress_root");
+        views.setTextViewText(Res.id(context, "progress_title"), T.t(context, "پیشرفت امروز"));
         JSONArray items = WidgetStore.todayItems(context);
         int done = 0;
         for (int index = 0; index < items.length(); index++) {
@@ -49,18 +51,18 @@ public final class PlannerProgressWidgetProvider extends AppWidgetProvider {
         int pct = total == 0 ? 0 : Math.round(done * 100f / total);
         boolean hidden = WidgetStore.hidden(context);
         views.setTextViewText(Res.id(context, "progress_pct"),
-                hidden ? "🔒" : PlannerWidgetProvider.persianDigits(pct + "٪"));
+                hidden ? "🔒" : T.n(context, pct) + ("fa".equals(T.lang(context)) || "ar".equals(T.lang(context)) ? "٪" : "%"));
         String sub;
         if (hidden) {
-            sub = "رمز فعال است";
+            sub = T.t(context, "رمز فعال است");
         } else if (total == 0) {
-            sub = "امروز کاری نیست";
+            sub = T.t(context, "امروز کاری نیست");
         } else {
-            sub = PlannerWidgetProvider.persianDigits(done + " از " + total + " کار");
+            sub = T.t(context, "{0} از {1} کار", done, total);
         }
         int streak = WidgetStore.data(context).optInt("streak", 0);
         if (!hidden && streak > 0) {
-            sub = sub + "  🔥" + PlannerWidgetProvider.persianDigits(String.valueOf(streak));
+            sub = sub + "  🔥" + T.n(context, streak);
         }
         views.setTextViewText(Res.id(context, "progress_sub"), sub);
         views.setProgressBar(Res.id(context, "progress_bar"), 100, hidden ? 0 : pct, false);

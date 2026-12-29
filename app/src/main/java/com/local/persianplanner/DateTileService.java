@@ -14,12 +14,12 @@ public final class DateTileService extends TileService {
             return;
         }
         PersianDate today = PersianDate.today();
-        tile.setIcon(Icon.createWithBitmap(DateIcon.bitmap(today.dayText(), 128)));
-        tile.setLabel(PersianDate.fa(today.day + " " + today.monthName()));
+        tile.setIcon(Icon.createWithBitmap(DateIcon.bitmap(T.n(this, today.day), 128)));
+        tile.setLabel(T.n(this, today.day) + " " + T.month(this, today));
         if (Build.VERSION.SDK_INT >= 29) {
-            tile.setSubtitle(today.weekdayName());
+            tile.setSubtitle(T.weekday(this, today));
         }
-        tile.setContentDescription(today.weekdayName() + " " + today.longText());
+        tile.setContentDescription(T.weekday(this, today) + " " + T.longDate(this, today));
         tile.setState(Tile.STATE_ACTIVE);
         tile.updateTile();
     }

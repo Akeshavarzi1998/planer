@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ct_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:minHeight="30dp">
+    <TextView
+        android:id="@+id/ct_check"
+        android:layout_width="26dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/widget_none"
+        android:gravity="center"
+        android:text="○"
+        android:textColor="#6B7A2E"
+        android:textSize="17sp" />
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="4dp"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/ct_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text=""
+            android:textColor="#20302A"
+            android:textSize="14sp" />
+
+        <ImageView
+            android:id="@+id/ct_text_img"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:adjustViewBounds="true"
+            android:scaleType="fitEnd"
+            android:visibility="gone" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/ct_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text=""
+        android:textColor="#6B7A2E"
+        android:textSize="12sp" />
+
+    <ImageView
+        android:id="@+id/ct_time_img"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:adjustViewBounds="true"
+        android:scaleType="fitEnd"
+        android:visibility="gone" />
+</LinearLayout>

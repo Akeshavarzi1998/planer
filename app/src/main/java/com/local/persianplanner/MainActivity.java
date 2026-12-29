@@ -40,6 +40,7 @@ public final class MainActivity extends Activity {
         webView.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         setContentView(buildRoot());
         pendingAction = actionOf(getIntent());
+        quietNotification(getIntent());
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -327,7 +328,7 @@ public final class MainActivity extends Activity {
                         RingtoneManager.TYPE_NOTIFICATION | RingtoneManager.TYPE_ALARM | RingtoneManager.TYPE_RINGTONE);
                 intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false);
                 intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true);
-                intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "صدای یادآوری");
+                intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, T.t(MainActivity.this, "صدای یادآوری"));
                 if (current != null && current.length() > 0) {
                     try {
                         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(current));
@@ -347,6 +348,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        quietNotification(intent);
         String a = actionOf(intent);
         if (a.length() > 0 && webView != null) {
             pendingAction = a;
@@ -356,6 +358,19 @@ public final class MainActivity extends Activity {
                     webView.evaluateJavascript("window.__plannerTakeAction && window.__plannerTakeAction();", null);
                 }
             });
+        }
+    }
+
+    /** 3.5: opening the app from a ringing reminder stops the ring and clears that reminder. */
+    private void quietNotification(Intent intent) {
+        int id = intent == null ? 0 : intent.getIntExtra("notifId", 0);
+        if (id == 0) {
+            return;
+        }
+        RingService.silence();
+        android.app.NotificationManager manager = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (manager != null) {
+            manager.cancel(id);
         }
     }
 

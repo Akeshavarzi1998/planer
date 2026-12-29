@@ -16,6 +16,7 @@ public final class BootReceiver extends BroadcastReceiver {
             }
         }
         try {
+            ProgressFlow.restore(context);
             PlannerWidgetProvider.refreshAll(context);
         } catch (RuntimeException ignored) {
             // widgets refresh again when the app opens

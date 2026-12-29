@@ -61,46 +61,84 @@ public final class NotificationPublisher {
         );
     }
 
-    @SuppressWarnings("deprecation")
-    public static void publish(Context context, NotificationStore.Record record) {
-        int vol = volume(record.sound);
-        String channelId = record.channelId;
-        if (vol >= 0) {
-            channelId = "planner-reminders-ownvol";
-            ensureChannel(context, channelId, DEFAULT_CHANNEL_NAME, DEFAULT_CHANNEL_DESCRIPTION,
-                    NotificationManager.IMPORTANCE_HIGH, "silent");
-            SoundPlayer.play(context, soundUri(context, record.sound), vol);
-        }
-        ensureChannel(
-                context,
-                channelId,
-                DEFAULT_CHANNEL_NAME,
-                DEFAULT_CHANNEL_DESCRIPTION,
-                NotificationManager.IMPORTANCE_HIGH,
-                vol >= 0 ? "silent" : record.sound
-        );
+    /** 3.5: reminders whose sound, length or vibration the app plays itself; the channel stays silent. */
+    static final String RING_CHANNEL = "planner-reminders-ring-v35";
 
+    private static void ensureRingChannel(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return;
+        }
+        NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        NotificationChannel channel = new NotificationChannel(RING_CHANNEL, T.t(context, DEFAULT_CHANNEL_NAME),
+                NotificationManager.IMPORTANCE_HIGH);
+        channel.setDescription(T.t(context, DEFAULT_CHANNEL_DESCRIPTION));
+        channel.setSound(null, null);
+        channel.enableVibration(false);
+        manager.createNotificationChannel(channel);
+    }
+
+    /** Sound (once, at most 20 seconds) and vibration played by the app, without the ring service. */
+    static void ringOnce(Context context, NotificationStore.Record record) {
+        int vol = volume(record.sound);
+        SoundPlayer.play(context, soundUri(context, record.sound), vol < 0 ? 100 : vol);
+        Vib.play(context, record.opt().optInt("vib", Vib.NORMAL), 0);
+    }
+
+    public static void publish(Context context, NotificationStore.Record record) {
+        org.json.JSONObject opt = record.opt();
+        context.getSharedPreferences("planner_fired", Context.MODE_PRIVATE).edit()
+                .putLong("at", System.currentTimeMillis()).putInt("id", record.id).apply();
+        // 3.5: a chosen length or vibration (or an own volume) means the app rings, not the channel
+        boolean own = volume(record.sound) >= 0 || opt.has("vib") || opt.optInt("secs", 0) > 0;
+        if (own) {
+            ensureRingChannel(context);
+            if (opt.optInt("secs", 0) > 0 && RingService.start(context, record)) {
+                return;
+            }
+            ringOnce(context, record);
+            notify(context, record.id, build(context, record, RING_CHANNEL, false));
+            return;
+        }
+        ensureChannel(context, record.channelId, T.t(context, DEFAULT_CHANNEL_NAME), T.t(context, DEFAULT_CHANNEL_DESCRIPTION),
+                NotificationManager.IMPORTANCE_HIGH, record.sound);
+        notify(context, record.id, build(context, record, record.channelId, false));
+    }
+
+    static void notify(Context context, int id, Notification notification) {
+        notify(context, null, id, notification);
+    }
+
+    static void notify(Context context, String tag, int id, Notification notification) {
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager == null) {
-            throw new IllegalStateException("NotificationManager is unavailable");
+            return;
         }
+        try {
+            manager.notify(tag, id, notification);
+        } catch (RuntimeException ignored) {
+            // a notification the phone refuses must not crash the app
+        }
+    }
 
+    @SuppressWarnings("deprecation")
+    static Notification build(Context context, NotificationStore.Record record, String channelId, boolean ringing) {
+        org.json.JSONObject opt = record.opt();
+        if (ringing) {
+            ensureRingChannel(context);
+        }
         Intent launch = new Intent(context, MainActivity.class);
         launch.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         // 3.3.3: a tap opens the right place: the task's own sheet, today's page, or the evening review
         launch.setAction("com.local.persianplanner.NOTIF_" + record.id);
         launch.putExtra("plannerAction", tapAction(context, record.id));
+        launch.putExtra("notifId", record.id);
         int pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             pendingFlags |= PendingIntent.FLAG_IMMUTABLE;
         }
         PendingIntent contentIntent = PendingIntent.getActivity(context, record.id, launch, pendingFlags);
 
-        int smallIcon = context.getResources().getIdentifier(
-                "ic_stat_notification",
-                "drawable",
-                context.getPackageName()
-        );
+        int smallIcon = Res.drawable(context, "ic_stat_notification");
         if (smallIcon == 0) {
             smallIcon = context.getApplicationInfo().icon;
         }
@@ -110,12 +148,19 @@ public final class NotificationPublisher {
             builder = new Notification.Builder(context, channelId);
         } else {
             builder = new Notification.Builder(context);
-            Uri soundUri = vol >= 0 ? null : soundUri(context, record.sound);
-            if (soundUri != null) {
-                builder.setSound(soundUri);
-            }
-            builder.setDefaults(Notification.DEFAULT_VIBRATE | Notification.DEFAULT_LIGHTS);
             builder.setPriority(Notification.PRIORITY_HIGH);
+            if (RING_CHANNEL.equals(channelId)) {
+                builder.setDefaults(Notification.DEFAULT_LIGHTS);   // sound and vibration come from the app
+            } else {
+                Uri soundUri = soundUri(context, record.sound);
+                if (soundUri != null) {
+                    builder.setSound(soundUri);
+                }
+                builder.setDefaults(Notification.DEFAULT_VIBRATE | Notification.DEFAULT_LIGHTS);
+            }
+        }
+        if (ringing && Build.VERSION.SDK_INT >= 31) {
+            builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
         }
 
         builder.setSmallIcon(smallIcon)
@@ -123,21 +168,39 @@ public final class NotificationPublisher {
                 .setContentText(record.body)
                 .setStyle(new Notification.BigTextStyle().bigText(record.body))
                 .setContentIntent(contentIntent)
+                .setCategory(ringing ? Notification.CATEGORY_ALARM : Notification.CATEGORY_REMINDER)
                 .setAutoCancel(true)
                 .setWhen(System.currentTimeMillis())
                 .setShowWhen(true);
+        if (RING_CHANNEL.equals(channelId)) {
+            builder.setDeleteIntent(actionIntent(context, record, NotificationActionReceiver.ACTION_MUTE));
+        }
 
         String ref = NotificationActionReceiver.refFor(context, record.id);
-        if (ref != null) {
-            builder.addAction(new Notification.Action.Builder(0, "✓ انجام شد",
-                    actionIntent(context, record, NotificationActionReceiver.ACTION_DONE)).build());
+        boolean task = ref != null && (ref.startsWith("t|") || ref.startsWith("r|") || ref.startsWith("u|"));
+        long end = opt.optLong("end", 0);
+        int actions = 0;
+        // 3.5: a task with a start and an end can be marked as started; done and 10 minutes later stay
+        if (task && end > System.currentTimeMillis() && SysConfig.bool(context, "flow")) {
+            builder.addAction(new Notification.Action.Builder(0, "▶ " + T.t(context, "فهمیدم، شروع کردم"),
+                    actionIntent(context, record, NotificationActionReceiver.ACTION_START)).build());
+            actions++;
         }
         if (record.id < 1800000001) {
-            builder.addAction(new Notification.Action.Builder(0, "⏰ ۱۰ دقیقه بعد",
+            builder.addAction(new Notification.Action.Builder(0, "⏰ " + T.t(context, "۱۰ دقیقه بعد"),
                     actionIntent(context, record, NotificationActionReceiver.ACTION_SNOOZE)).build());
+            actions++;
         }
-
-        manager.notify(record.id, builder.build());
+        if (task) {
+            builder.addAction(new Notification.Action.Builder(0, "✓ " + T.t(context, "انجام شد"),
+                    actionIntent(context, record, NotificationActionReceiver.ACTION_DONE)).build());
+            actions++;
+        }
+        if (ringing && actions < 3) {
+            builder.addAction(new Notification.Action.Builder(0, "🔕 " + T.t(context, "قطع صدا"),
+                    actionIntent(context, record, NotificationActionReceiver.ACTION_MUTE)).build());
+        }
+        return builder.build();
     }
 
     /** What the app opens when this notification is tapped (see runAction in index.html). */
@@ -149,7 +212,10 @@ public final class NotificationPublisher {
             return "today";
         }
         String ref = NotificationActionReceiver.refFor(context, id);
-        return ref == null || ref.length() == 0 ? "today" : "task:" + ref;
+        if (ref != null && ref.startsWith("cd|")) {
+            return "events";
+        }
+        return ref == null || !(ref.startsWith("t|") || ref.startsWith("u|") || ref.startsWith("r|")) ? "today" : "task:" + ref;
     }
 
     private static PendingIntent actionIntent(Context context, NotificationStore.Record record, String action) {
@@ -161,6 +227,8 @@ public final class NotificationPublisher {
         intent.putExtra("body", record.body);
         intent.putExtra("channelId", record.channelId);
         intent.putExtra("sound", record.sound);
+        intent.putExtra("extra", record.extra);
+        intent.putExtra("end", record.opt().optLong("end", 0));
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             flags |= PendingIntent.FLAG_IMMUTABLE;

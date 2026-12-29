@@ -33,6 +33,12 @@ final class FontViews extends RemoteViews {
     private final Map<Integer, CharSequence> texts = new HashMap<>();
     private final Map<Integer, Integer> colors = new HashMap<>();
     private final Map<Integer, Integer> visible = new HashMap<>();
+    private float ownScale;
+
+    /** 3.5: text size of the user's own widget, instead of the size chosen for all widgets. */
+    void scale(float value) {
+        ownScale = value;
+    }
 
     FontViews(Context context, String layout) {
         super(context.getPackageName(), Res.layout(context, layout));
@@ -77,6 +83,9 @@ final class FontViews extends RemoteViews {
     private void apply() {
         String font = SysConfig.get(context).optString("widgetFont", "system");
         float scale = (float) SysConfig.get(context).optDouble("widgetTextScale", 1.0);
+        if (ownScale > 0f) {
+            scale = ownScale;
+        }
         if (scale < 0.7f || scale > 1.6f) {
             scale = 1f;
         }

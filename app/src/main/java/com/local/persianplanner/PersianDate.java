@@ -44,32 +44,6 @@ final class PersianDate {
         return new PersianDate(j[0], j[1], j[2], weekday, gy, gm, gd);
     }
 
-    String monthName() {
-        return MONTHS[month - 1];
-    }
-
-    String weekdayName() {
-        return DAYS[weekday];
-    }
-
-    String dayText() {
-        return fa(String.valueOf(day));
-    }
-
-    /** e.g. «۱۴ آذر ۱۴۰۵». */
-    String longText() {
-        return fa(day + " " + monthName() + " " + year);
-    }
-
-    /** e.g. «5 دسامبر 2026» in Persian digits. */
-    String gregorianText() {
-        return fa(gDay + " " + G_MONTHS[gMonth - 1] + " " + gYear);
-    }
-
-    static String fa(String value) {
-        return PlannerWidgetProvider.persianDigits(value);
-    }
-
     static int[] toJalali(int gy, int gm, int gd) {
         return d2j(g2d(gy, gm, gd), gy);
     }

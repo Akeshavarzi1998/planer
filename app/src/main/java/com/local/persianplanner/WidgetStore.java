@@ -49,19 +49,149 @@ final class WidgetStore {
     }
 
     static synchronized void addPending(Context context, String ref, boolean done) throws JSONException {
+        JSONObject entry = pendingFor(context, ref);
+        entry.put("done", done);
+        putPending(context, entry);
+    }
+
+    /** 3.5: "move to today" pressed on an overdue row; a tick that follows keeps the move. */
+    static synchronized void addMove(Context context, String ref) throws JSONException {
+        JSONObject entry = pendingFor(context, ref);
+        entry.put("act", "move");
+        putPending(context, entry);
+    }
+
+    /** 3.5: one glass more or less on the water widget; the app adds the sum to its own count. */
+    static synchronized void addWater(Context context, int delta) throws JSONException {
+        String iso = todayIso();
+        if (water(context) + delta < 0) {
+            return;
+        }
+        JSONObject entry = pendingFor(context, "w|" + iso);
+        entry.put("act", "water");
+        entry.put("n", entry.optInt("n", 0) + delta);
+        putPending(context, entry);
+    }
+
+    private static JSONObject pendingFor(Context context, String ref) throws JSONException {
         JSONArray current = pending(context);
-        JSONArray next = new JSONArray();
+        for (int index = 0; index < current.length(); index++) {
+            JSONObject item = current.optJSONObject(index);
+            if (item != null && ref.equals(item.optString("ref"))) {
+                return item;
+            }
+        }
+        return new JSONObject().put("ref", ref);
+    }
+
+    private static void putPending(Context context, JSONObject entry) {
+        JSONArray current = pending(context), next = new JSONArray();
+        String ref = entry.optString("ref");
         for (int index = 0; index < current.length(); index++) {
             JSONObject item = current.optJSONObject(index);
             if (item != null && !ref.equals(item.optString("ref"))) {
                 next.put(item);
             }
         }
-        JSONObject entry = new JSONObject();
-        entry.put("ref", ref);
-        entry.put("done", done);
         next.put(entry);
         prefs(context).edit().putString(PENDING, next.toString()).apply();
+    }
+
+    /** Glasses of water today with the widget's own taps added. */
+    static int water(Context context) {
+        JSONObject day = today(context);
+        int n = day == null ? 0 : day.optInt("water", 0);
+        JSONArray list = pending(context);
+        for (int i = 0; i < list.length(); i++) {
+            JSONObject p = list.optJSONObject(i);
+            if (p != null && ("w|" + todayIso()).equals(p.optString("ref"))) {
+                n += p.optInt("n", 0);
+            }
+        }
+        return Math.max(0, n);
+    }
+
+    /** Today's goal {t, d} with the widget's own tick, or null. */
+    static JSONObject goal(Context context) {
+        JSONObject day = today(context);
+        JSONObject g = day == null || hidden(context) ? null : day.optJSONObject("goal");
+        if (g == null || g.optString("t").trim().length() == 0) {
+            return null;
+        }
+        try {
+            g = new JSONObject(g.toString());
+            JSONArray list = pending(context);
+            for (int i = 0; i < list.length(); i++) {
+                JSONObject p = list.optJSONObject(i);
+                if (p != null && ("g|" + todayIso()).equals(p.optString("ref"))) {
+                    g.put("d", p.optBoolean("done"));
+                }
+            }
+        } catch (JSONException ignored) {
+            // keep it as it was
+        }
+        return g;
+    }
+
+    /**
+     * 3.5: open tasks of past days, oldest first, without the ones already ticked or moved on a widget. The app sends
+     * the list; days that passed since the app was last open are added from the mirrored days. A recurring task
+     * appears once, with its latest missed day.
+     */
+    static JSONArray overdue(Context context) {
+        JSONArray out = new JSONArray();
+        if (hidden(context)) {
+            return out;
+        }
+        JSONObject data = data(context);
+        String today = todayIso();
+        java.util.LinkedHashMap<String, JSONObject> found = new java.util.LinkedHashMap<String, JSONObject>();
+        JSONArray list = data.optJSONArray("overdue");
+        for (int i = 0; list != null && i < list.length(); i++) {
+            JSONObject x = list.optJSONObject(i);
+            if (x != null) {
+                found.put(overdueKey(x.optString("ref")), x);
+            }
+        }
+        String synced = data.optString("iso", "");
+        JSONArray days = data.optJSONArray("days");
+        for (int i = 0; synced.length() > 0 && days != null && i < days.length(); i++) {
+            JSONObject day = days.optJSONObject(i);
+            String iso = day == null ? "" : day.optString("iso");
+            JSONArray items = day == null ? null : day.optJSONArray("items");
+            if (items == null || iso.compareTo(synced) < 0 || iso.compareTo(today) >= 0) {
+                continue;
+            }
+            for (int k = 0; k < items.length(); k++) {
+                JSONObject x = items.optJSONObject(k);
+                if (x == null || x.optBoolean("done") || x.optBoolean("pt")) {
+                    continue;
+                }
+                try {
+                    String key = overdueKey(x.optString("ref"));
+                    found.remove(key);
+                    found.put(key, new JSONObject(x.toString()).put("iso", iso));
+                } catch (JSONException ignored) {
+                    // skip it
+                }
+            }
+        }
+        JSONArray pend = pending(context);
+        for (JSONObject x : found.values()) {
+            boolean gone = T.daysAgo(x.optString("iso")) > 14;
+            for (int p = 0; p < pend.length() && !gone; p++) {
+                JSONObject o = pend.optJSONObject(p);
+                gone = o != null && x.optString("ref").equals(o.optString("ref")) && (o.optBoolean("done") || "move".equals(o.optString("act")));
+            }
+            if (!gone) {
+                out.put(x);
+            }
+        }
+        return out;
+    }
+
+    private static String overdueKey(String ref) {
+        return ref.startsWith("r|") && ref.lastIndexOf('|') > 1 ? ref.substring(0, ref.lastIndexOf('|')) : ref;
     }
 
     static synchronized String takePending(Context context) throws JSONException {
@@ -270,6 +400,7 @@ final class WidgetStore {
             return result;
         }
         JSONArray overrides = pending(context);
+        java.util.Set<String> busy = ProgressFlow.refs(context);
         for (int index = 0; index < items.length(); index++) {
             JSONObject item = items.optJSONObject(index);
             if (item == null) {
@@ -280,7 +411,7 @@ final class WidgetStore {
                 String ref = copy.optString("ref");
                 for (int p = 0; p < overrides.length(); p++) {
                     JSONObject override = overrides.optJSONObject(p);
-                    if (override != null && ref.equals(override.optString("ref"))) {
+                    if (override != null && override.has("done") && ref.equals(override.optString("ref"))) {
                         copy.put("done", override.optBoolean("done"));
                     }
                     // a checklist item ticked on the widget: c|<ref>#<item id>
@@ -296,12 +427,56 @@ final class WidgetStore {
                         }
                     }
                 }
+                if (busy.contains(ref) && !copy.optBoolean("done")) {
+                    copy.put("busy", true);
+                }
                 result.put(copy);
             } catch (JSONException ignored) {
                 // skip a malformed item
             }
         }
+        if (todayIso().equals(day.optString("iso"))) {
+            addMoved(context, overrides, result);
+        }
         return result;
+    }
+
+    /** Overdue tasks just moved to today on a widget: shown in today's list before the app itself opens. */
+    private static void addMoved(Context context, JSONArray pend, JSONArray result) {
+        JSONArray list = data(context).optJSONArray("overdue");
+        for (int p = 0; p < pend.length(); p++) {
+            JSONObject o = pend.optJSONObject(p);
+            if (o == null || !"move".equals(o.optString("act"))) {
+                continue;
+            }
+            JSONObject src = null;
+            for (int i = 0; list != null && i < list.length() && src == null; i++) {
+                JSONObject x = list.optJSONObject(i);
+                src = x != null && o.optString("ref").equals(x.optString("ref")) ? x : null;
+            }
+            JSONArray days = data(context).optJSONArray("days");
+            for (int i = 0; days != null && i < days.length() && src == null; i++) {
+                JSONObject d = days.optJSONObject(i);
+                JSONArray items = d == null ? null : d.optJSONArray("items");
+                for (int k = 0; items != null && k < items.length() && src == null; k++) {
+                    JSONObject x = items.optJSONObject(k);
+                    src = x != null && o.optString("ref").equals(x.optString("ref")) ? x : null;
+                }
+            }
+            if (src == null) {
+                continue;
+            }
+            try {
+                JSONObject copy = new JSONObject(src.toString());
+                copy.put("done", o.optBoolean("done"));
+                copy.put("time", "");
+                copy.put("end", "");
+                copy.put("min", -1);
+                result.put(copy);
+            } catch (JSONException ignored) {
+                // skip it
+            }
+        }
     }
 
     /** Same id the web app gives a reminder (djb2 hash), so a widget tick can cancel it. */

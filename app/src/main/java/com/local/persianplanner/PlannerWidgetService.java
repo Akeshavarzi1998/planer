@@ -35,11 +35,54 @@ public final class PlannerWidgetService extends RemoteViewsService {
         @Override
         public void onDataSetChanged() {
             JSONArray raw = SysConfig.bool(context, "widgetDays") ? WidgetStore.viewItems(context) : WidgetStore.todayItems(context);
-            items = SysConfig.bool(context, "widgetGroups") ? grouped(raw) : raw;
+            items = arrange(context, raw, !SysConfig.bool(context, "widgetDays") || WidgetStore.viewOffset(context) == 0);
+        }
+
+        /**
+         * 3.5: rows in the order the user chose: overdue tasks on top (today only), then the day's tasks, in groups
+         * or not, with the ticked ones last, left out, or in their place.
+         */
+        static JSONArray arrange(Context context, JSONArray raw, boolean today) {
+            JSONArray out = new JSONArray(), open = new JSONArray(), done = new JSONArray();
+            String pos = SysConfig.get(context).optString("widgetDonePos", "last");
+            for (int i = 0; i < raw.length(); i++) {
+                JSONObject item = raw.optJSONObject(i);
+                if (item != null) {
+                    (item.optBoolean("done") && !"stay".equals(pos) ? done : open).put(item);
+                }
+            }
+            try {
+                if (today && SysConfig.bool(context, "widgetOverdue")) {
+                    JSONArray late = WidgetStore.overdue(context);
+                    if (late.length() > 0) {
+                        boolean unfolded = SysConfig.bool(context, "widgetOverdueOpen");
+                        out.put(new JSONObject().put("hdr", T.t(context, "عقب‌افتاده ({0})", late.length()) + (unfolded ? "  ▾" : T.rtl(context) ? "  ◂" : "  ▸")).put("fold", true));
+                        // newest first: what was left yesterday matters more than two weeks ago
+                        for (int i = late.length() - 1; unfolded && i >= 0 && i >= late.length() - 15; i--) {
+                            out.put(new JSONObject(late.optJSONObject(i).toString()).put("late", true));
+                        }
+                    }
+                }
+                JSONArray body = SysConfig.bool(context, "widgetGroups") ? grouped(context, open) : open;
+                for (int i = 0; i < body.length(); i++) {
+                    out.put(body.opt(i));
+                }
+                if ("last".equals(pos) && done.length() > 0) {
+                    if (SysConfig.bool(context, "widgetGroups")) {
+                        out.put(new JSONObject().put("hdr", T.t(context, "انجام‌شده ({0})", done.length())));
+                    }
+                    for (int i = 0; i < done.length(); i++) {
+                        out.put(done.opt(i));
+                    }
+                }
+            } catch (org.json.JSONException e) {
+                return raw;
+            }
+            return out;
         }
 
         /** 3.3.4: timed tasks under «کار با زمان مشخص», the rest under «کار بدون زمان مشخص»; order kept inside each group. */
-        private static JSONArray grouped(JSONArray raw) {
+        private static JSONArray grouped(Context context, JSONArray raw) {
             JSONArray timed = new JSONArray(), untimed = new JSONArray(), out = new JSONArray();
             for (int i = 0; i < raw.length(); i++) {
                 JSONObject item = raw.optJSONObject(i);
@@ -50,11 +93,11 @@ public final class PlannerWidgetService extends RemoteViewsService {
             }
             try {
                 if (timed.length() > 0) {
-                    out.put(new JSONObject().put("hdr", "کار با زمان مشخص"));
+                    out.put(new JSONObject().put("hdr", T.t(context, "کار با زمان مشخص")));
                     for (int i = 0; i < timed.length(); i++) out.put(timed.opt(i));
                 }
                 if (untimed.length() > 0) {
-                    out.put(new JSONObject().put("hdr", "کار بدون زمان مشخص"));
+                    out.put(new JSONObject().put("hdr", T.t(context, "کار بدون زمان مشخص")));
                     for (int i = 0; i < untimed.length(); i++) out.put(untimed.opt(i));
                 }
             } catch (org.json.JSONException e) {
@@ -82,9 +125,18 @@ public final class PlannerWidgetService extends RemoteViewsService {
             if (item.has("hdr")) {
                 RemoteViews head = new FontViews(context, "widget_section");
                 head.setTextViewText(Res.id(context, "section_text"), item.optString("hdr"));
-                head.setTextColor(Res.id(context, "section_text"), SysConfig.dark(context) ? 0xFFB5C46A : 0xFF6B7A2E);
+                boolean fold = item.optBoolean("fold"), night = SysConfig.dark(context);
+                head.setTextColor(Res.id(context, "section_text"), fold ? (night ? 0xFFF0A35E : 0xFFB4541A) : night ? 0xFFB5C46A : 0xFF6B7A2E);
+                T.direction(context, head, "section_root");
+                Intent tap = new Intent();
+                tap.putExtra(WidgetActionReceiver.EXTRA_ACT, fold ? "fold" : "none");
+                head.setOnClickFillInIntent(Res.id(context, "section_root"), tap);
                 return FontViews.done(head);
             }
+            if (item.optBoolean("late")) {
+                return late(item);
+            }
+            T.direction(context, row, "item_root");
             boolean done = item.optBoolean("done");
             String text = item.optString("text");
             SpannableString label = new SpannableString(text);
@@ -101,7 +153,10 @@ public final class PlannerWidgetService extends RemoteViewsService {
             String time = item.optString("time");
             String end = item.optString("end");
             if (time.length() > 0 && end.length() > 0) {
-                time = time + " الی " + end;
+                time = T.range(context, time, end);
+            }
+            if (item.optBoolean("busy")) {
+                time = "▶ " + T.t(context, "در حال انجام") + (time.length() > 0 ? "\n" + time : "");
             }
             row.setTextViewText(Res.id(context, "item_time"), time);
 
@@ -162,6 +217,32 @@ public final class PlannerWidgetService extends RemoteViewsService {
             return FontViews.done(row);
         }
 
+        /** An overdue task: a tick on one side, "to today" on the other. */
+        private RemoteViews late(JSONObject item) {
+            RemoteViews row = new FontViews(context, "widget_overdue");
+            boolean dark = SysConfig.dark(context);
+            T.direction(context, row, "od_root");
+            row.setTextViewText(Res.id(context, "od_text"), item.optString("text"));
+            row.setTextColor(Res.id(context, "od_text"), dark ? 0xFFECEFE8 : 0xFF20302A);
+            int ago = T.daysAgo(item.optString("iso"));
+            String when = ago == 1 ? T.t(context, "دیروز") : T.t(context, "{0} روز پیش", ago);
+            String time = item.optString("time");
+            row.setTextViewText(Res.id(context, "od_when"), when + (time.length() > 0 ? " – " + time : ""));
+            row.setTextColor(Res.id(context, "od_when"), dark ? 0xFFF0A35E : 0xFFB4541A);
+            row.setTextViewText(Res.id(context, "od_move"), T.t(context, "به امروز"));
+            row.setTextColor(Res.id(context, "od_move"), dark ? 0xFFB5C46A : 0xFF6B7A2E);
+            String ref = item.optString("ref");
+            Intent tick = new Intent();
+            tick.putExtra(WidgetActionReceiver.EXTRA_REF, ref);
+            tick.putExtra(WidgetActionReceiver.EXTRA_DONE, true);
+            row.setOnClickFillInIntent(Res.id(context, "od_root"), tick);
+            Intent move = new Intent();
+            move.putExtra(WidgetActionReceiver.EXTRA_REF, ref);
+            move.putExtra(WidgetActionReceiver.EXTRA_ACT, "move");
+            row.setOnClickFillInIntent(Res.id(context, "od_move_box"), move);
+            return FontViews.done(row);
+        }
+
         @Override
         public RemoteViews getLoadingView() {
             return null;
@@ -169,13 +250,13 @@ public final class PlannerWidgetService extends RemoteViewsService {
 
         @Override
         public int getViewTypeCount() {
-            return 2;
+            return 4;
         }
 
         @Override
         public long getItemId(int position) {
             JSONObject item = items.optJSONObject(position);
-            return item == null ? position : item.has("hdr") ? ("hdr|" + item.optString("hdr")).hashCode() : item.optString("ref").hashCode();
+            return item == null ? position : item.has("hdr") ? ("hdr|" + item.optString("hdr")).hashCode() : item.optBoolean("late") ? ("late|" + item.optString("ref")).hashCode() : item.optString("ref").hashCode();
         }
 
         @Override

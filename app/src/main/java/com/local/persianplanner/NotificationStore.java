@@ -25,13 +25,29 @@ public final class NotificationStore {
         public final String sound;
         public final long triggerAt;
 
+        /** 3.5: JSON with the extras of a reminder: end, kind, secs (ring length), vib, snz (snoozed). */
+        public final String extra;
+
         public Record(int id, String title, String body, String channelId, String sound, long triggerAt) {
+            this(id, title, body, channelId, sound, triggerAt, "");
+        }
+
+        public Record(int id, String title, String body, String channelId, String sound, long triggerAt, String extra) {
+            this.extra = extra == null ? "" : extra;
             this.id = id;
             this.title = title;
             this.body = body;
             this.channelId = channelId;
             this.sound = sound;
             this.triggerAt = triggerAt;
+        }
+
+        JSONObject opt() {
+            try {
+                return extra.length() == 0 ? new JSONObject() : new JSONObject(extra);
+            } catch (JSONException e) {
+                return new JSONObject();
+            }
         }
 
         JSONObject toJson() throws JSONException {
@@ -42,6 +58,7 @@ public final class NotificationStore {
             result.put("channelId", channelId);
             result.put("sound", sound);
             result.put("triggerAt", triggerAt);
+            result.put("extra", extra);
             return result;
         }
 
@@ -52,7 +69,8 @@ public final class NotificationStore {
                     object.optString("body", ""),
                     object.optString("channelId", NotificationPublisher.DEFAULT_CHANNEL_ID),
                     object.optString("sound", "default"),
-                    object.getLong("triggerAt")
+                    object.getLong("triggerAt"),
+                    object.optString("extra", "")
             );
         }
     }
@@ -95,6 +113,9 @@ public final class NotificationStore {
     public static synchronized JSONObject pendingJson(Context context) throws JSONException {
         JSONArray notifications = new JSONArray();
         for (Record record : all(context)) {
+            if (record.opt().optBoolean("snz")) {
+                continue; // 3.5: "10 minutes later" survives the page's own rescheduling
+            }
             JSONObject item = new JSONObject();
             item.put("id", record.id);
             item.put("title", record.title);

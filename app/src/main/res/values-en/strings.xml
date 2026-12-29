@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">See today’s tasks and tick them without opening the app</string>
+    <string name="progress_widget_description">How much of today is done</string>
+    <string name="widget_date_description">Today’s Persian date and weekday</string>
+    <string name="widget_glance_description">Today’s date and the current or next task, with a done button</string>
+    <string name="widget_week_description">This week’s days and the tasks left on each</string>
+    <string name="tile_date_label">Today’s date</string>
+    <string name="tile_today_label">Today’s tasks</string>
+    <string name="widget_list_label">Today’s tasks</string>
+    <string name="widget_progress_label">Today’s progress</string>
+    <string name="widget_glance_label">Today at a glance</string>
+    <string name="widget_week_label">This week</string>
+    <string name="widget_month_label">My month</string>
+    <string name="widget_month_description">Every day of the month and the tasks left</string>
+    <string name="widget_prayer_label">Prayer times today</string>
+    <string name="widget_prayer_description">Prayer times for your city</string>
+    <string name="widget_water_label">Water today</string>
+    <string name="widget_water_description">Count glasses of water with one tap</string>
+    <string name="widget_custom_label">My widget</string>
+    <string name="widget_custom_description">A widget you put together in the app’s settings</string>
+</resources>

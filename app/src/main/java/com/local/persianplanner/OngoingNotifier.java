@@ -105,8 +105,8 @@ final class OngoingNotifier {
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "اعلان ثابت امروز", NotificationManager.IMPORTANCE_LOW);
-            channel.setDescription("کار فعلی یا بعدی امروز، همیشه در نوار اعلان");
+            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, T.t(context, "اعلان ثابت امروز"), NotificationManager.IMPORTANCE_LOW);
+            channel.setDescription(T.t(context, "کار فعلی یا بعدی امروز، همیشه در نوار اعلان"));
             channel.setShowBadge(false);
             channel.setSound(null, null);
             channel.enableVibration(false);
@@ -120,9 +120,9 @@ final class OngoingNotifier {
         boolean dateIcon = cfg.optBoolean("ongoingDateIcon", true) && Build.VERSION.SDK_INT >= 23;
         if (dateIcon) {
             String mm = cfg.optString("ongoingMonth", "name");
-            Bitmap icon = "name".equals(mm) ? DateIcon.bitmap(today.dayText(), PersianDate.MONTHS[today.month - 1], 96)
-                    : "num".equals(mm) ? DateIcon.bitmap(PersianDate.fa(today.month + "/" + today.day), 96)
-                    : DateIcon.bitmap(today.dayText(), 96);
+            Bitmap icon = "name".equals(mm) ? DateIcon.bitmap(T.n(context, today.day), T.month(context, today), 96)
+                    : "num".equals(mm) ? DateIcon.bitmap(T.n(context, today.month + "/" + today.day), 96)
+                    : DateIcon.bitmap(T.n(context, today.day), 96);
             b.setSmallIcon(Icon.createWithBitmap(icon));
         } else {
             b.setSmallIcon(Res.drawable(context, "ic_stat_notification"));
@@ -135,7 +135,7 @@ final class OngoingNotifier {
         b.setDeleteIntent(action(context, OngoingReceiver.ACTION_DISMISSED, null, 7304));
         boolean lock = cfg.optBoolean("ongoingLock", true);
         b.setVisibility(lock ? Notification.VISIBILITY_PUBLIC : Notification.VISIBILITY_PRIVATE);
-        String dateLine = today.weekdayName() + " " + today.longText();
+        String dateLine = T.weekday(context, today) + " " + T.longDate(context, today);
         boolean dates = cfg.optBoolean("ongoingDates", true);
         String extra = "";
         if (dates) {
@@ -144,7 +144,7 @@ final class OngoingNotifier {
             if (!occ.isEmpty()) {
                 StringBuilder sb = new StringBuilder();
                 for (String o : occ) {
-                    sb.append(sb.length() > 0 ? "، " : "").append(o);
+                    sb.append(sb.length() > 0 ? (T.rtl(context) ? "، " : ", ") : "").append(T.t(context, o));
                 }
                 extra = extra + "\n" + sb;
             }
@@ -158,45 +158,45 @@ final class OngoingNotifier {
     private static Notification buildBody(Context context, JSONObject cfg, Notification.Builder b, String extra) {
 
         if (WidgetStore.hidden(context)) {
-            b.setContentTitle("برنامه‌ریز");
-            big(b, "رمز برنامه فعال است؛ برای دیدن کارها برنامه را باز کنید.", extra);
+            b.setContentTitle(T.t(context, "برنامه‌ریز"));
+            big(b, T.t(context, "رمز برنامه فعال است. برای دیدن کارها، برنامه را باز کنید."), extra);
             return b.build();
         }
         if (WidgetStore.today(context) == null) {
-            b.setContentTitle("برنامه‌ریز");
-            big(b, "برای نمایش کارهای امروز، یک بار برنامه را باز کنید.", extra);
+            b.setContentTitle(T.t(context, "برنامه‌ریز"));
+            big(b, T.t(context, "برای نمایش کارها، یک بار برنامه را باز کنید."), extra);
             return b.build();
         }
         JSONArray items = WidgetStore.todayItems(context);
         int total = items.length(), done = WidgetStore.doneCount(items);
-        String progress = PersianDate.fa(done + " از " + total + " کار انجام شده");
+        String progress = T.t(context, "{0} از {1} کار انجام شده", done, total);
         if (total == 0) {
-            b.setContentTitle("امروز کاری ثبت نشده");
-            big(b, "برای افزودن کار، بزنید.", extra);
+            b.setContentTitle(T.t(context, "امروز کاری ثبت نشده"));
+            big(b, T.t(context, "برای افزودن کار، بزنید."), extra);
             return b.build();
         }
         if (done == total) {
-            b.setContentTitle("✓ همهٔ کارهای امروز انجام شد");
+            b.setContentTitle("✓ " + T.t(context, "همهٔ کارهای امروز انجام شد"));
             big(b, progress, extra);
             return b.build();
         }
         Set<String> skip = skips(context);
         JSONObject item = WidgetStore.pick(items, skip);
         if (item == null) {
-            b.setContentTitle("کارهای باقی‌مانده را رد کرده‌اید");
+            b.setContentTitle(T.t(context, "کارهای باقی‌مانده را رد کرده‌اید"));
             big(b, progress, extra);
-            b.addAction(0, "نمایش دوباره", action(context, OngoingReceiver.ACTION_UNSKIP, null, 7305));
+            b.addAction(0, T.t(context, "نمایش دوباره"), action(context, OngoingReceiver.ACTION_UNSKIP, null, 7305));
             return b.build();
         }
         String ref = item.optString("ref");
         b.setContentTitle(item.optString("text"));
-        b.setContentText(label(item) + " – " + progress);
+        b.setContentText(label(context, item) + " – " + progress);
         if (!cfg.optBoolean("ongoingList", true)) {
-            big(b, label(item) + " – " + progress, extra);
+            big(b, label(context, item) + " – " + progress, extra);
         } else {
             Notification.InboxStyle style = new Notification.InboxStyle();
             style.setBigContentTitle(item.optString("text"));
-            style.addLine(label(item));
+            style.addLine(label(context, item));
             Set<String> seen = new HashSet<String>(skip);
             seen.add(ref);
             for (int n = 0; n < 4; n++) {
@@ -217,25 +217,28 @@ final class OngoingNotifier {
             b.setStyle(style);
         }
         if (cfg.optBoolean("ongoingDone", true)) {
-            b.addAction(0, "✓ انجام شد", action(context, OngoingReceiver.ACTION_DONE, ref, 7301));
+            b.addAction(0, "✓ " + T.t(context, "انجام شد"), action(context, OngoingReceiver.ACTION_DONE, ref, 7301));
         }
         if (cfg.optBoolean("ongoingSkip", true)) {
-            b.addAction(0, "رد کردن", action(context, OngoingReceiver.ACTION_SKIP, ref, 7302));
+            b.addAction(0, T.t(context, "رد کردن"), action(context, OngoingReceiver.ACTION_SKIP, ref, 7302));
         }
         return b.build();
     }
 
-    static String label(JSONObject item) {
+    static String label(Context context, JSONObject item) {
         String time = item.optString("time");
+        if (item.optBoolean("busy")) {
+            return "▶ " + T.t(context, "در حال انجام");
+        }
         switch (WidgetStore.kindOf(item)) {
             case WidgetStore.KIND_NOW:
-                return "همین الان – ساعت " + time;
+                return T.t(context, "همین الان – ساعت {0}", time);
             case WidgetStore.KIND_NEXT:
-                return "کار بعدی – ساعت " + time;
+                return T.t(context, "کار بعدی – ساعت {0}", time);
             case WidgetStore.KIND_LATE:
-                return "وقتش گذشته – ساعت " + time;
+                return T.t(context, "وقتش گذشته – ساعت {0}", time);
             default:
-                return "کار بدون زمان مشخص";
+                return T.t(context, "کار بدون زمان مشخص");
         }
     }
 

@@ -14,7 +14,7 @@ public final class AlarmReceiver extends BroadcastReceiver {
 
         NotificationStore.Record record = new NotificationStore.Record(
                 id,
-                intent.getStringExtra("title") == null ? "برنامه‌ریز" : intent.getStringExtra("title"),
+                intent.getStringExtra("title") == null ? T.t(context, "برنامه‌ریز") : intent.getStringExtra("title"),
                 intent.getStringExtra("body") == null ? "" : intent.getStringExtra("body"),
                 intent.getStringExtra("channelId") == null
                         ? NotificationPublisher.DEFAULT_CHANNEL_ID
@@ -22,7 +22,8 @@ public final class AlarmReceiver extends BroadcastReceiver {
                 intent.getStringExtra("sound") == null
                         ? "default"
                         : intent.getStringExtra("sound"),
-                System.currentTimeMillis()
+                System.currentTimeMillis(),
+                intent.getStringExtra("extra")
         );
 
         NotificationPublisher.publish(context, record);

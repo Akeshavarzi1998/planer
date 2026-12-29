@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Задачи на сегодня: отмечайте, не открывая приложение</string>
+    <string name="progress_widget_description">Сколько сделано сегодня</string>
+    <string name="widget_date_description">Сегодняшняя дата по персидскому календарю</string>
+    <string name="widget_glance_description">Дата и текущая или следующая задача с кнопкой «готово»</string>
+    <string name="widget_week_description">Дни недели и число оставшихся задач</string>
+    <string name="tile_date_label">Сегодняшняя дата</string>
+    <string name="tile_today_label">Задачи на сегодня</string>
+    <string name="widget_list_label">Задачи на сегодня</string>
+    <string name="widget_progress_label">Прогресс за сегодня</string>
+    <string name="widget_glance_label">Сегодня коротко</string>
+    <string name="widget_week_label">Эта неделя</string>
+    <string name="widget_month_label">Мой месяц</string>
+    <string name="widget_month_description">Все дни месяца и оставшиеся задачи</string>
+    <string name="widget_prayer_label">Время намаза сегодня</string>
+    <string name="widget_prayer_description">Время намаза для вашего города</string>
+    <string name="widget_water_label">Вода сегодня</string>
+    <string name="widget_water_description">Считайте стаканы воды одним касанием</string>
+    <string name="widget_custom_label">Мой виджет</string>
+    <string name="widget_custom_description">Виджет, который вы собираете в настройках</string>
+</resources>

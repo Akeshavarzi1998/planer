@@ -21,6 +21,13 @@ final class SysConfig {
     static JSONObject defaults() {
         JSONObject d = new JSONObject();
         try {
+            d.put("lang", "fa");           // 3.5: the app's language, for widgets, notifications and tiles
+            d.put("widgetOverdue", true);  // 3.5: overdue tasks on top of the list widget
+            d.put("widgetOverdueOpen", true); // that section is open (its heading folds it)
+            d.put("widgetDonePos", "last");// 3.5: ticked tasks: last | hide | stay
+            d.put("widgetGear", true);     // 3.5: gear on the list widget, opens its settings
+            d.put("flow", true);           // 3.5: "I started" button and the "in progress" notification
+            d.put("cw", "");               // 3.5: the widget the user designed (JSON, see CustomWidget)
             d.put("ongoing", false);       // persistent "today" notification
             d.put("ongoingLock", true);    // its content is visible on the lock screen
             d.put("ongoingDates", true);   // Gregorian, Hijri and the day's occasion in the notification

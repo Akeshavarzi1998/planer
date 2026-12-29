@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.local.persianplanner"
-    android:versionCode="34000"
-    android:versionName="3.4">
+    android:versionCode="35000"
+    android:versionName="3.5">
 
     <uses-sdk
         android:minSdkVersion="21"
@@ -12,6 +12,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 3.5: a reminder that keeps ringing for the length the user chose (RingService) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- only for receiving data by QR code; asked at runtime when the user taps «دریافت», never at install -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -58,7 +62,7 @@
         <receiver
             android:name="com.local.persianplanner.PlannerWidgetProvider"
             android:exported="true"
-            android:label="کارهای امروز">
+            android:label="@string/widget_list_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -74,7 +78,7 @@
         <receiver
             android:name="com.local.persianplanner.PlannerProgressWidgetProvider"
             android:exported="true"
-            android:label="پیشرفت امروز">
+            android:label="@string/widget_progress_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -86,7 +90,7 @@
         <receiver
             android:name="com.local.persianplanner.PlannerDateWidgetProvider"
             android:exported="true"
-            android:label="تاریخ امروز">
+            android:label="@string/tile_date_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -98,7 +102,7 @@
         <receiver
             android:name="com.local.persianplanner.PlannerGlanceWidgetProvider"
             android:exported="true"
-            android:label="امروز در یک نگاه">
+            android:label="@string/widget_glance_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -110,7 +114,7 @@
         <receiver
             android:name="com.local.persianplanner.PlannerWeekWidgetProvider"
             android:exported="true"
-            android:label="این هفته">
+            android:label="@string/widget_week_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -120,6 +124,63 @@
         </receiver>
 
         <receiver
+            android:name="com.local.persianplanner.PlannerMonthWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_month_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/planner_month_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.local.persianplanner.PlannerPrayerWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_prayer_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/planner_prayer_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.local.persianplanner.PlannerWaterWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_water_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/planner_water_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.local.persianplanner.PlannerCustomWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_custom_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/planner_custom_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.local.persianplanner.ProgressReceiver"
+            android:exported="false" />
+
+        <service
+            android:name="com.local.persianplanner.RingService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <receiver
             android:name="com.local.persianplanner.OngoingReceiver"
             android:exported="false" />
 
@@ -127,7 +188,7 @@
             android:name="com.local.persianplanner.DateTileService"
             android:exported="true"
             android:icon="@drawable/ic_tile_date"
-            android:label="تاریخ امروز"
+            android:label="@string/tile_date_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
@@ -138,7 +199,7 @@
             android:name="com.local.persianplanner.TodayTileService"
             android:exported="true"
             android:icon="@drawable/ic_tile_tasks"
-            android:label="کارهای امروز"
+            android:label="@string/widget_list_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

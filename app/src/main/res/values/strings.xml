@@ -7,4 +7,16 @@
     <string name="widget_week_description">روزهای این هفته و تعداد کارهای باقی‌ماندهٔ هر روز</string>
     <string name="tile_date_label">تاریخ امروز</string>
     <string name="tile_today_label">کارهای امروز</string>
+    <string name="widget_list_label">کارهای امروز</string>
+    <string name="widget_progress_label">پیشرفت امروز</string>
+    <string name="widget_glance_label">امروز در یک نگاه</string>
+    <string name="widget_week_label">این هفته</string>
+    <string name="widget_month_label">ماه من</string>
+    <string name="widget_month_description">همهٔ روزهای ماه و تعداد کارهای باقی‌مانده</string>
+    <string name="widget_prayer_label">اوقات شرعی امروز</string>
+    <string name="widget_prayer_description">اذان صبح، ظهر و مغرب به افق شهر شما</string>
+    <string name="widget_water_label">آب امروز</string>
+    <string name="widget_water_description">با یک لمس لیوان‌های آب را بشمار</string>
+    <string name="widget_custom_label">ابزارک من</string>
+    <string name="widget_custom_description">ابزارکی که خودت در تنظیمات برنامه می‌چینی</string>
 </resources>
