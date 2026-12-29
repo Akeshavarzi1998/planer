@@ -1,6 +1,6 @@
 const {open,sleep}=require('./cdp.js');const [,,app,...vs]=process.argv;
 (async()=>{await Promise.all(vs.map(async v=>{const b=await open(v,{w:412,h:846});
- await b.init(`localStorage.setItem('plannerOnboarded','1');window.__exit=0;window.PlannerNative={exitApp:function(){window.__exit++}};`);
+ await b.init(`localStorage.setItem('plannerOnboarded','1');localStorage.setItem('plannerFirstUseAt','1');window.__exit=0;window.PlannerNative={exitApp:function(){window.__exit++}};`);
  await b.go('file://'+app+'/app/src/main/assets/index.html',2200);const J=e=>b.ev(e);
  const back=async()=>{const r=await J('!!plannerBack()');await sleep(350);return r};
  const st=()=>J(`[(document.querySelector('.view.active')||{}).id,[].map.call(document.querySelectorAll('.ovl.open'),function(x){return x.id}).join('+'),document.getElementById('toolsMenu').style.display!=='none'?'menu':'',document.getElementById('rptPage').classList.contains('open')?'rpt':'',__exit].join(',')`);

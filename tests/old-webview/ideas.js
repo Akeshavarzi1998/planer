@@ -1,5 +1,5 @@
 const {open,sleep}=require('./cdp.js');const [,,app,...vs]=process.argv;
-(async()=>{await Promise.all(vs.map(async v=>{const b=await open(v,{w:412,h:846});await b.init(`if(!localStorage.getItem('plannerOnboarded'))localStorage.setItem('plannerOnboarded','1');`);
+(async()=>{await Promise.all(vs.map(async v=>{const b=await open(v,{w:412,h:846});await b.init(`if(!localStorage.getItem('plannerOnboarded'))localStorage.setItem('plannerOnboarded','1');localStorage.setItem('plannerFirstUseAt','1');`);
  await b.go('file://'+app+'/app/src/main/assets/index.html',2200);const J=e=>b.ev(e),R=[];const T=(n,g,w)=>R.push((g===w?'ok ':'FAIL ')+n+(g===w?'':' got '+g+' want '+w));
  const S=async n=>{await b.shot('/tmp/s/id-'+n+'-'+v+'.png')},back=async()=>{await J('!!plannerBack()');await sleep(400)},op=()=>J("[].map.call(document.querySelectorAll('.ovl.open'),function(x){return x.id}).sort().join('+')");
  await J(`(async()=>{window.D=n=>{const d=addDays(new Date(),n);return [d.getFullYear(),d.getMonth()+1,d.getDate()]};window.I=n=>isoDate(...D(n));

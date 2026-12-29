@@ -53,7 +53,7 @@ html="$(unzip -p "$apk" assets/index.html)"
 [[ "$bridge" == *"Filesystem"* ]]
 [[ "$bridge" == *"Share"* ]]
 [[ "$html" == *"./capacitor-bridge.js"* ]]
-[[ "$html" == *"Date.now()+5000"* ]]
+[[ "$html" == *"id:2000000000"* ]]
 
 test -x "$apksigner"
 "$apksigner" verify --verbose "$apk"

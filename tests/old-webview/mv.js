@@ -1,5 +1,5 @@
 const {open,sleep}=require('./cdp.js');const [,,app,...vs]=process.argv;
-(async()=>{await Promise.all(vs.map(async v=>{const b=await open(v,{w:412,h:846});await b.init(`localStorage.setItem('plannerOnboarded','1')`);
+(async()=>{await Promise.all(vs.map(async v=>{const b=await open(v,{w:412,h:846});await b.init(`localStorage.setItem('plannerOnboarded','1');localStorage.setItem('plannerFirstUseAt','1')`);
  await b.go('file://'+app+'/app/src/main/assets/index.html',2200);const J=e=>b.ev(e),R=[];const T=(n,g,w)=>R.push((g===w?'ok ':'FAIL ')+n+(g===w?'':' got '+g+' want '+w));
  await J(`(async()=>{const d=addDays(new Date(),-1),y=d.getFullYear(),m=d.getMonth()+1,a=d.getDate();window.Y=[y,m,a];rangeKeys(y,m,a,14,45,60).forEach(k=>entries[k]=timedEntry('حساب کتاب',false,1,'','کار',{n:1}));checklists['t|'+dtKey(y,m,a,14,45)]=[{id:'c1',text:'x',done:false}];
   untimed[untimedKey(y,m,a)]=[{id:'u1',text:'زنگ',done:false,priority:2,tag:'خانه'},{id:'u2',text:'کارت',done:false,priority:1,tag:'کار'}];checklists['u|u1']=[{id:'c2',text:'y',done:true}];checklists['u|u2']=[{id:'c3',text:'z',done:false}];

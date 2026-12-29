@@ -2,7 +2,7 @@
 const {open,sleep}=require('./cdp.js'),fs=require('fs');const [,,app,tag,w,h,...vs]=process.argv;
 const seed=fs.readFileSync(app+'/tools-demo/demo-seed.js','utf8');
 (async()=>{await Promise.all(vs.map(async v=>{const b=await open(v,{w:+w,h:+h});let n=0;const log=[];
- await b.init("try{if(!sessionStorage.s){sessionStorage.s=1;localStorage.setItem('plannerOnboarded','1');"+(process.env.PREF?`localStorage.setItem('plannerPrefs',${JSON.stringify(process.env.PREF)});`:'')+"}}catch(e){}"+(process.env.SEED?';'+seed+";try{localStorage.setItem('plannerOnboarded','1')}catch(e){}":''));
+ await b.init("try{if(!sessionStorage.s){sessionStorage.s=1;localStorage.setItem('plannerOnboarded','1');localStorage.setItem('plannerFirstUseAt','1');"+(process.env.PREF?`localStorage.setItem('plannerPrefs',${JSON.stringify(process.env.PREF)});`:'')+"}}catch(e){}"+(process.env.SEED?';'+seed+";try{localStorage.setItem('plannerOnboarded','1')}catch(e){}":''));
  await b.go('file://'+app+'/app/src/main/assets/index.html',2500);
  const S=async t=>b.shot(`/tmp/s/${tag}-${v}-${t}.png`);
  const chk=async(t,e)=>{const r=await b.ev(e);log.push(t+'='+r);};

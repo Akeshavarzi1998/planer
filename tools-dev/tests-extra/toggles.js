@@ -23,7 +23,7 @@ async function page(b,feats,extra={}){ const p=await b.newPage(); await p.setVie
  await p.evaluate(()=>{ document.querySelector('#settingsOvl [data-f=prayer]').click(); document.querySelector('#settingsOvl [data-f=busyWarn]').click(); document.querySelector('#settingsOvl [data-f=voice]').click(); }); await W(400);
  ck(await p.evaluate(()=>document.getElementById('prayerOpts').style.display!=='none' && document.getElementById('busyCapRow').style.display!=='none'),'on from settings: rows appear');
  ck(await p.evaluate(()=>!!document.querySelector('.prayLine') && document.getElementById('quickAddInput').closest('.qadd').querySelector('.qaMic').style.display!=='none'),'on from settings: prayer line and mic appear without reload');
- await p.evaluate(()=>{ const s=document.getElementById('prayerCity'); s.value='tabriz'; s.dispatchEvent(new Event('change')); }); await W(300);
+ await p.evaluate(()=>{ const P=prayerPrefs(); P.city='tabriz'; delete P.cityInfo; setPrayerPrefs(P); refreshVisibleViews(); }); await W(300);
  ck(await p.evaluate(()=>document.querySelector('.prayLine').innerText.includes('تبریز') && JSON.parse(localStorage.getItem('plannerPrayer')).city==='tabriz'),'city change saved and shown');
  await p.evaluate(()=>{ const s=document.getElementById('busyCap'); s.value='12'; s.dispatchEvent(new Event('change')); }); await W(200);
  ck(await p.evaluate(()=>JSON.parse(localStorage.getItem('plannerBusy')).cap===12),'busy cap saved');
@@ -53,7 +53,7 @@ async function page(b,feats,extra={}){ const p=await b.newPage(); await p.setVie
  p=await page(b,{},{plannerFirstUseAt:String(Date.now()-2*864e5)});
  ck(!(await p.evaluate(()=>document.getElementById('rateOvl').classList.contains('open'))),'not before a week after install (3.3.3)'); await p.close();
  // prayer sanity for all cities, 4 dates
- p=await page(b,{prayer:1}); const cities=await p.evaluate(()=>[...document.getElementById('prayerCity').options].map(o=>o.value));
+ p=await page(b,{prayer:1}); const cities=await p.evaluate(()=>PT_CITIES.map(c=>c[0]));
  ck(cities.length===35,'35 cities in list');
  const bad=[]; for(const c of cities){ await p.evaluate(c=>{ localStorage.setItem('plannerPrayer',JSON.stringify({city:c,show:['fajr','sunrise','dhuhr','sunset','maghrib','isha','midnight']})); },c);
    for(const step of [0,45,100,190]){ await p.evaluate(()=>document.querySelector('.tab[data-view=day]').click());

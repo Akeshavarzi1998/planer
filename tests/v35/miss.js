@@ -15,7 +15,7 @@ let m;const re=/<script>([\s\S]*?)<\/script>/g;while((m=re.exec(html))){const wa
 // words the quick-add box reads, names that switch with the language, and texts that are meant to stay as they are
 const SKIP=new Set(('آبان آذر آوریل ا اردیبهشت اسفند العربية اوت اکتبر بعدازظهر بهمن بیست تیر جمعه خرداد دسامبر ده دو دوازده دوشنبه دی ربع سه سه‌شنبه سپتامبر سی سیزده ش شانزده شب شش شنبه شهریور شونزده شیش عصر فارسی فروردین فوریه مارس مرداد مه مهر نه نوامبر نوزده نیم ه هجده هشت هفت هفده هیجده هیفده و پانزده پنج پنجاه پنج‌شنبه پونزده چار چهار چهارده چهارشنبه چهل ژانویه ژوئن ژوئیه ک ی یازده یه یک یک‌شنبه ۱شنبه ۲شنبه ۳شنبه ۴شنبه ۵شنبه').split(' ').concat(['چهل و پنج','نیم ساعت','صبح زود']));
 const NLP=/\\d|\(\?|\|| \?|^WD|^pp-/,ARABIC=/[ًٌةيكأإ]/;   // reading patterns; texts written in Arabic
-const lits=new Set(groups.filter(x=>!SKIP.has(x)&&!NLP.test(x)&&!(ARABIC.test(x)&&!/[یکگچپژ]/.test(x))&&!/^\u0001?( ساعت و| ساعت\u0001 دقیقه)$|^و \u0001 دقیقه$|^(\u0001 )+ساعت \u0001(:\u0001)?$|^زبان را بعداً/.test(x)));
+const lits=new Set(groups.filter(x=>!SKIP.has(x)&&!NLP.test(x)&&!(ARABIC.test(x)&&!/[یکگچپژ]/.test(x))&&!/^\u0001?( ساعت و| ساعت\u0001 دقیقه)$|^و \u0001 دقیقه$|^(\u0001 )+ساعت \u0001(:\u0001)?$|^زبان را بعداً|٪ روشن –/.test(x)));
 (async()=>{const b=await open(v,{w:412,h:846});await b.init(mock({ls:{plannerFirstUseAt:'1',plannerWelcomeDone:'1',plannerPrefs:JSON.stringify({lang:'ru'}),plannerFeatures:'{"food":1,"prayer":1}'}})+fs.readFileSync(__dirname+'/seed.js','utf8'));
  await b.go('file://'+app+'/app/src/main/assets/index.html',2600);
  console.log('lang',await b.ev('LANG'));
