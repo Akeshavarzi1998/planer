@@ -1,0 +1,24 @@
+# تحویل فنی ۳.۵ (versionCode 35000)
+
+پایه: ۳.۴ (commit 0071af6). نسخهٔ بعد باید versionCode بزرگ‌تر از 35000 داشته باشد.
+
+## صفحه (index.html، بخش «3.5» پیش از boot)
+- دادهٔ تازه: `life = {goal, sleep, water, food}` با کلید روز؛ در ذخیره، پشتیبان، بازیابی، ادغام، QR و undo هست (`lifeOf` شکلش را درست می‌کند). تنظیمات: `plannerLife`، `plannerPomo`، `plannerBlur`، `plannerCw`.
+- کلیدهای تازه: `dayGoal`، `sleep`، `water`، `flow` روشن؛ `food` خاموش. بخش‌های صفحهٔ روز: `goal` و `life`؛ `dayLayout` بخش تازه را سر جای پیش‌فرضش می‌گذارد.
+- شهر: `assets/iran.js` (۳۱ استان، ۱۱۵۸ شهر، با `tools-dev/iran/gen.py`)؛ انتخاب در `plannerPrayer.cityInfo`. شناسه‌های قدیمی شهر هنوز کار می‌کنند. ۹۴ شهر کوچک مختصات نداشتند و در فهرست نیستند. اعتبار داده در «دربارهٔ برنامه».
+- ظاهر شیشه‌ای: داخل برگه‌ها دیگر `backdrop-filter` نیست؛ `html.noblur` برای هواوی و آنر خودکار، با کلید در «ظاهر برنامه».
+- زبان اول کار: `plannerLangAsk`/`plannerLangAsked`؛ فقط نصب تازه.
+- مترجم: شکل جمع `[0|task|tasks]` (`trPlural`)، متن چندخطی، نماد جلوی عبارت، و `trDone` تا متن ترجمه‌شده دوباره ترجمه نشود.
+
+## اندروید
+- زبان ابزارک و اعلان: `T`/`TrTable` (تولید با `tools-dev/native_i18n.py`)، کلید `lang` در `SysConfig`.
+- ابزارک‌ها: عقب‌افتاده‌ها، جای کار انجام‌شده، چرخ‌دنده؛ تازه: ماه، اوقات شرعی، آب، دلخواه (`CustomWidget`، طرح در `cw`).
+- زنگ: `RingService` (سرویس پیش‌زمینه، حداکثر ۳۰۰ ثانیه، جریان زنگ هشدار)، `Vib`؛ جزئیات هر اعلان در `extra`.
+- «در حال انجام»: `ProgressFlow`/`ProgressReceiver`، پل `progressJson`.
+- پل‌های تازه: `deviceJson`، `openSettingsJson`، `copyTextJson`، `pinWidgetJson`.
+- مجوزهای تازه: FOREGROUND_SERVICE، FOREGROUND_SERVICE_MEDIA_PLAYBACK، WAKE_LOCK. INTERNET ندارد.
+
+## تست
+- `npm test`؛ `tests/v35/flows.js` (۴۹ بررسی)، `smoke.js`، `miss.js` (متن بی‌ترجمه = خطا)، `pics.js`؛ `tests/old-webview/*`؛ `tests/robolectric` (رفتار و تصویر ابزارک‌ها)؛ دو تست قرارداد APK.
+- `tools-dev/tests-extra/pt_e2e.js` زیر بار سنگین گاهی داده را از دست می‌دهد؛ ایراد sessionStorage دادهٔ نمایشی است و در ۳.۴ هم همین‌طور بود.
+- روی گوشی واقعی تست نشده: صدا و لرزش، تنظیمات باتری سازنده‌ها، و nova 9.
