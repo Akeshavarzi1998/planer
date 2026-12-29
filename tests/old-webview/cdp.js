@@ -3,10 +3,15 @@ const get=u=>new Promise((r,j)=>http.get(u,x=>{let s='';x.on('data',d=>s+=d);x.o
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 exports.sleep=sleep;
 exports.open=async(v,{w=768,h=1024,dpr=1,touch=true}={})=>{
- const port=9000+(+v), dir=fs.mkdtempSync(os.tmpdir()+'/c'+v);
+ const port=9000+(+v);
  const bin=v==='999'?'/usr/bin/google-chrome':`${os.homedir()}/w/chr/${v}/chrome-linux/chrome`;
- const c=spawn(bin,[...(v==='55'?[]:['--headless']),'--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--allow-file-access-from-files','--hide-scrollbars','--remote-debugging-port='+port,'--user-data-dir='+dir,`--window-size=${w},${h}`,'about:blank'],{stdio:'ignore',env:Object.assign({},process.env,+v<65?{LD_LIBRARY_PATH:os.homedir()+'/w/gc/lib'}:{})});
- let t; for(let i=0;i<60;i++){ try{ t=(await get(`http://127.0.0.1:${port}/json`)).find(x=>x.type==='page'&&!/^chrome-ext/.test(x.url)); if(t)break;}catch(e){} await sleep(250);} if(!t) {c.kill();throw Error('no start '+v);}
+ // a browser closed just before can still hold the port, and then the new one never answers: wait for the port, and start again if needed
+ let c,t; for(let n=0;n<3&&!t;n++){
+ for(let i=0;i<20;i++){ try{ await get(`http://127.0.0.1:${port}/json`); }catch(e){ break; } await sleep(250); }
+ const dir=fs.mkdtempSync(os.tmpdir()+'/c'+v);
+ c=spawn(bin,[...(v==='55'?[]:['--headless']),'--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--allow-file-access-from-files','--hide-scrollbars','--remote-debugging-port='+port,'--user-data-dir='+dir,`--window-size=${w},${h}`,'about:blank'],{stdio:'ignore',env:Object.assign({},process.env,+v<65?{LD_LIBRARY_PATH:os.homedir()+'/w/gc/lib'}:{})});
+ for(let i=0;i<60;i++){ try{ t=(await get(`http://127.0.0.1:${port}/json`)).find(x=>x.type==='page'&&!/^chrome-ext/.test(x.url)); if(t)break;}catch(e){} await sleep(250);} if(!t) c.kill('SIGKILL'); }
+ if(!t) throw Error('no start '+v);
  const ws=new WebSocket(t.webSocketDebuggerUrl,{perMessageDeflate:false}); await new Promise(r=>ws.on('open',r));
  let id=0;const pend={},errs=[];
  ws.on('message',m=>{m=JSON.parse(m); if(m.id){pend[m.id]&&pend[m.id](m);delete pend[m.id];} else if(m.method==='Runtime.exceptionThrown'){const e=m.params.exceptionDetails;errs.push(`${e.text} ${e.exception&&e.exception.description||''} @${(e.url||'').split('/').pop()}:${e.lineNumber+1}`.slice(0,400));} else if(m.method==='Page.javascriptDialogOpening') S('Page.handleJavaScriptDialog',{accept:true});});
