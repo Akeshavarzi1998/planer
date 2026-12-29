@@ -3,7 +3,7 @@
 /dist/*.idsig
 /dist/*.zip
 /tools/android-sdk/
-/tools/ecj-*.jar
+/tools/*.jar
 /.signing/
 *.log
 dist/
