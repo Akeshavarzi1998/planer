@@ -112,8 +112,16 @@ public final class PlannerWidgetProvider extends AppWidgetProvider {
         Intent toggle = new Intent(context, WidgetActionReceiver.class);
         toggle.setAction(WidgetActionReceiver.ACTION_TOGGLE);
         int mutable = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
-        views.setPendingIntentTemplate(Res.id(context, "widget_list"), PendingIntent.getBroadcast(
-                context, 7100, toggle, PendingIntent.FLAG_UPDATE_CURRENT | mutable));
+        PendingIntent tap;
+        if (off == 0 && SysConfig.bool(context, "widgetOverdue") && WidgetActionReceiver.lateOpen(context)) {
+            Intent open = new Intent(context, WidgetTapActivity.class);
+            open.setAction(WidgetActionReceiver.ACTION_TOGGLE);
+            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+            tap = PendingIntent.getActivity(context, 7110, open, PendingIntent.FLAG_UPDATE_CURRENT | mutable);
+        } else {
+            tap = PendingIntent.getBroadcast(context, 7100, toggle, PendingIntent.FLAG_UPDATE_CURRENT | mutable);
+        }
+        views.setPendingIntentTemplate(Res.id(context, "widget_list"), tap);
 
         PendingIntent open = openApp(context);
         views.setOnClickPendingIntent(Res.id(context, "widget_header"), open);

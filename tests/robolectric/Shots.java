@@ -14,7 +14,7 @@ public class Shots{
   c=RuntimeEnvironment.getApplication();
   for(String l:new String[]{"fa","en","ru","ar"}) for(String theme:new String[]{"light","dark"}){
    if(theme.equals("dark")&&!l.equals("fa")&&!l.equals("en")) continue;
-   SysConfig.merge(c,new org.json.JSONObject().put("lang",l).put("widgetTheme",theme).put("ongoing",true).put("widgetFont",System.getProperty("font","vazirmatn")).put("cw",System.getProperty("cw","{\"s\":[\"date\",\"goal\",\"next\",\"tasks\",\"overdue\",\"progress\",\"water\",\"prayer\",\"streak\"],\"bg\":\""+(theme.equals("dark")?"#203040":"#FFF3E0")+"\",\"op\":90,\"ac\":\"#C0662A\",\"tx\":\"auto\",\"sc\":1,\"n\":3}")));
+   SysConfig.merge(c,new org.json.JSONObject().put("lang",l).put("widgetTheme",theme).put("ongoing",true).put("widgetLateOpen",Boolean.getBoolean("fold")?"":WidgetStore.todayIso()).put("widgetFont",System.getProperty("font","vazirmatn")).put("cw",System.getProperty("cw","{\"s\":[\"date\",\"goal\",\"next\",\"tasks\",\"overdue\",\"progress\",\"water\",\"prayer\",\"streak\"],\"bg\":\""+(theme.equals("dark")?"#203040":"#FFF3E0")+"\",\"op\":90,\"ac\":\"#C0662A\",\"tx\":\"auto\",\"sc\":1,\"n\":3}")));
    WidgetStore.saveData(c,read("/root/robo/data/"+l+".json"));
    WidgetStore.takePending(c);
    String t=l+"-"+theme;
@@ -23,7 +23,7 @@ public class Shots{
    LinearLayout col=new LinearLayout(c); col.setOrientation(1); col.setBackgroundColor(theme.equals("dark")?0xff1F2420:-1);
    View head=v.findViewById(Res.id(c,"widget_header")); ((ViewGroup)head.getParent()).removeView(head); col.addView(head,new LinearLayout.LayoutParams(-1,-2));
    for(int i=0;i<f.getCount();i++) col.addView(f.getViewAt(i).apply(c,col));
-   save(draw(col,330,0),"list-"+t);
+   save(draw(col,Integer.getInteger("lw",330),0),"list-"+t+tag);
    save(draw(widget(PlannerDateWidgetProvider.class,"widget_date"),150,150),"date-"+t);
    save(draw(widget(PlannerGlanceWidgetProvider.class,"widget_glance"),330,84),"glance-"+t);
    save(draw(widget(PlannerWeekWidgetProvider.class,"widget_week"),330,100),"week-"+t);

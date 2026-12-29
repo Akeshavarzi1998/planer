@@ -2,8 +2,8 @@
   "project": "Persian Planner",
   "packageName": "com.local.persianplanner",
   "currentRelease": {
-    "versionName": "3.5",
-    "versionCode": 35000,
+    "versionName": "3.5.1",
+    "versionCode": 35001,
     "apk": "current-release/persian-planner-v3.5.apk"
   },
   "nextReleaseRequirements": {
@@ -28,7 +28,7 @@
     "compileSdk": 34,
     "targetSdk": 36,
     "minSdk": 21,
-    "alternativeBuild": "bash scripts/build_release_ubuntu.sh <root> <android.jar from org.robolectric:android-all:14-robolectric-10818077> 35000 3.5 <out.apk>  (needs apt: aapt dalvik-exchange zipalign apksigner)"
+    "alternativeBuild": "bash scripts/build_release_ubuntu.sh <root> <android.jar from org.robolectric:android-all:14-robolectric-10818077> 35001 3.5 <out.apk>  (needs apt: aapt dalvik-exchange zipalign apksigner)"
   },
   "versionFiles": [
     "app/src/main/AndroidManifest.xml",

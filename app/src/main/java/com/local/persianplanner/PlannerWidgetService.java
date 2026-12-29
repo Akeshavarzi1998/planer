@@ -55,8 +55,8 @@ public final class PlannerWidgetService extends RemoteViewsService {
                 if (today && SysConfig.bool(context, "widgetOverdue")) {
                     JSONArray late = WidgetStore.overdue(context);
                     if (late.length() > 0) {
-                        boolean unfolded = SysConfig.bool(context, "widgetOverdueOpen");
-                        out.put(new JSONObject().put("hdr", T.t(context, "عقب‌افتاده ({0})", late.length()) + (unfolded ? "  ▾" : T.rtl(context) ? "  ◂" : "  ▸")).put("fold", true));
+                        boolean unfolded = WidgetActionReceiver.lateOpen(context);
+                        out.put(new JSONObject().put("hdr", T.t(context, "عقب‌افتاده ({0})", late.length())).put("fold", unfolded ? 2 : 1));
                         // newest first: what was left yesterday matters more than two weeks ago
                         for (int i = late.length() - 1; unfolded && i >= 0 && i >= late.length() - 15; i--) {
                             out.put(new JSONObject(late.optJSONObject(i).toString()).put("late", true));
@@ -123,11 +123,16 @@ public final class PlannerWidgetService extends RemoteViewsService {
                 return FontViews.done(row);
             }
             if (item.has("hdr")) {
-                RemoteViews head = new FontViews(context, "widget_section");
+                boolean fold = item.has("fold"), night = SysConfig.dark(context);
+                RemoteViews head = new FontViews(context, fold ? "widget_fold" : "widget_section");
                 head.setTextViewText(Res.id(context, "section_text"), item.optString("hdr"));
-                boolean fold = item.optBoolean("fold"), night = SysConfig.dark(context);
                 head.setTextColor(Res.id(context, "section_text"), fold ? (night ? 0xFFF0A35E : 0xFFB4541A) : night ? 0xFFB5C46A : 0xFF6B7A2E);
                 T.direction(context, head, "section_root");
+                if (fold) {
+                    boolean open = item.optInt("fold") == 2;
+                    head.setImageViewResource(Res.id(context, "section_arrow"), Res.drawable(context, open ? "wq_fold_up" : "wq_fold_down"));
+                    head.setContentDescription(Res.id(context, "section_arrow"), T.t(context, open ? "بستن" : "باز کردن"));
+                }
                 Intent tap = new Intent();
                 tap.putExtra(WidgetActionReceiver.EXTRA_ACT, fold ? "fold" : "none");
                 head.setOnClickFillInIntent(Res.id(context, "section_root"), tap);
@@ -217,7 +222,7 @@ public final class PlannerWidgetService extends RemoteViewsService {
             return FontViews.done(row);
         }
 
-        /** An overdue task: a tick on one side, "to today" on the other. */
+        /** An overdue task: its title on the full width, and under it "done", "to today" and "day and time". */
         private RemoteViews late(JSONObject item) {
             RemoteViews row = new FontViews(context, "widget_overdue");
             boolean dark = SysConfig.dark(context);
@@ -229,18 +234,27 @@ public final class PlannerWidgetService extends RemoteViewsService {
             String time = item.optString("time");
             row.setTextViewText(Res.id(context, "od_when"), when + (time.length() > 0 ? " – " + time : ""));
             row.setTextColor(Res.id(context, "od_when"), dark ? 0xFFF0A35E : 0xFFB4541A);
-            row.setTextViewText(Res.id(context, "od_move"), T.t(context, "به امروز"));
-            row.setTextColor(Res.id(context, "od_move"), dark ? 0xFFB5C46A : 0xFF6B7A2E);
             String ref = item.optString("ref");
-            Intent tick = new Intent();
-            tick.putExtra(WidgetActionReceiver.EXTRA_REF, ref);
-            tick.putExtra(WidgetActionReceiver.EXTRA_DONE, true);
-            row.setOnClickFillInIntent(Res.id(context, "od_root"), tick);
-            Intent move = new Intent();
-            move.putExtra(WidgetActionReceiver.EXTRA_REF, ref);
-            move.putExtra(WidgetActionReceiver.EXTRA_ACT, "move");
-            row.setOnClickFillInIntent(Res.id(context, "od_move_box"), move);
+            button(row, "od_done", "✓ " + T.t(context, "انجام شد"), ref, null, dark);
+            button(row, "od_move", T.t(context, "به امروز"), ref, "move", dark);
+            button(row, "od_pick", T.t(context, "روز و ساعت"), ref, "when", dark);
+            Intent none = new Intent();   // a tap beside the buttons changes nothing
+            none.putExtra(WidgetActionReceiver.EXTRA_ACT, "none");
+            row.setOnClickFillInIntent(Res.id(context, "od_root"), none);
             return FontViews.done(row);
+        }
+
+        private void button(RemoteViews row, String name, String label, String ref, String act, boolean dark) {
+            row.setTextViewText(Res.id(context, name), label);
+            row.setTextColor(Res.id(context, name), dark ? 0xFFC9D88A : 0xFF56641F);
+            Intent tap = new Intent();
+            tap.putExtra(WidgetActionReceiver.EXTRA_REF, ref);
+            if (act == null) {
+                tap.putExtra(WidgetActionReceiver.EXTRA_DONE, true);
+            } else {
+                tap.putExtra(WidgetActionReceiver.EXTRA_ACT, act);
+            }
+            row.setOnClickFillInIntent(Res.id(context, name + "_box"), tap);
         }
 
         @Override
@@ -250,7 +264,7 @@ public final class PlannerWidgetService extends RemoteViewsService {
 
         @Override
         public int getViewTypeCount() {
-            return 4;
+            return 5;
         }
 
         @Override

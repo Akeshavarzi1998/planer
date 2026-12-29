@@ -23,7 +23,7 @@ final class SysConfig {
         try {
             d.put("lang", "fa");           // 3.5: the app's language, for widgets, notifications and tiles
             d.put("widgetOverdue", true);  // 3.5: overdue tasks on top of the list widget
-            d.put("widgetOverdueOpen", true); // that section is open (its heading folds it)
+            d.put("widgetLateOpen", "");  // the day (ISO) that section was unfolded on; folded again the next day
             d.put("widgetDonePos", "last");// 3.5: ticked tasks: last | hide | stay
             d.put("widgetGear", true);     // 3.5: gear on the list widget, opens its settings
             d.put("flow", true);           // 3.5: "I started" button and the "in progress" notification

@@ -1,6 +1,6 @@
 package com.local.persianplanner;
 import org.junit.*;import org.junit.runner.*;import static org.junit.Assert.*;import org.robolectric.*;import org.robolectric.annotation.*;import org.robolectric.shadows.*;
-import android.app.*;import android.content.*;import android.os.*;import org.json.*;import java.util.*;
+import android.app.*;import android.widget.*;import android.content.*;import android.os.*;import org.json.*;import java.util.*;
 @RunWith(RobolectricTestRunner.class) @Config(sdk=34)
 public class Behave{
  Context c; NotificationManager nm; long now;
@@ -19,6 +19,18 @@ public class Behave{
   System.out.println("moved: "+t.getJSONObject(n));
   toggle(t.getJSONObject(n).getString("ref"),true,null); t=WidgetStore.todayItems(c); assertTrue(t.getJSONObject(n).getBoolean("done"));
   System.out.println("pending: "+WidgetStore.takePending(c)); assertEquals("[]",WidgetStore.pending(c).toString()); }
+ RemoteViewsService.RemoteViewsFactory rows(){ RemoteViewsService.RemoteViewsFactory f=Robolectric.setupService(PlannerWidgetService.class).onGetViewFactory(new Intent()); f.onDataSetChanged(); return f; }
+ android.view.View row(int i){ return rows().getViewAt(i).apply(c,new android.widget.LinearLayout(c)); }
+ @Test public void lateFolded()throws Exception{ data("fa"); int n=rows().getCount(); assertFalse(WidgetActionReceiver.lateOpen(c)); assertNotNull(row(0).findViewById(Res.id(c,"section_arrow")));
+  toggle(null,false,"fold"); assertTrue(WidgetActionReceiver.lateOpen(c)); assertEquals(n+2,rows().getCount());
+  for(String b:new String[]{"od_done_box","od_move_box","od_pick_box"}) assertNotNull(row(1).findViewById(Res.id(c,b)));
+  toggle(null,false,"fold"); assertEquals(n,rows().getCount());
+  SysConfig.merge(c,new JSONObject().put("widgetLateOpen",day(-1))); assertFalse(WidgetActionReceiver.lateOpen(c)); assertEquals(n,rows().getCount()); }
+ @Test public void lateTaps()throws Exception{ data("fa"); String ref=WidgetStore.overdue(c).getJSONObject(1).getString("ref");
+  Intent when=new Intent(c,WidgetTapActivity.class).setAction(WidgetActionReceiver.ACTION_TOGGLE).putExtra("ref",ref).putExtra("act","when"); Activity a=Robolectric.buildActivity(WidgetTapActivity.class,when).create().get(); assertTrue(a.isFinishing());
+  Intent s=Shadows.shadowOf(a).getNextStartedActivity(); assertEquals("when:"+ref,s.getStringExtra("plannerAction")); assertEquals(MainActivity.class.getName(),s.getComponent().getClassName()); assertEquals(2,WidgetStore.overdue(c).length());
+  a=Robolectric.buildActivity(WidgetTapActivity.class,new Intent(when).putExtra("act","none")).create().get(); assertTrue(a.isFinishing()); assertEquals("[]",WidgetStore.pending(c).toString());
+  a=Robolectric.buildActivity(WidgetTapActivity.class,new Intent(c,WidgetTapActivity.class).putExtra("ref",ref).putExtra("done",true)).create().get(); assertTrue(a.isFinishing()); assertEquals(1,WidgetStore.overdue(c).length()); }
  @Test public void overdueFromMirror()throws Exception{ JSONObject d=new JSONObject(Shots.read("/root/robo/data/fa.json")); d.put("iso",day(-3)); d.put("overdue",new JSONArray());
   JSONArray days=d.getJSONArray("days"); for(int i=0;i<days.length();i++){JSONObject x=days.getJSONObject(i); String s=x.getString("iso"); if(s.equals(day(-2))||s.equals(day(-1))) x.getJSONArray("items").put(new JSONObject().put("ref","r|z|"+s).put("text","تکراری")).put(new JSONObject().put("ref","t|"+s+"|1").put("text","تک")).put(new JSONObject().put("ref","r|pt|"+s).put("text","اذان").put("pt",true));}
   WidgetStore.saveData(c,d.toString()); JSONArray o=WidgetStore.overdue(c); int rec=0,one=0; for(int i=0;i<o.length();i++){ String r=o.getJSONObject(i).getString("ref"); if(r.startsWith("r|z|")){rec++; assertTrue(r.endsWith(day(-1)));} if(r.startsWith("t|"))one++; assertFalse(r.startsWith("r|pt")); } assertEquals(1,rec); assertEquals(2,one); }

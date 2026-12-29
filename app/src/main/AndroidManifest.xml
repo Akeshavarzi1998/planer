@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.local.persianplanner"
-    android:versionCode="35000"
-    android:versionName="3.5">
+    android:versionCode="35001"
+    android:versionName="3.5.1">
 
     <uses-sdk
         android:minSdkVersion="21"
@@ -42,6 +42,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name="com.local.persianplanner.WidgetTapActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
 
         <receiver
             android:name="com.local.persianplanner.AlarmReceiver"

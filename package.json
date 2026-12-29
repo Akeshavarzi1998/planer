@@ -1,6 +1,6 @@
 {
   "name": "persian-planner-release-kit",
-  "version": "3.5.0",
+  "version": "3.5.1",
   "private": true,
   "scripts": {
     "test": "node tests/test_old_webview_syntax.js && python3 -I tools-dev/native_i18n.py . --check && npm run test:bridge && npm run test:behaviors && node tests/qp/test.js > /dev/null",
