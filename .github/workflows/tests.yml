@@ -41,6 +41,9 @@ jobs:
     name: Browser tests (Chrome)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash # turns on pipefail, so a failing test is not hidden by tee
     steps:
       - uses: actions/checkout@v7
         with:
@@ -53,13 +56,17 @@ jobs:
       # 999 means the Chrome already installed on the runner (see tests/old-webview/README.md).
       # The three run one after the other because they share a debugging port.
       - name: App flows
-        run: node tests/v35/flows.js "$GITHUB_WORKSPACE" 999
+        run: node tests/v35/flows.js "$GITHUB_WORKSPACE" 999 2>&1 | tee -a "$RUNNER_TEMP/browser.log"
       - name: Every new screen opens
         if: ${{ !cancelled() }}
-        run: node tests/v35/smoke.js "$GITHUB_WORKSPACE" "$RUNNER_TEMP/shots" 999
+        run: node tests/v35/smoke.js "$GITHUB_WORKSPACE" "$RUNNER_TEMP/shots" 999 2>&1 | tee -a "$RUNNER_TEMP/browser.log"
       - name: No missing translations
         if: ${{ !cancelled() }}
-        run: node tests/v35/miss.js "$GITHUB_WORKSPACE" 999 "$RUNNER_TEMP/shots/missing-translations.txt"
+        run: node tests/v35/miss.js "$GITHUB_WORKSPACE" 999 "$RUNNER_TEMP/shots/missing-translations.txt" 2>&1 | tee -a "$RUNNER_TEMP/browser.log"
+      - name: Show what failed on the run page
+        if: failure()
+        run: |
+          grep -E '^FAIL|Error|missing [1-9]|errors \[ ' "$RUNNER_TEMP/browser.log" | head -10 | cut -c1-600 | sed 's/%/%25/g; s/^/::error::/' || true
       - name: Keep pictures when something failed
         if: failure()
         uses: actions/upload-artifact@v7
