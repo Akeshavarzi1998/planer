@@ -7,3 +7,7 @@
 /.signing/
 *.log
 dist/
+/node_modules/
+*.jks
+*.keystore
+*password*.txt
