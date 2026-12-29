@@ -21,7 +21,8 @@ public class Shots{
    View v=widget(PlannerWidgetProvider.class,"widget_planner"); 
    RemoteViewsService.RemoteViewsFactory f=Robolectric.setupService(PlannerWidgetService.class).onGetViewFactory(new Intent()); f.onDataSetChanged();
    LinearLayout col=new LinearLayout(c); col.setOrientation(1); col.setBackgroundColor(theme.equals("dark")?0xff1F2420:-1);
-   View head=v.findViewById(Res.id(c,"widget_header")); ((ViewGroup)head.getParent()).removeView(head); col.addView(head,new LinearLayout.LayoutParams(-1,-2));
+   View head=v.findViewById(Res.id(c,"widget_header")); col.setLayoutDirection(T.rtl(c)?1:0); // the header leaves its root here, so its direction is set again
+   ((ViewGroup)head.getParent()).removeView(head); col.addView(head,new LinearLayout.LayoutParams(-1,-2));
    for(int i=0;i<f.getCount();i++) col.addView(f.getViewAt(i).apply(c,col));
    save(draw(col,Integer.getInteger("lw",330),0),"list-"+t+tag);
    save(draw(widget(PlannerDateWidgetProvider.class,"widget_date"),150,150),"date-"+t);

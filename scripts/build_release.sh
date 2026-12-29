@@ -63,7 +63,7 @@ java -jar "$ecj" -1.8 -proc:none -classpath "$android_jar" -d "$classes_dir" "${
   --manifest "$source_root/AndroidManifest.xml" \
   --min-sdk-version 21 \
   --target-sdk-version 36 \
-  --version-code 35001 \
+  --version-code 35002 \
   --version-name 3.5.1 \
   -A "$source_root/assets" \
   "$compiled_res"

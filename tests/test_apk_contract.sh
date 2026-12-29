@@ -18,7 +18,7 @@ bridge="$(unzip -p "$apk" assets/capacitor-bridge.js 2>/dev/null || true)"
 html="$(unzip -p "$apk" assets/index.html)"
 
 [[ "$badging" == *"name='com.local.persianplanner'"* ]]
-[[ "$badging" == *"versionCode='35001'"* ]]
+[[ "$badging" == *"versionCode='35002'"* ]]
 [[ "$badging" == *"versionName='3.5.1'"* ]]
 [[ "$badging" == *"targetSdkVersion:'36'"* ]]
 [[ "$permissions" == *"android.permission.POST_NOTIFICATIONS"* ]]
