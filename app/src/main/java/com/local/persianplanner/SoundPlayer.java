@@ -2,15 +2,16 @@ package com.local.persianplanner;
 
 import android.content.Context;
 import android.media.AudioAttributes;
-import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.RingtoneManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
-/** Plays a reminder sound on the alarm stream at the volume chosen in Settings (once, or again and again for the chosen length). */
+/**
+ * Plays a reminder sound (once, or again and again for the chosen length): on the alarm stream at the volume chosen in
+ * Settings, or, with a negative volume, like any notification, so a phone on silent stays silent.
+ */
 final class SoundPlayer {
     private static MediaPlayer current;
 
@@ -24,33 +25,21 @@ final class SoundPlayer {
     /** With loop the sound starts again until lengthMillis is over (3.5); without it, once, at most lengthMillis. */
     static synchronized void play(Context context, Uri uri, int volumePercent, boolean loop, long lengthMillis) {
         stop();
-        if (uri == null || volumePercent <= 0) {
+        if (uri == null || volumePercent == 0) {
             return;
         }
         try {
             MediaPlayer player = new MediaPlayer();
-            if (Build.VERSION.SDK_INT >= 21) {
-                player.setAudioAttributes(new AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build());
-            } else {
-                player.setAudioStreamType(AudioManager.STREAM_ALARM);
-            }
+            player.setAudioAttributes(attributes(volumePercent));
             try {
                 player.setDataSource(context.getApplicationContext(), uri);
             } catch (Exception badUri) {
                 player.reset();
-                if (Build.VERSION.SDK_INT >= 21) {
-                    player.setAudioAttributes(new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ALARM)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .build());
-                }
+                player.setAudioAttributes(attributes(volumePercent));
                 player.setDataSource(context.getApplicationContext(),
                         RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION));
             }
-            float v = volumePercent / 100f;
+            float v = volumePercent < 0 ? 1f : volumePercent / 100f;
             // a gentle curve: 50% on the slider sounds about half as loud
             v = v * v;
             player.setVolume(v, v);
@@ -83,6 +72,13 @@ final class SoundPlayer {
         } catch (Exception ignored) {
             // no sound is better than a crash in the alarm receiver
         }
+    }
+
+    private static AudioAttributes attributes(int volumePercent) {
+        return new AudioAttributes.Builder()
+                .setUsage(volumePercent < 0 ? AudioAttributes.USAGE_NOTIFICATION : AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
     }
 
     static synchronized void stop() {

@@ -80,7 +80,7 @@ public final class NotificationPublisher {
     /** Sound (once, at most 20 seconds) and vibration played by the app, without the ring service. */
     static void ringOnce(Context context, NotificationStore.Record record) {
         int vol = volume(record.sound);
-        SoundPlayer.play(context, soundUri(context, record.sound), vol < 0 ? 100 : vol);
+        SoundPlayer.play(context, soundUri(context, record.sound), vol);
         Vib.play(context, record.opt().optInt("vib", Vib.NORMAL), 0);
     }
 

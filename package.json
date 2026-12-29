@@ -1,9 +1,9 @@
 {
   "name": "persian-planner-release-kit",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "private": true,
   "scripts": {
-    "test": "node tests/test_old_webview_syntax.js && npm run test:bridge && npm run test:behaviors && node tests/qp/test.js > /dev/null",
+    "test": "node tests/test_old_webview_syntax.js && python3 -I tools-dev/native_i18n.py . --check && npm run test:bridge && npm run test:behaviors && node tests/qp/test.js > /dev/null",
     "test:bridge": "node tests/test_capacitor_bridge.js",
     "test:behaviors": "node tests/test_app_behaviors.js"
   },
