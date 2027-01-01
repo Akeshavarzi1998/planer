@@ -61,9 +61,15 @@ npm test
 
 گزارش ایراد، پیشنهاد، ترجمه و کد همگی خوش‌آمدند. اول [CONTRIBUTING.md](CONTRIBUTING.md) را ببینید و ایراد یا پیشنهادتان را در [Issues](https://github.com/akeshavarzi1998/planer/issues) بنویسید.
 
+## مجوز
+
+کد برنامه‌ریز با مجوز [GPL-3.0](LICENSE) منتشر می‌شود. می‌توانید آن را استفاده کنید، تغییر دهید و منتشر کنید، به شرط اینکه نسخهٔ منتشرشدهٔ شما هم با همین مجوز و همراه کدش باشد. فونت‌ها، کتابخانه‌ها و داده‌های زیر مجوز خودشان را دارند.
+
+© 2026 akeshavarzi1998
+
 ## منابع استفاده‌شده
 
-- فونت‌های وزیرمتن، صمیم، شبنم و ساحل؛ متن مجوزها در `app/src/main/assets/fonts/`
+- فونت‌های وزیرمتن، صمیم، شبنم و ساحل (SIL OFL 1.1)؛ متن مجوزها در `app/src/main/assets/fonts/`
 - [jsQR](https://github.com/cozmo/jsQR) (Apache-2.0) و QR Code Generator از Kazuhiko Arase (MIT)
 - مختصات شهرها: GeoNames (CC BY 4.0)
 - مرز استان‌ها: geoBoundaries، © OpenStreetMap contributors (ODbL)
@@ -86,3 +92,5 @@ The UI is plain HTML and JavaScript in a WebView (`app/src/main/assets/index.htm
 - **Build and contribute:** see [CONTRIBUTING.md](CONTRIBUTING.md)
 
 Issues and pull requests are welcome in Persian or English.
+
+Licensed under [GPL-3.0](LICENSE). Bundled fonts (SIL OFL 1.1), jsQR (Apache-2.0), QR Code Generator (MIT) and map data (GeoNames CC BY 4.0, OpenStreetMap ODbL, Natural Earth) keep their own licenses.
