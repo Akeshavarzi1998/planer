@@ -2,7 +2,7 @@
 
 # برنامه‌ریز (Persian Planner)
 
-[![Tests](https://github.com/akeshavarzi1998/planer/actions/workflows/tests.yml/badge.svg)](https://github.com/akeshavarzi1998/planer/actions/workflows/tests.yml)
+[![Tests](https://github.com/AMIRKESHAVARZINEJAD/planer/actions/workflows/tests.yml/badge.svg)](https://github.com/AMIRKESHAVARZINEJAD/planer/actions/workflows/tests.yml)
 
 برنامه‌ریز روزانه، هفتگی، ماهانه و سالانه برای اندروید، با تقویم شمسی. رایگان، بدون تبلیغ و بدون نیاز به اینترنت؛ اطلاعات هر کاربر فقط روی گوشی خودش می‌ماند.
 
@@ -59,13 +59,13 @@ npm test
 
 ## مشارکت
 
-گزارش ایراد، پیشنهاد، ترجمه و کد همگی خوش‌آمدند. اول [CONTRIBUTING.md](CONTRIBUTING.md) را ببینید و ایراد یا پیشنهادتان را در [Issues](https://github.com/akeshavarzi1998/planer/issues) بنویسید.
+گزارش ایراد، پیشنهاد، ترجمه و کد همگی خوش‌آمدند. اول [CONTRIBUTING.md](CONTRIBUTING.md) را ببینید و ایراد یا پیشنهادتان را در [Issues](https://github.com/AMIRKESHAVARZINEJAD/planer/issues) بنویسید.
 
 ## مجوز
 
 کد برنامه‌ریز با مجوز [GPL-3.0](LICENSE) منتشر می‌شود. می‌توانید آن را استفاده کنید، تغییر دهید و منتشر کنید، به شرط اینکه نسخهٔ منتشرشدهٔ شما هم با همین مجوز و همراه کدش باشد. فونت‌ها، کتابخانه‌ها و داده‌های زیر مجوز خودشان را دارند.
 
-© 2026 akeshavarzi1998
+© 2026 AMIRKESHAVARZINEJAD
 
 ## منابع استفاده‌شده
 

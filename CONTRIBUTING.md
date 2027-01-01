@@ -6,7 +6,7 @@
 
 ## گزارش ایراد
 
-در [Issues](https://github.com/akeshavarzi1998/planer/issues) این‌ها را بنویسید:
+در [Issues](https://github.com/AMIRKESHAVARZINEJAD/planer/issues) این‌ها را بنویسید:
 
 - نسخهٔ برنامه (تنظیمات › دربارهٔ برنامه)، مدل گوشی و نسخهٔ اندروید
 - چه کردید، چه انتظاری داشتید و چه شد
